@@ -1,6 +1,9 @@
 package org.vedruna.palcole.infrastructure;
 
 import lombok.AllArgsConstructor;
+import org.springframework.cache.annotation.CacheEvict;
+import org.springframework.cache.annotation.Cacheable;
+import org.springframework.cache.annotation.Caching;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Component;
@@ -21,6 +24,9 @@ public class MessageStorageImpl implements MessageStorage {
   private final MessageOutConverter messageOutConverter;
 
   @Override
+  @Cacheable(
+      value = "messagesPage",
+      key = "#pageableModel.page + '-' + #pageableModel.size + '-' + #pageableModel.sort")
   public PageModel<Message> selectAllMessages(PageableModel pageableModel) {
     Pageable pageable = messageOutConverter.toPageable(pageableModel);
     Page<MessageEntity> messagePage = messageRepository.findAll(pageable);
@@ -28,6 +34,7 @@ public class MessageStorageImpl implements MessageStorage {
   }
 
   @Override
+  @Cacheable(value = "messages", key = "#messageId")
   public Message findMessageById(Integer messageId) {
     MessageEntity messageEntity =
         messageRepository
@@ -37,6 +44,11 @@ public class MessageStorageImpl implements MessageStorage {
   }
 
   @Override
+  @Caching(
+      evict = {
+        @CacheEvict(value = "messages", key = "#messageId"),
+        @CacheEvict(value = "messagesPage", allEntries = true)
+      })
   public Message updateMessage(Integer messageId, Message newMessage) {
     MessageEntity messageEntity =
         messageRepository
@@ -49,12 +61,18 @@ public class MessageStorageImpl implements MessageStorage {
   }
 
   @Override
+  @CacheEvict(value = "messagesPage", allEntries = true)
   public Message insertMessage(Message newMessage) {
     return messageOutConverter.toDomain(
         messageRepository.save(messageOutConverter.toEntity(newMessage)));
   }
 
   @Override
+  @Caching(
+      evict = {
+        @CacheEvict(value = "messages", key = "#messageId"),
+        @CacheEvict(value = "messagesPage", allEntries = true)
+      })
   public void deleteMessage(Integer messageId) {
     if (!messageRepository.existsById(messageId)) {
       throw new MessageNotFoundException(messageId);

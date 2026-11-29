@@ -1,14 +1,20 @@
 package org.vedruna.palcole.infrastructure.adapters.inbound.dto.favouriteitem;
 
+import io.swagger.v3.oas.annotations.media.Schema;
 import jakarta.validation.constraints.NotNull;
 import lombok.Data;
 
+@Schema(description = "Datos requeridos para marcar un artículo académico como favorito")
 @Data
 public class InsertFavoriteItemDTO {
 
+  @Schema(description = "Identificador del usuario que guarda el artículo", example = "1")
   @NotNull(message = "El campo es obligatorio")
   Integer userId;
 
+  @Schema(
+      description = "Identificador del artículo académico que se desea guardar como favorito",
+      example = "10")
   @NotNull(message = "El campo es obligatorio")
   Integer itemId;
 }
