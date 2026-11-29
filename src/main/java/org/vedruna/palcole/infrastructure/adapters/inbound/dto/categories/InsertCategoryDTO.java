@@ -11,7 +11,8 @@ public class InsertCategoryDTO {
 
   @Schema(
       description = "Nombre único de la categoría (máximo 100 caracteres)",
-      example = "Libros de texto")
+      example = "Libros de texto",
+      requiredMode = Schema.RequiredMode.REQUIRED)
   @NotBlank(message = "El nombre no puede estar vacio")
   @Size(max = 100, message = "El texto no puede superar los 100 caracteres")
   String name;

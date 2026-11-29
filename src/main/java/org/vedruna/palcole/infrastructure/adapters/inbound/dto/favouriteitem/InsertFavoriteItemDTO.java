@@ -8,13 +8,17 @@ import lombok.Data;
 @Data
 public class InsertFavoriteItemDTO {
 
-  @Schema(description = "Identificador del usuario que guarda el artículo", example = "1")
+  @Schema(
+      description = "Identificador del usuario que guarda el artículo",
+      example = "1",
+      requiredMode = Schema.RequiredMode.REQUIRED)
   @NotNull(message = "El campo es obligatorio")
   Integer userId;
 
   @Schema(
       description = "Identificador del artículo académico que se desea guardar como favorito",
-      example = "10")
+      example = "10",
+      requiredMode = Schema.RequiredMode.REQUIRED)
   @NotNull(message = "El campo es obligatorio")
   Integer itemId;
 }

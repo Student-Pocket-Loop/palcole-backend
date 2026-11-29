@@ -16,20 +16,25 @@ import org.vedruna.palcole.domain.model.enums.SaleStatus;
 @Data
 public class UpdateAcademicItemDTO {
 
-  @Schema(description = "Identificador de la categoría académica del artículo", example = "2")
+  @Schema(
+      description = "Identificador de la categoría académica del artículo",
+      example = "2",
+      requiredMode = Schema.RequiredMode.REQUIRED)
   @NotNull(message = "El campo es obligatorio")
   Integer categoryId;
 
   @Schema(
       description = "Título actualizado del artículo (máximo 150 caracteres)",
-      example = "Libro Matemáticas 2º Bachillerato SM - Edición revisada")
+      example = "Libro Matemáticas 2º Bachillerato SM - Edición revisada",
+      requiredMode = Schema.RequiredMode.REQUIRED)
   @NotBlank(message = "El campo no puede estar vacio")
   @Size(max = 150, message = "El texto no puede superar los 150 caracteres")
   String title;
 
   @Schema(
       description = "Descripción actualizada del estado y características del artículo",
-      example = "En muy buen estado, forrado y sin anotaciones.")
+      example = "En muy buen estado, forrado y sin anotaciones.",
+      requiredMode = Schema.RequiredMode.REQUIRED)
   @NotBlank(message = "El campo no puede estar vacio")
   String description;
 
@@ -38,7 +43,9 @@ public class UpdateAcademicItemDTO {
   @Digits(integer = 6, fraction = 2, message = "Formato de precio no válido")
   BigDecimal price;
 
-  @Schema(description = "Estado físico actualizado de conservación del artículo")
+  @Schema(
+      description = "Estado físico actualizado de conservación del artículo",
+      requiredMode = Schema.RequiredMode.REQUIRED)
   @NotNull(message = "El campo es obligatorio")
   ItemCondition itemCondition;
 
@@ -50,7 +57,8 @@ public class UpdateAcademicItemDTO {
 
   @Schema(
       description = "Nueva URL de la imagen del artículo (máximo 150 caracteres)",
-      example = "https://cdn.palcole.es/items/matematicas-2bach-v2.jpg")
+      example = "https://cdn.palcole.es/items/matematicas-2bach-v2.jpg",
+      requiredMode = Schema.RequiredMode.REQUIRED)
   @NotBlank(message = "El campo no puede estar vacio")
   @Size(max = 150, message = "El texto no puede superar los 150 caracteres")
   String imageUrl;

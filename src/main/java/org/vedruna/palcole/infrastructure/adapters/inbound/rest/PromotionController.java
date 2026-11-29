@@ -7,6 +7,8 @@ import io.swagger.v3.oas.annotations.media.ExampleObject;
 import io.swagger.v3.oas.annotations.media.Schema;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import io.swagger.v3.oas.annotations.responses.ApiResponses;
+import io.swagger.v3.oas.annotations.security.SecurityRequirement;
+import io.swagger.v3.oas.annotations.security.SecurityRequirements;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 import lombok.AllArgsConstructor;
@@ -67,6 +69,7 @@ public class PromotionController {
             description = "Parámetros de paginación u ordenación inválidos",
             content = @Content)
       })
+  @SecurityRequirements()
   @GetMapping("/")
   public ResponseEntity<Page<PromotionDTO>> getAllPromotions(@ParameterObject Pageable pageable) {
     PageableModel pageableModel = promotionInConverter.toPageableModel(pageable);
@@ -120,6 +123,7 @@ public class PromotionController {
             description = "No autorizado (se requiere rol ADMIN, denegado para ROLE_USER)",
             content = @Content)
       })
+  @SecurityRequirement(name = "bearerAuth")
   @PreAuthorize("hasRole('ADMIN')")
   @PostMapping("/")
   public ResponseEntity<PromotionDTO> insertIntoPromotion(
@@ -197,6 +201,7 @@ public class PromotionController {
             description = "No existe ninguna promoción con el ID proporcionado",
             content = @Content)
       })
+  @SecurityRequirements()
   @GetMapping("/{promotionId}")
   public ResponseEntity<PromotionDTO> getPromotionById(
       @Parameter(description = "ID único de la promoción", example = "1") @PathVariable
@@ -251,6 +256,7 @@ public class PromotionController {
             description = "No existe ninguna promoción con el ID proporcionado",
             content = @Content)
       })
+  @SecurityRequirement(name = "bearerAuth")
   @PreAuthorize("hasRole('ADMIN')")
   @PutMapping("/{promotionId}")
   public ResponseEntity<PromotionDTO> updatePromotion(
@@ -310,6 +316,7 @@ public class PromotionController {
             description = "No existe ninguna promoción con el ID proporcionado",
             content = @Content)
       })
+  @SecurityRequirement(name = "bearerAuth")
   @PreAuthorize("hasRole('ADMIN')")
   @DeleteMapping("/{promotionId}")
   public ResponseEntity<Void> deletePromotion(

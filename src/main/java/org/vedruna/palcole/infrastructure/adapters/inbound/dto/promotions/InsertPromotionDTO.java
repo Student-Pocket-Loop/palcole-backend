@@ -16,13 +16,17 @@ import lombok.Data;
 @Data
 public class InsertPromotionDTO {
 
-  @Schema(description = "Identificador de la categoría asociada a la promoción", example = "1")
+  @Schema(
+      description = "Identificador de la categoría asociada a la promoción",
+      example = "1",
+      requiredMode = Schema.RequiredMode.REQUIRED)
   @NotNull(message = "El campo es obligatorio")
   Integer categoryId;
 
   @Schema(
       description = "Título llamativo de la promoción (máximo 150 caracteres)",
-      example = "20% de descuento en mochilas escolares")
+      example = "20% de descuento en mochilas escolares",
+      requiredMode = Schema.RequiredMode.REQUIRED)
   @NotBlank(message = "El campo no puede estar vacio")
   @Size(max = 150, message = "El texto no puede superar los 150 caracteres")
   String title;
@@ -32,19 +36,28 @@ public class InsertPromotionDTO {
       example = "Oferta válida para mochilas seleccionadas hasta fin de existencias.")
   String description;
 
-  @Schema(description = "Precio original del artículo antes del descuento", example = "45.00")
+  @Schema(
+      description = "Precio original del artículo antes del descuento",
+      example = "45.00",
+      requiredMode = Schema.RequiredMode.REQUIRED)
   @NotNull(message = "El campo es obligatorio")
   @DecimalMin(value = "0.00", message = "El precio no puede ser negativo")
   @Digits(integer = 6, fraction = 2, message = "Formato de precio no válido")
   BigDecimal originalPrice;
 
-  @Schema(description = "Precio final rebajado tras aplicar la promoción", example = "36.00")
+  @Schema(
+      description = "Precio final rebajado tras aplicar la promoción",
+      example = "36.00",
+      requiredMode = Schema.RequiredMode.REQUIRED)
   @NotNull(message = "El campo es obligatorio")
   @DecimalMin(value = "0.00", message = "El precio no puede ser negativo")
   @Digits(integer = 6, fraction = 2, message = "Formato de precio no válido")
   BigDecimal discountPrice;
 
-  @Schema(description = "Porcentaje de descuento aplicado (entre 0 y 100)", example = "20")
+  @Schema(
+      description = "Porcentaje de descuento aplicado (entre 0 y 100)",
+      example = "20",
+      requiredMode = Schema.RequiredMode.REQUIRED)
   @NotNull(message = "El campo es obligatorio")
   @Min(value = 0, message = "El porcentaje no puede ser negativo")
   @Max(value = 100, message = "El porcentaje no puede superar 100")
@@ -56,11 +69,17 @@ public class InsertPromotionDTO {
   @Size(max = 50, message = "El texto no puede superar los 50 caracteres")
   String promoCode;
 
-  @Schema(description = "Fecha de inicio de vigencia de la promoción", example = "2026-09-01")
+  @Schema(
+      description = "Fecha de inicio de vigencia de la promoción",
+      example = "2026-09-01",
+      requiredMode = Schema.RequiredMode.REQUIRED)
   @NotNull(message = "El campo es obligatorio")
   LocalDate startDate;
 
-  @Schema(description = "Fecha de finalización de la promoción", example = "2026-09-30")
+  @Schema(
+      description = "Fecha de finalización de la promoción",
+      example = "2026-09-30",
+      requiredMode = Schema.RequiredMode.REQUIRED)
   @NotNull(message = "El campo es obligatorio")
   LocalDate endDate;
 }

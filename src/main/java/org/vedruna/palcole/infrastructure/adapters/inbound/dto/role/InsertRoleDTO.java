@@ -9,7 +9,10 @@ import lombok.Data;
 @Data
 public class InsertRoleDTO {
 
-  @Schema(description = "Nombre único del rol (máximo 100 caracteres)", example = "ROLE_MODERATOR")
+  @Schema(
+      description = "Nombre único del rol (máximo 100 caracteres)",
+      example = "ROLE_MODERATOR",
+      requiredMode = Schema.RequiredMode.REQUIRED)
   @NotBlank(message = "El nombre no puede estar vacio")
   @Size(max = 100, message = "El texto no puede superar los 100 caracteres")
   String name;

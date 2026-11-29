@@ -7,6 +7,7 @@ import io.swagger.v3.oas.annotations.media.ExampleObject;
 import io.swagger.v3.oas.annotations.media.Schema;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import io.swagger.v3.oas.annotations.responses.ApiResponses;
+import io.swagger.v3.oas.annotations.security.SecurityRequirement;
 import io.swagger.v3.oas.annotations.security.SecurityRequirements;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
@@ -24,7 +25,7 @@ import org.vedruna.palcole.controller.dto.authdto.RefreshRequestDto;
 import org.vedruna.palcole.controller.dto.authdto.RegisterRequestDto;
 import org.vedruna.palcole.persistance.model.UserEntity;
 
-@Tag(name = "Auth", description = "Authorization and authentication endpoints")
+@Tag(name = "Auth", description = "Endpoints de autenticación y autorización")
 @Validated
 @RequestMapping("/api/v1/auth")
 public interface AuthController {
@@ -232,6 +233,7 @@ public interface AuthController {
             description = "Token ausente, inválido o expirado",
             content = @Content)
       })
+  @SecurityRequirement(name = "bearerAuth")
   @GetMapping(value = "/me")
   UserDto me(@Parameter(hidden = true) @AuthenticationPrincipal UserEntity userLogueado);
 

@@ -16,11 +16,15 @@ public class LoginRequestDto {
 
   @Schema(
       description = "Nombre de usuario o correo electrónico registrado",
-      example = "usuario.ejemplo")
+      example = "usuario.ejemplo",
+      requiredMode = Schema.RequiredMode.REQUIRED)
   @NotBlank
   String username;
 
-  @Schema(description = "Contraseña de la cuenta del usuario", example = "Password123!")
+  @Schema(
+      description = "Contraseña de la cuenta del usuario",
+      example = "Password123!",
+      requiredMode = Schema.RequiredMode.REQUIRED)
   @NotBlank
   String password;
 }

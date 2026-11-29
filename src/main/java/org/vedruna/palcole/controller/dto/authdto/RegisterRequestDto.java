@@ -15,11 +15,17 @@ import lombok.NoArgsConstructor;
 @NoArgsConstructor
 public class RegisterRequestDto {
 
-  @Schema(description = "Nombre de usuario único para iniciar sesión", example = "nuevo.usuario")
+  @Schema(
+      description = "Nombre de usuario único para iniciar sesión",
+      example = "nuevo.usuario",
+      requiredMode = Schema.RequiredMode.REQUIRED)
   @NotBlank
   String username;
 
-  @Schema(description = "Contraseña segura para la cuenta", example = "Password123!")
+  @Schema(
+      description = "Contraseña segura para la cuenta",
+      example = "Password123!",
+      requiredMode = Schema.RequiredMode.REQUIRED)
   @NotBlank
   String password;
 

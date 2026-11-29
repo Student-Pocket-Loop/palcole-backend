@@ -7,6 +7,8 @@ import io.swagger.v3.oas.annotations.media.ExampleObject;
 import io.swagger.v3.oas.annotations.media.Schema;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import io.swagger.v3.oas.annotations.responses.ApiResponses;
+import io.swagger.v3.oas.annotations.security.SecurityRequirement;
+import io.swagger.v3.oas.annotations.security.SecurityRequirements;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 import lombok.AllArgsConstructor;
@@ -68,6 +70,7 @@ public class AcademicItemController {
             description = "Parámetros de paginación u ordenación inválidos",
             content = @Content)
       })
+  @SecurityRequirements()
   @GetMapping("/")
   public ResponseEntity<Page<AcademicItemDTO>> getAllAcademicItems(
       @ParameterObject Pageable pageable) {
@@ -141,6 +144,7 @@ public class AcademicItemController {
             description = "No autorizado (se requiere rol USER o ADMIN)",
             content = @Content)
       })
+  @SecurityRequirement(name = "bearerAuth")
   @PreAuthorize("hasAnyRole('USER', 'ADMIN')")
   @PostMapping("/")
   public ResponseEntity<AcademicItemDTO> insertIntoAcademicItem(
@@ -233,6 +237,7 @@ public class AcademicItemController {
             description = "No existe ningún artículo con el ID proporcionado",
             content = @Content)
       })
+  @SecurityRequirements()
   @GetMapping("/{itemId}")
   public ResponseEntity<AcademicItemDTO> getAcademicItemById(
       @Parameter(description = "ID único del artículo académico", example = "1") @PathVariable
@@ -286,6 +291,7 @@ public class AcademicItemController {
             description = "No existe ningún artículo con el ID proporcionado",
             content = @Content)
       })
+  @SecurityRequirement(name = "bearerAuth")
   @PreAuthorize("hasAnyRole('USER', 'ADMIN')")
   @PutMapping("/{itemId}")
   public ResponseEntity<AcademicItemDTO> updateAcademicItem(
@@ -342,6 +348,7 @@ public class AcademicItemController {
             description = "No existe ningún artículo con el ID proporcionado",
             content = @Content)
       })
+  @SecurityRequirement(name = "bearerAuth")
   @PreAuthorize("hasAnyRole('USER', 'ADMIN')")
   @DeleteMapping("/{itemId}")
   public ResponseEntity<Void> deleteAcademicItem(

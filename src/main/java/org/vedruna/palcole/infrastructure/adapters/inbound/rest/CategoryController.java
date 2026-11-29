@@ -7,6 +7,8 @@ import io.swagger.v3.oas.annotations.media.ExampleObject;
 import io.swagger.v3.oas.annotations.media.Schema;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import io.swagger.v3.oas.annotations.responses.ApiResponses;
+import io.swagger.v3.oas.annotations.security.SecurityRequirement;
+import io.swagger.v3.oas.annotations.security.SecurityRequirements;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 import lombok.AllArgsConstructor;
@@ -67,6 +69,7 @@ public class CategoryController {
             description = "Parámetros de paginación u ordenación inválidos",
             content = @Content)
       })
+  @SecurityRequirements()
   @GetMapping("/")
   public ResponseEntity<Page<CategoryDTO>> getAllCategories(@ParameterObject Pageable pageable) {
     PageableModel pageableModel = categoryInConverter.toPageableModel(pageable);
@@ -112,6 +115,7 @@ public class CategoryController {
             description = "No autorizado (se requiere rol ADMIN, denegado para ROLE_USER)",
             content = @Content)
       })
+  @SecurityRequirement(name = "bearerAuth")
   @PreAuthorize("hasRole('ADMIN')")
   @PostMapping("/")
   public ResponseEntity<CategoryDTO> insertIntoCategory(
@@ -173,6 +177,7 @@ public class CategoryController {
             description = "No existe ninguna categoría con el ID proporcionado",
             content = @Content)
       })
+  @SecurityRequirements()
   @GetMapping("/{categoryId}")
   public ResponseEntity<CategoryDTO> getCategoryById(
       @Parameter(description = "ID único de la categoría", example = "1") @PathVariable
@@ -219,6 +224,7 @@ public class CategoryController {
             description = "No existe ninguna categoría con el ID proporcionado",
             content = @Content)
       })
+  @SecurityRequirement(name = "bearerAuth")
   @PreAuthorize("hasRole('ADMIN')")
   @PutMapping("/{categoryId}")
   public ResponseEntity<CategoryDTO> updateCategory(
@@ -270,6 +276,7 @@ public class CategoryController {
             description = "No existe ninguna categoría con el ID proporcionado",
             content = @Content)
       })
+  @SecurityRequirement(name = "bearerAuth")
   @PreAuthorize("hasRole('ADMIN')")
   @DeleteMapping("/{categoryId}")
   public ResponseEntity<Void> deleteCategory(

@@ -7,6 +7,7 @@ import io.swagger.v3.oas.annotations.media.ExampleObject;
 import io.swagger.v3.oas.annotations.media.Schema;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import io.swagger.v3.oas.annotations.responses.ApiResponses;
+import io.swagger.v3.oas.annotations.security.SecurityRequirement;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 import lombok.AllArgsConstructor;
@@ -40,6 +41,7 @@ import org.vedruna.palcole.infrastructure.adapters.inbound.dto.role.RoleDTO;
     name = "Roles",
     description =
         "Gestión de roles y permisos de acceso del sistema (exclusivo para administradores)")
+@SecurityRequirement(name = "bearerAuth")
 @CrossOrigin
 @AllArgsConstructor
 @Validated

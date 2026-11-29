@@ -10,7 +10,8 @@ public class UpdateMessageDTO {
 
   @Schema(
       description = "Nuevo contenido del mensaje",
-      example = "Hola, ¿podemos quedar mañana en la entrada?")
+      example = "Hola, ¿podemos quedar mañana en la entrada?",
+      requiredMode = Schema.RequiredMode.REQUIRED)
   @NotBlank(message = "El mensaje no puede estar vacio")
   String content;
 }
