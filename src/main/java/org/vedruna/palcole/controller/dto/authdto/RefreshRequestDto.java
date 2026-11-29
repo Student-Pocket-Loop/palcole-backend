@@ -17,7 +17,8 @@ public class RefreshRequestDto {
   /** El Refresh Token que se desea canjear por un nuevo Access Token. */
   @Schema(
       description = "Token de refresco válido obtenido previamente en el inicio de sesión",
-      example = "dGhpcyBpcyBhIHJlZnJlc2ggdG9rZW4gZXhhbXBsZQ==")
+      example = "dGhpcyBpcyBhIHJlZnJlc2ggdG9rZW4gZXhhbXBsZQ==",
+      requiredMode = Schema.RequiredMode.REQUIRED)
   @NotBlank
   String refreshToken;
 }

@@ -9,15 +9,24 @@ import lombok.Data;
 @Data
 public class InsertMessageDTO {
 
-  @Schema(description = "Identificador de la conversación destino", example = "12")
+  @Schema(
+      description = "Identificador de la conversación destino",
+      example = "12",
+      requiredMode = Schema.RequiredMode.REQUIRED)
   @NotNull(message = "El campo es obligatorio")
   Integer conversationId;
 
-  @Schema(description = "Identificador del usuario remitente", example = "8")
+  @Schema(
+      description = "Identificador del usuario remitente",
+      example = "8",
+      requiredMode = Schema.RequiredMode.REQUIRED)
   @NotNull(message = "El campo es obligatorio")
   Integer senderId;
 
-  @Schema(description = "Contenido del mensaje", example = "Hola, ¿sigue disponible el libro?")
+  @Schema(
+      description = "Contenido del mensaje",
+      example = "Hola, ¿sigue disponible el libro?",
+      requiredMode = Schema.RequiredMode.REQUIRED)
   @NotBlank(message = "El mensaje no puede estar vacio")
   String content;
 }

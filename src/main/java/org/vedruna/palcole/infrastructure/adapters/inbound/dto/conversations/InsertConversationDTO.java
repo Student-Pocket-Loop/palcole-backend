@@ -10,11 +10,15 @@ public class InsertConversationDTO {
 
   @Schema(
       description = "Identificador del artículo académico sobre el que se consulta",
-      example = "10")
+      example = "10",
+      requiredMode = Schema.RequiredMode.REQUIRED)
   @NotNull(message = "El campo es obligatorio")
   Integer itemId;
 
-  @Schema(description = "Identificador del estudiante interesado (comprador)", example = "8")
+  @Schema(
+      description = "Identificador del estudiante interesado (comprador)",
+      example = "8",
+      requiredMode = Schema.RequiredMode.REQUIRED)
   @NotNull(message = "El campo es obligatorio")
   Integer buyerId;
 }

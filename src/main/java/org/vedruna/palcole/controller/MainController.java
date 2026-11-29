@@ -6,6 +6,7 @@ import io.swagger.v3.oas.annotations.media.ExampleObject;
 import io.swagger.v3.oas.annotations.media.Schema;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import io.swagger.v3.oas.annotations.responses.ApiResponses;
+import io.swagger.v3.oas.annotations.security.SecurityRequirement;
 import io.swagger.v3.oas.annotations.security.SecurityRequirements;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import org.springframework.http.ResponseEntity;
@@ -86,6 +87,7 @@ public interface MainController {
             description = "Token JWT ausente, inválido o expirado",
             content = @Content)
       })
+  @SecurityRequirement(name = "bearerAuth")
   @GetMapping("/private")
   public ResponseEntity<MainDto> privateIndex();
 
@@ -121,6 +123,7 @@ public interface MainController {
             description = "Acceso denegado: se requiere rol ROLE_ADMIN (ej. usuario manuel)",
             content = @Content)
       })
+  @SecurityRequirement(name = "bearerAuth")
   @PreAuthorize("hasRole('ROLE_ADMIN')")
   @GetMapping("/admin")
   public ResponseEntity<MainDto> adminIndex();

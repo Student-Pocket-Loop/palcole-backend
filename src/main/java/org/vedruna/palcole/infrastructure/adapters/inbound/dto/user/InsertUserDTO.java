@@ -12,7 +12,8 @@ public class InsertUserDTO {
 
   @Schema(
       description = "Nombre de usuario único en la plataforma (máximo 100 caracteres)",
-      example = "juan.perez")
+      example = "juan.perez",
+      requiredMode = Schema.RequiredMode.REQUIRED)
   @NotBlank(message = "El nombre de usuario no puede estar vacio")
   @Size(max = 100, message = "El nombre de usuario no puede superar los 100 caracteres")
   String username;
@@ -20,7 +21,8 @@ public class InsertUserDTO {
   @Schema(
       description = "Correo electrónico válido del usuario (máximo 150 caracteres)",
       example = "juan.perez@vedruna.es",
-      format = "email")
+      format = "email",
+      requiredMode = Schema.RequiredMode.REQUIRED)
   @Email
   @NotBlank(message = "El email no puede estar vacio")
   @Size(max = 150, message = "El email no puede superar los 150 caracteres")
@@ -29,7 +31,8 @@ public class InsertUserDTO {
   @Schema(
       description = "Contraseña de acceso del usuario (máximo 255 caracteres)",
       example = "P@ssw0rdSegura2026",
-      format = "password")
+      format = "password",
+      requiredMode = Schema.RequiredMode.REQUIRED)
   @NotBlank(message = "La contraseña no puede estar vacio")
   @Size(max = 255, message = "La contraseña no puede superar los 255 caracteres")
   String password;

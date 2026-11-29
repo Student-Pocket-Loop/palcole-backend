@@ -8,13 +8,17 @@ import lombok.Data;
 @Data
 public class InsertFavoritePromotionDTO {
 
-  @Schema(description = "Identificador del usuario que guarda la promoción", example = "1")
+  @Schema(
+      description = "Identificador del usuario que guarda la promoción",
+      example = "1",
+      requiredMode = Schema.RequiredMode.REQUIRED)
   @NotNull(message = "El campo es obligatorio")
   Integer userId;
 
   @Schema(
       description = "Identificador de la promoción que se desea guardar como favorita",
-      example = "5")
+      example = "5",
+      requiredMode = Schema.RequiredMode.REQUIRED)
   @NotNull(message = "El campo es obligatorio")
   Integer promotionId;
 }
