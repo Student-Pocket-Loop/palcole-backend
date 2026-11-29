@@ -1,7 +1,16 @@
 package org.vedruna.palcole.infrastructure.adapters.inbound.rest;
 
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.Parameter;
+import io.swagger.v3.oas.annotations.media.Content;
+import io.swagger.v3.oas.annotations.media.ExampleObject;
+import io.swagger.v3.oas.annotations.media.Schema;
+import io.swagger.v3.oas.annotations.responses.ApiResponse;
+import io.swagger.v3.oas.annotations.responses.ApiResponses;
+import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 import lombok.AllArgsConstructor;
+import org.springdoc.core.annotations.ParameterObject;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.http.HttpStatus;
@@ -25,6 +34,9 @@ import org.vedruna.palcole.infrastructure.adapters.inbound.converter.FavoriteIte
 import org.vedruna.palcole.infrastructure.adapters.inbound.dto.favouriteitem.FavoriteItemDTO;
 import org.vedruna.palcole.infrastructure.adapters.inbound.dto.favouriteitem.InsertFavoriteItemDTO;
 
+@Tag(
+    name = "Favorite Items",
+    description = "Gestión de artículos académicos marcados como favoritos por los usuarios")
 @CrossOrigin
 @AllArgsConstructor
 @Validated
@@ -39,19 +51,122 @@ public class FavoriteItemController {
   private final SelectFavoriteItemByIdUseCase selectFavoriteItemByIdUseCase;
   private final FavoriteItemInConverter favoriteItemInConverter;
 
+  @Operation(
+      summary = "Listar todos los artículos favoritos (paginado)",
+      description =
+          "Devuelve una página con las relaciones de artículos académicos favoritos registradas. Requiere rol ADMIN.")
+  @ApiResponses(
+      value = {
+        @ApiResponse(
+            responseCode = "200",
+            description = "Lista paginada de artículos favoritos recuperada correctamente"),
+        @ApiResponse(
+            responseCode = "400",
+            description = "Parámetros de paginación u ordenación inválidos",
+            content = @Content),
+        @ApiResponse(
+            responseCode = "401",
+            description = "No autenticado (token JWT ausente o inválido)",
+            content = @Content),
+        @ApiResponse(
+            responseCode = "403",
+            description = "No autorizado (se requiere rol ADMIN)",
+            content = @Content)
+      })
   @PreAuthorize("hasRole('ADMIN')")
   @GetMapping("/")
-  public ResponseEntity<Page<FavoriteItemDTO>> getAllFavoriteItems(Pageable pageable) {
+  public ResponseEntity<Page<FavoriteItemDTO>> getAllFavoriteItems(
+      @ParameterObject Pageable pageable) {
     PageableModel pageableModel = favoriteItemInConverter.toPageableModel(pageable);
     return ResponseEntity.ok(
         favoriteItemInConverter.toFavoriteItemsPage(
             selectAllFavoriteItemsUseCase.selectAllFavoriteItems(pageableModel), pageableModel));
   }
 
+  @Operation(
+      summary = "Añadir un artículo académico a favoritos",
+      description =
+          "Guarda un artículo académico como favorito para un usuario específico. Requiere rol ADMIN o ser el propio usuario.")
+  @ApiResponses(
+      value = {
+        @ApiResponse(
+            responseCode = "201",
+            description = "Artículo añadido a favoritos exitosamente",
+            content =
+                @Content(
+                    mediaType = "application/json",
+                    schema = @Schema(implementation = FavoriteItemDTO.class),
+                    examples = {
+                      @ExampleObject(
+                          name = "Favorito guardado (Usuario Normal)",
+                          summary = "Respuesta tras guardar artículo favorito con ROLE_USER",
+                          value =
+                              """
+                              {
+                                "userId": 2,
+                                "itemId": 10
+                              }
+                              """),
+                      @ExampleObject(
+                          name = "Favorito guardado (Administrador)",
+                          summary = "Respuesta tras guardar artículo favorito con ROLE_ADMIN",
+                          value =
+                              """
+                              {
+                                "userId": 1,
+                                "itemId": 10
+                              }
+                              """)
+                    })),
+        @ApiResponse(
+            responseCode = "400",
+            description = "Datos de entrada inválidos o campos obligatorios ausentes",
+            content = @Content),
+        @ApiResponse(responseCode = "401", description = "No autenticado", content = @Content),
+        @ApiResponse(
+            responseCode = "403",
+            description = "No autorizado (requiere rol ADMIN o ser el usuario propietario)",
+            content = @Content),
+        @ApiResponse(
+            responseCode = "409",
+            description = "El artículo ya está marcado como favorito por este usuario",
+            content = @Content)
+      })
   @PreAuthorize("hasRole('ADMIN') or #insertFavoriteItemDTO.userId == principal.userId")
   @PostMapping("/")
   public ResponseEntity<FavoriteItemDTO> insertIntoFavoriteItem(
-      @RequestBody @Valid InsertFavoriteItemDTO insertFavoriteItemDTO) {
+      @io.swagger.v3.oas.annotations.parameters.RequestBody(
+              description = "Identificadores del usuario y del artículo académico a guardar",
+              required = true,
+              content =
+                  @Content(
+                      mediaType = "application/json",
+                      schema = @Schema(implementation = InsertFavoriteItemDTO.class),
+                      examples = {
+                        @ExampleObject(
+                            name = "Guardar Artículo Favorito (Usuario Normal)",
+                            summary = "Asociar artículo 10 al usuario con ID 2",
+                            value =
+                                """
+                                {
+                                    "userId": 2,
+                                    "itemId": 10
+                                }
+                                """),
+                        @ExampleObject(
+                            name = "Guardar Artículo Favorito (Admin)",
+                            summary = "Asociar artículo 10 al administrador con ID 1",
+                            value =
+                                """
+                                {
+                                    "userId": 1,
+                                    "itemId": 10
+                                }
+                                """)
+                      }))
+          @RequestBody
+          @Valid
+          InsertFavoriteItemDTO insertFavoriteItemDTO) {
     return ResponseEntity.status(HttpStatus.CREATED)
         .body(
             favoriteItemInConverter.toDto(
@@ -59,19 +174,78 @@ public class FavoriteItemController {
                     favoriteItemInConverter.toDomainInsert(insertFavoriteItemDTO))));
   }
 
+  @Operation(
+      summary = "Obtener un artículo favorito por usuario y artículo",
+      description =
+          "Busca y devuelve los detalles de un artículo favorito utilizando el ID del usuario y el ID del artículo. Requiere rol ADMIN o ser el propio usuario.")
+  @ApiResponses(
+      value = {
+        @ApiResponse(
+            responseCode = "200",
+            description = "Artículo favorito encontrado",
+            content =
+                @Content(
+                    mediaType = "application/json",
+                    schema = @Schema(implementation = FavoriteItemDTO.class),
+                    examples = {
+                      @ExampleObject(
+                          name = "Detalle de Artículo Favorito",
+                          summary = "Detalle de artículo favorito del usuario 2",
+                          value =
+                              """
+                              {
+                                "userId": 2,
+                                "itemId": 10
+                              }
+                              """)
+                    })),
+        @ApiResponse(responseCode = "401", description = "No autenticado", content = @Content),
+        @ApiResponse(
+            responseCode = "403",
+            description = "No autorizado (requiere rol ADMIN o ser el usuario propietario)",
+            content = @Content),
+        @ApiResponse(
+            responseCode = "404",
+            description = "No existe ese artículo favorito para el usuario indicado",
+            content = @Content)
+      })
   @PreAuthorize("hasRole('ADMIN') or #userId == principal.userId")
   @GetMapping("/{userId}/{itemId}")
   public ResponseEntity<FavoriteItemDTO> getFavoriteItemById(
-      @PathVariable Integer userId, @PathVariable Integer itemId) {
+      @Parameter(description = "ID único del usuario", example = "2") @PathVariable Integer userId,
+      @Parameter(description = "ID único del artículo académico", example = "10") @PathVariable
+          Integer itemId) {
     return ResponseEntity.ok(
         favoriteItemInConverter.toDto(
             selectFavoriteItemByIdUseCase.selectFavoriteItemById(userId, itemId)));
   }
 
+  @Operation(
+      summary = "Eliminar un artículo académico de favoritos",
+      description =
+          "Elimina un artículo de la lista de favoritos de un usuario mediante sus respectivos IDs. Requiere rol ADMIN o ser el propio usuario.")
+  @ApiResponses(
+      value = {
+        @ApiResponse(
+            responseCode = "204",
+            description = "Artículo eliminado de favoritos correctamente (sin contenido)",
+            content = @Content),
+        @ApiResponse(responseCode = "401", description = "No autenticado", content = @Content),
+        @ApiResponse(
+            responseCode = "403",
+            description = "No autorizado (requiere rol ADMIN o ser el usuario propietario)",
+            content = @Content),
+        @ApiResponse(
+            responseCode = "404",
+            description = "No existe ese artículo favorito para el usuario indicado",
+            content = @Content)
+      })
   @PreAuthorize("hasRole('ADMIN') or #userId == principal.userId")
   @DeleteMapping("/{userId}/{itemId}")
   public ResponseEntity<Void> deleteFavoriteItem(
-      @PathVariable Integer userId, @PathVariable Integer itemId) {
+      @Parameter(description = "ID único del usuario", example = "2") @PathVariable Integer userId,
+      @Parameter(description = "ID único del artículo académico", example = "10") @PathVariable
+          Integer itemId) {
     deleteFavoriteItemUseCase.deleteFavoriteItem(userId, itemId);
     return ResponseEntity.noContent().build();
   }

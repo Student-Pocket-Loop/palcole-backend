@@ -398,3 +398,6 @@ Authorization: Bearer {{loginAdmin.response.body.$.access_token}}
 DELETE {{baseUrl}}/favorite-items/1/1
 Authorization: Bearer {{loginAdmin.response.body.$.access_token}}
 
+### SWAGGER
+http://localhost:8080/swagger-ui/index.html
+Authorization: Bearer {{loginAdmin.response.body.$.access_token}}
