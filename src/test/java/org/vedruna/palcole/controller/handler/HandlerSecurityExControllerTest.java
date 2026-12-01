@@ -126,6 +126,30 @@ class HandlerSecurityExControllerTest {
   }
 
   @Test
+  @DisplayName("Test handler handleUsernameNotFound mensaje null y blanco")
+  void handleUsernameNotFoundNullAndBlankTest() {
+
+    // INPUT
+    UsernameNotFoundException exNull = new UsernameNotFoundException(null);
+    UsernameNotFoundException exBlank = new UsernameNotFoundException("   ");
+
+    // EJECUCIÓN
+    ResponseEntity<Object> resNull =
+        handlerSecurityExController.handleUsernameNotFound(exNull, request);
+    ResponseEntity<Object> resBlank =
+        handlerSecurityExController.handleUsernameNotFound(exBlank, request);
+
+    // VALIDACIONES
+    assertAll(
+        () -> {
+          ProblemDetail bodyNull = assertInstanceOf(ProblemDetail.class, resNull.getBody());
+          assertEquals("The requested user could not be found.", bodyNull.getDetail());
+          ProblemDetail bodyBlank = assertInstanceOf(ProblemDetail.class, resBlank.getBody());
+          assertEquals("The requested user could not be found.", bodyBlank.getDetail());
+        });
+  }
+
+  @Test
   @DisplayName("Test handler handleLocked Ok")
   void handleLockedOkTest() {
 
@@ -273,6 +297,38 @@ class HandlerSecurityExControllerTest {
   }
 
   @Test
+  @DisplayName("Test handler handleAccountStatus mensaje null y blanco")
+  void handleAccountStatusNullAndBlankTest() {
+
+    // INPUT
+    AccountStatusException exNull = mock(AccountStatusException.class);
+    AccountStatusException exBlank = mock(AccountStatusException.class);
+
+    // MOCKS
+    when(exNull.getMessage()).thenReturn(null);
+    when(exBlank.getMessage()).thenReturn("   ");
+
+    // EJECUCIÓN
+    ResponseEntity<Object> resNull =
+        handlerSecurityExController.handleAccountStatus(exNull, request);
+    ResponseEntity<Object> resBlank =
+        handlerSecurityExController.handleAccountStatus(exBlank, request);
+
+    // VALIDACIONES
+    assertAll(
+        () -> {
+          ProblemDetail bodyNull = assertInstanceOf(ProblemDetail.class, resNull.getBody());
+          assertEquals(
+              "Authentication failed due to the current status of the user account.",
+              bodyNull.getDetail());
+          ProblemDetail bodyBlank = assertInstanceOf(ProblemDetail.class, resBlank.getBody());
+          assertEquals(
+              "Authentication failed due to the current status of the user account.",
+              bodyBlank.getDetail());
+        });
+  }
+
+  @Test
   @DisplayName("Test handler handleInsufficientAuthentication Ok")
   void handleInsufficientAuthenticationOkTest() {
 
@@ -396,6 +452,38 @@ class HandlerSecurityExControllerTest {
   }
 
   @Test
+  @DisplayName("Test handler handleAuthentication mensaje null y blanco")
+  void handleAuthenticationNullAndBlankTest() {
+
+    // INPUT
+    AuthenticationException exNull = mock(AuthenticationException.class);
+    AuthenticationException exBlank = mock(AuthenticationException.class);
+
+    // MOCKS
+    when(exNull.getMessage()).thenReturn(null);
+    when(exBlank.getMessage()).thenReturn("   ");
+
+    // EJECUCIÓN
+    ResponseEntity<Object> resNull =
+        handlerSecurityExController.handleAuthentication(exNull, request);
+    ResponseEntity<Object> resBlank =
+        handlerSecurityExController.handleAuthentication(exBlank, request);
+
+    // VALIDACIONES
+    assertAll(
+        () -> {
+          ProblemDetail bodyNull = assertInstanceOf(ProblemDetail.class, resNull.getBody());
+          assertEquals(
+              "An authentication error occurred while processing the request.",
+              bodyNull.getDetail());
+          ProblemDetail bodyBlank = assertInstanceOf(ProblemDetail.class, resBlank.getBody());
+          assertEquals(
+              "An authentication error occurred while processing the request.",
+              bodyBlank.getDetail());
+        });
+  }
+
+  @Test
   @DisplayName("Test handler handleTooManyLoginAttempts Ok")
   void handleTooManyLoginAttemptsOkTest() {
 
@@ -419,6 +507,38 @@ class HandlerSecurityExControllerTest {
           assertEquals("TooManyLoginAttemptsException: Too Many Requests", body.getTitle());
           assertEquals("Has superado el máximo de intentos fallidos permitidos", body.getDetail());
           assertEquals("Account temporarily blocked", body.getProperties().get("error"));
+        });
+  }
+
+  @Test
+  @DisplayName("Test handler handleTooManyLoginAttempts mensaje null y blanco")
+  void handleTooManyLoginAttemptsNullAndBlankTest() {
+
+    // INPUT
+    TooManyLoginAttemptsException exNull = mock(TooManyLoginAttemptsException.class);
+    TooManyLoginAttemptsException exBlank = mock(TooManyLoginAttemptsException.class);
+
+    // MOCKS
+    when(exNull.getMessage()).thenReturn(null);
+    when(exBlank.getMessage()).thenReturn("   ");
+
+    // EJECUCIÓN
+    ResponseEntity<Object> resNull =
+        handlerSecurityExController.handleTooManyLoginAttempts(exNull, request);
+    ResponseEntity<Object> resBlank =
+        handlerSecurityExController.handleTooManyLoginAttempts(exBlank, request);
+
+    // VALIDACIONES
+    assertAll(
+        () -> {
+          ProblemDetail bodyNull = assertInstanceOf(ProblemDetail.class, resNull.getBody());
+          assertEquals(
+              "Demasiados intentos fallidos. Tu cuenta ha sido bloqueada temporalmente.",
+              bodyNull.getDetail());
+          ProblemDetail bodyBlank = assertInstanceOf(ProblemDetail.class, resBlank.getBody());
+          assertEquals(
+              "Demasiados intentos fallidos. Tu cuenta ha sido bloqueada temporalmente.",
+              bodyBlank.getDetail());
         });
   }
 }

@@ -136,7 +136,7 @@ public class UserEntity implements UserDetails {
    */
   @Override
   public boolean isAccountNonExpired() {
-    return LocalDateTime.now().isBefore(accountExpirationDate);
+    return accountExpirationDate == null || LocalDateTime.now().isBefore(accountExpirationDate);
   }
 
   /**
@@ -146,7 +146,7 @@ public class UserEntity implements UserDetails {
    */
   @Override
   public boolean isAccountNonLocked() {
-    return !isLocked;
+    return !Boolean.TRUE.equals(isLocked);
   }
 
   /**
@@ -156,7 +156,8 @@ public class UserEntity implements UserDetails {
    */
   @Override
   public boolean isCredentialsNonExpired() {
-    return LocalDateTime.now().isBefore(credentialsExpirationDate);
+    return credentialsExpirationDate == null
+        || LocalDateTime.now().isBefore(credentialsExpirationDate);
   }
 
   /**
@@ -166,6 +167,6 @@ public class UserEntity implements UserDetails {
    */
   @Override
   public boolean isEnabled() {
-    return isEnabled;
+    return !Boolean.FALSE.equals(isEnabled);
   }
 }

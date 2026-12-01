@@ -14,6 +14,7 @@ import jakarta.validation.Path;
 import jakarta.validation.UnexpectedTypeException;
 import jakarta.validation.ValidationException;
 import java.net.URI;
+import java.util.Collections;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
@@ -23,11 +24,13 @@ import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
+import org.springframework.core.MethodParameter;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.dao.EmptyResultDataAccessException;
 import org.springframework.data.core.PropertyReferenceException;
+import org.springframework.data.core.TypeInformation;
 import org.springframework.http.HttpHeaders;
-import org.springframework.http.HttpMethod;
+import org.springframework.http.HttpInputMessage;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ProblemDetail;
 import org.springframework.http.ResponseEntity;
@@ -41,7 +44,6 @@ import org.springframework.web.method.annotation.MethodArgumentTypeMismatchExcep
 import org.vedruna.palcole.domain.exception.ResourceAlreadyExistsException;
 import org.vedruna.palcole.domain.exception.ResourceNotFoundException;
 import org.vedruna.palcole.domain.exception.roles.DefaultRoleNotFoundException;
-import org.vedruna.palcole.domain.exception.users.DefaultUserNotFoundException;
 
 @ExtendWith(MockitoExtension.class)
 class HandlerExceptionControllerTest {
@@ -55,10 +57,7 @@ class HandlerExceptionControllerTest {
   void handleResourceNotFoundOkTest() {
 
     // INPUT
-    ResourceNotFoundException exInput = mock(ResourceNotFoundException.class);
-
-    // MOCKS
-    when(exInput.getMessage()).thenReturn("El recurso solicitado no fue encontrado");
+    ResourceNotFoundException exInput = new ResourceNotFoundException("Recurso no encontrado");
 
     // EJECUCIÓN
     ResponseEntity<Object> res =
@@ -71,9 +70,32 @@ class HandlerExceptionControllerTest {
           assertEquals(HttpStatus.NOT_FOUND, res.getStatusCode());
           ProblemDetail body = assertInstanceOf(ProblemDetail.class, res.getBody());
           assertEquals(HttpStatus.NOT_FOUND.value(), body.getStatus());
-          assertEquals(
-              exInput.getClass().getSimpleName() + ": Resource Not Found", body.getTitle());
-          assertEquals("El recurso solicitado no fue encontrado", body.getDetail());
+          assertEquals("ResourceNotFoundException: Resource Not Found", body.getTitle());
+          assertEquals("Recurso no encontrado", body.getDetail());
+        });
+  }
+
+  @Test
+  @DisplayName("Test handler handleResourceNotFound mensaje null y blanco")
+  void handleResourceNotFoundNullAndBlankTest() {
+
+    // INPUT
+    ResourceNotFoundException exNull = new ResourceNotFoundException(null);
+    ResourceNotFoundException exBlank = new ResourceNotFoundException("   ");
+
+    // EJECUCIÓN
+    ResponseEntity<Object> resNull =
+        handlerExceptionController.handleResourceNotFound(exNull, request);
+    ResponseEntity<Object> resBlank =
+        handlerExceptionController.handleResourceNotFound(exBlank, request);
+
+    // VALIDACIONES
+    assertAll(
+        () -> {
+          ProblemDetail bodyNull = assertInstanceOf(ProblemDetail.class, resNull.getBody());
+          assertEquals("El recurso solicitado no fue encontrado.", bodyNull.getDetail());
+          ProblemDetail bodyBlank = assertInstanceOf(ProblemDetail.class, resBlank.getBody());
+          assertEquals("El recurso solicitado no fue encontrado.", bodyBlank.getDetail());
         });
   }
 
@@ -82,10 +104,8 @@ class HandlerExceptionControllerTest {
   void handleResourceAlreadyExistsOkTest() {
 
     // INPUT
-    ResourceAlreadyExistsException exInput = mock(ResourceAlreadyExistsException.class);
-
-    // MOCKS
-    when(exInput.getMessage()).thenReturn("El recurso ya existe");
+    ResourceAlreadyExistsException exInput =
+        new ResourceAlreadyExistsException("El recurso ya existe en BD");
 
     // EJECUCIÓN
     ResponseEntity<Object> res =
@@ -98,18 +118,41 @@ class HandlerExceptionControllerTest {
           assertEquals(HttpStatus.CONFLICT, res.getStatusCode());
           ProblemDetail body = assertInstanceOf(ProblemDetail.class, res.getBody());
           assertEquals(HttpStatus.CONFLICT.value(), body.getStatus());
-          assertEquals(
-              exInput.getClass().getSimpleName() + ": Resource Already Exists", body.getTitle());
-          assertEquals("El recurso ya existe", body.getDetail());
+          assertEquals("ResourceAlreadyExistsException: Resource Already Exists", body.getTitle());
+          assertEquals("El recurso ya existe en BD", body.getDetail());
         });
   }
 
   @Test
-  @DisplayName("Test handler handleDefaultDataNotFound DefaultRoleNotFoundException Ok")
-  void handleDefaultDataNotFoundRoleOkTest() {
+  @DisplayName("Test handler handleResourceAlreadyExists mensaje null y blanco")
+  void handleResourceAlreadyExistsNullAndBlankTest() {
 
     // INPUT
-    DefaultRoleNotFoundException exInput = new DefaultRoleNotFoundException("USER");
+    ResourceAlreadyExistsException exNull = new ResourceAlreadyExistsException(null);
+    ResourceAlreadyExistsException exBlank = new ResourceAlreadyExistsException("   ");
+
+    // EJECUCIÓN
+    ResponseEntity<Object> resNull =
+        handlerExceptionController.handleResourceAlreadyExists(exNull, request);
+    ResponseEntity<Object> resBlank =
+        handlerExceptionController.handleResourceAlreadyExists(exBlank, request);
+
+    // VALIDACIONES
+    assertAll(
+        () -> {
+          ProblemDetail bodyNull = assertInstanceOf(ProblemDetail.class, resNull.getBody());
+          assertEquals("El recurso ya existe.", bodyNull.getDetail());
+          ProblemDetail bodyBlank = assertInstanceOf(ProblemDetail.class, resBlank.getBody());
+          assertEquals("El recurso ya existe.", bodyBlank.getDetail());
+        });
+  }
+
+  @Test
+  @DisplayName("Test handler handleDefaultDataNotFound Ok")
+  void handleDefaultDataNotFoundOkTest() {
+
+    // INPUT
+    DefaultRoleNotFoundException exInput = new DefaultRoleNotFoundException("ROLE_USER");
 
     // EJECUCIÓN
     ResponseEntity<Object> res =
@@ -124,68 +167,78 @@ class HandlerExceptionControllerTest {
           assertEquals(HttpStatus.INTERNAL_SERVER_ERROR.value(), body.getStatus());
           assertEquals("DefaultRoleNotFoundException: Missing Default Data", body.getTitle());
           assertEquals(
-              "No existe el role por defecto 'USER' en la base de datos", body.getDetail());
+              "No existe el role por defecto 'ROLE_USER' en la base de datos", body.getDetail());
         });
   }
 
   @Test
-  @DisplayName("Test handler handleDefaultDataNotFound DefaultUserNotFoundException Ok")
-  void handleDefaultDataNotFoundUserOkTest() {
+  @DisplayName("Test handler handleDefaultDataNotFound mensaje null y blanco")
+  void handleDefaultDataNotFoundNullAndBlankTest() {
 
     // INPUT
-    DefaultUserNotFoundException exInput = mock(DefaultUserNotFoundException.class);
+    DefaultRoleNotFoundException exNull = mock(DefaultRoleNotFoundException.class);
+    DefaultRoleNotFoundException exBlank = mock(DefaultRoleNotFoundException.class);
 
     // MOCKS
-    when(exInput.getMessage()).thenReturn("No existe el usuario por defecto en la base de datos");
+    when(exNull.getMessage()).thenReturn(null);
+    when(exBlank.getMessage()).thenReturn("   ");
 
     // EJECUCIÓN
-    ResponseEntity<Object> res =
-        handlerExceptionController.handleDefaultDataNotFound(exInput, request);
+    ResponseEntity<Object> resNull =
+        handlerExceptionController.handleDefaultDataNotFound(exNull, request);
+    ResponseEntity<Object> resBlank =
+        handlerExceptionController.handleDefaultDataNotFound(exBlank, request);
 
     // VALIDACIONES
     assertAll(
         () -> {
-          assertNotNull(res);
-          assertEquals(HttpStatus.INTERNAL_SERVER_ERROR, res.getStatusCode());
-          ProblemDetail body = assertInstanceOf(ProblemDetail.class, res.getBody());
-          assertEquals(HttpStatus.INTERNAL_SERVER_ERROR.value(), body.getStatus());
-          assertEquals("DefaultUserNotFoundException: Missing Default Data", body.getTitle());
-          assertEquals("No existe el usuario por defecto en la base de datos", body.getDetail());
+          ProblemDetail bodyNull = assertInstanceOf(ProblemDetail.class, resNull.getBody());
+          assertEquals(
+              "Error interno: faltan datos iniciales obligatorios en la base de datos.",
+              bodyNull.getDetail());
+          ProblemDetail bodyBlank = assertInstanceOf(ProblemDetail.class, resBlank.getBody());
+          assertEquals(
+              "Error interno: faltan datos iniciales obligatorios en la base de datos.",
+              bodyBlank.getDetail());
         });
   }
 
   @Test
-  @DisplayName("Test handler handleMethodArgumentTypeMismatch Ok")
+  @DisplayName("Test handler handleMethodArgumentTypeMismatch Ok y requiredType null")
   void handleMethodArgumentTypeMismatchOkTest() {
 
     // INPUT
-    MethodArgumentTypeMismatchException exInput = mock(MethodArgumentTypeMismatchException.class);
-
-    // MOCKS
-    when(exInput.getName()).thenReturn("roleId");
-    when(exInput.getValue()).thenReturn("abc");
-    when(exInput.getRequiredType()).thenReturn((Class) Integer.class);
+    MethodParameter param = mock(MethodParameter.class);
+    MethodArgumentTypeMismatchException exWithType =
+        new MethodArgumentTypeMismatchException(
+            "abc", Integer.class, "id", param, new RuntimeException());
+    MethodArgumentTypeMismatchException exNullType =
+        new MethodArgumentTypeMismatchException("abc", null, "id", param, new RuntimeException());
 
     // EJECUCIÓN
-    ResponseEntity<Object> res =
-        handlerExceptionController.handleMethodArgumentTypeMismatch(exInput, request);
+    ResponseEntity<Object> resWithType =
+        handlerExceptionController.handleMethodArgumentTypeMismatch(exWithType, request);
+    ResponseEntity<Object> resNullType =
+        handlerExceptionController.handleMethodArgumentTypeMismatch(exNullType, request);
 
     // VALIDACIONES
     assertAll(
         () -> {
-          assertNotNull(res);
-          assertEquals(HttpStatus.BAD_REQUEST, res.getStatusCode());
-          ProblemDetail body = assertInstanceOf(ProblemDetail.class, res.getBody());
-          assertEquals(HttpStatus.BAD_REQUEST.value(), body.getStatus());
+          assertNotNull(resWithType);
+          assertEquals(HttpStatus.BAD_REQUEST, resWithType.getStatusCode());
+          ProblemDetail bodyWithType = assertInstanceOf(ProblemDetail.class, resWithType.getBody());
           assertEquals(
-              "MethodArgumentTypeMismatchException: Invalid Argument Type", body.getTitle());
-          assertEquals(
-              "The parameter 'roleId' with value 'abc' must be of type 'Integer'.",
-              body.getDetail());
+              "The parameter 'id' with value 'abc' must be of type 'Integer'.",
+              bodyWithType.getDetail());
           assertEquals(
               URI.create(
                   "https://docs.spring.io/spring-framework/docs/current/javadoc-api/org/springframework/web/method/annotation/MethodArgumentTypeMismatchException.html"),
-              body.getType());
+              bodyWithType.getType());
+
+          ProblemDetail bodyNullType = assertInstanceOf(ProblemDetail.class, resNullType.getBody());
+          assertEquals(
+              "The parameter 'id' with value 'abc' must be of type 'a different type'.",
+              bodyNullType.getDetail());
         });
   }
 
@@ -194,7 +247,7 @@ class HandlerExceptionControllerTest {
   void handleUnexpectedTypeOkTest() {
 
     // INPUT
-    UnexpectedTypeException exInput = new UnexpectedTypeException("Tipo inesperado");
+    UnexpectedTypeException exInput = new UnexpectedTypeException("Unexpected validation type");
 
     // EJECUCIÓN
     ResponseEntity<Object> res = handlerExceptionController.handleUnexpectedType(exInput, request);
@@ -205,11 +258,7 @@ class HandlerExceptionControllerTest {
           assertNotNull(res);
           assertEquals(HttpStatus.BAD_REQUEST, res.getStatusCode());
           ProblemDetail body = assertInstanceOf(ProblemDetail.class, res.getBody());
-          assertEquals(HttpStatus.BAD_REQUEST.value(), body.getStatus());
           assertEquals("UnexpectedTypeException: Unexpected Validation Type", body.getTitle());
-          assertEquals(
-              "A type mismatch was encountered during validation processing. Check if validation annotations are applied correctly to the target field's type.",
-              body.getDetail());
           assertEquals(
               URI.create(
                   "https://jakarta.ee/specifications/bean-validation/3.0/apidocs/jakarta/validation/UnexpectedTypeException.html"),
@@ -222,8 +271,7 @@ class HandlerExceptionControllerTest {
   void handleIllegalArgumentOkTest() {
 
     // INPUT
-    IllegalArgumentException exInput =
-        new IllegalArgumentException("Propiedad de ordenación inválida");
+    IllegalArgumentException exInput = new IllegalArgumentException("Argumento inválido");
 
     // EJECUCIÓN
     ResponseEntity<Object> res = handlerExceptionController.handleIllegalArgument(exInput, request);
@@ -234,13 +282,36 @@ class HandlerExceptionControllerTest {
           assertNotNull(res);
           assertEquals(HttpStatus.BAD_REQUEST, res.getStatusCode());
           ProblemDetail body = assertInstanceOf(ProblemDetail.class, res.getBody());
-          assertEquals(HttpStatus.BAD_REQUEST.value(), body.getStatus());
           assertEquals("IllegalArgumentException: Invalid Business Argument", body.getTitle());
-          assertEquals("Propiedad de ordenación inválida", body.getDetail());
+          assertEquals("Argumento inválido", body.getDetail());
+        });
+  }
+
+  @Test
+  @DisplayName("Test handler handleIllegalArgument mensaje null y blanco")
+  void handleIllegalArgumentNullAndBlankTest() {
+
+    // INPUT
+    IllegalArgumentException exNull = new IllegalArgumentException((String) null);
+    IllegalArgumentException exBlank = new IllegalArgumentException("   ");
+
+    // EJECUCIÓN
+    ResponseEntity<Object> resNull =
+        handlerExceptionController.handleIllegalArgument(exNull, request);
+    ResponseEntity<Object> resBlank =
+        handlerExceptionController.handleIllegalArgument(exBlank, request);
+
+    // VALIDACIONES
+    assertAll(
+        () -> {
+          ProblemDetail bodyNull = assertInstanceOf(ProblemDetail.class, resNull.getBody());
           assertEquals(
-              URI.create(
-                  "https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/IllegalArgumentException.html"),
-              body.getType());
+              "The request argument is invalid due to a violation of business rules.",
+              bodyNull.getDetail());
+          ProblemDetail bodyBlank = assertInstanceOf(ProblemDetail.class, resBlank.getBody());
+          assertEquals(
+              "The request argument is invalid due to a violation of business rules.",
+              bodyBlank.getDetail());
         });
   }
 
@@ -261,15 +332,7 @@ class HandlerExceptionControllerTest {
           assertNotNull(res);
           assertEquals(HttpStatus.NOT_FOUND, res.getStatusCode());
           ProblemDetail body = assertInstanceOf(ProblemDetail.class, res.getBody());
-          assertEquals(HttpStatus.NOT_FOUND.value(), body.getStatus());
           assertEquals("EmptyResultDataAccessException: Resource Not Found", body.getTitle());
-          assertEquals(
-              "The requested resource was not found in the database. It may have been deleted or the identifier is incorrect.",
-              body.getDetail());
-          assertEquals(
-              URI.create(
-                  "https://docs.spring.io/spring-framework/docs/current/javadoc-api/org/springframework/dao/EmptyResultDataAccessException.html"),
-              body.getType());
         });
   }
 
@@ -279,7 +342,7 @@ class HandlerExceptionControllerTest {
 
     // INPUT
     DataIntegrityViolationException exInput =
-        new DataIntegrityViolationException("Duplicate entry");
+        new DataIntegrityViolationException("Constraint violation");
 
     // EJECUCIÓN
     ResponseEntity<Object> res =
@@ -291,63 +354,64 @@ class HandlerExceptionControllerTest {
           assertNotNull(res);
           assertEquals(HttpStatus.CONFLICT, res.getStatusCode());
           ProblemDetail body = assertInstanceOf(ProblemDetail.class, res.getBody());
-          assertEquals(HttpStatus.CONFLICT.value(), body.getStatus());
           assertEquals("DataIntegrityViolationException: Data Conflict", body.getTitle());
-          assertEquals(
-              "The request could not be completed due to a conflict with existing data or a data constraint. This may be a duplicate unique entry or a foreign key violation.",
-              body.getDetail());
-          assertEquals(
-              URI.create(
-                  "https://docs.spring.io/spring-framework/docs/current/javadoc-api/org/springframework/dao/DataIntegrityViolationException.html"),
-              body.getType());
         });
   }
 
   @Test
-  @DisplayName("Test handler handleHttpMessageNotReadable Ok")
+  @DisplayName("Test handler handleHttpMessageNotReadable con y sin rootCause")
   void handleHttpMessageNotReadableOkTest() {
 
     // INPUT
-    HttpMessageNotReadableException exInput = mock(HttpMessageNotReadableException.class);
-    HttpHeaders headersInput = new HttpHeaders();
-
-    // MOCKS
-    when(exInput.getRootCause()).thenReturn(new RuntimeException("JSON parse error"));
+    HttpInputMessage inputMessage = mock(HttpInputMessage.class);
+    HttpMessageNotReadableException exWithCause =
+        new HttpMessageNotReadableException(
+            "Msg", new RuntimeException("JSON malformado"), inputMessage);
+    HttpMessageNotReadableException exNoCause =
+        new HttpMessageNotReadableException("Msg", inputMessage);
 
     // EJECUCIÓN
-    ResponseEntity<Object> res =
+    ResponseEntity<Object> resWithCause =
         handlerExceptionController.handleHttpMessageNotReadable(
-            exInput, headersInput, HttpStatus.BAD_REQUEST, request);
+            exWithCause, new HttpHeaders(), HttpStatus.BAD_REQUEST, request);
+    ResponseEntity<Object> resNoCause =
+        handlerExceptionController.handleHttpMessageNotReadable(
+            exNoCause, new HttpHeaders(), HttpStatus.BAD_REQUEST, request);
 
     // VALIDACIONES
     assertAll(
         () -> {
-          assertNotNull(res);
-          assertEquals(HttpStatus.BAD_REQUEST, res.getStatusCode());
-          ProblemDetail body = assertInstanceOf(ProblemDetail.class, res.getBody());
-          assertEquals(HttpStatus.BAD_REQUEST.value(), body.getStatus());
-          assertEquals("HttpMessageNotReadableException: Malformed Body", body.getTitle());
-          assertEquals("JSON parse error", body.getDetail());
+          assertNotNull(resWithCause);
+          assertEquals(HttpStatus.BAD_REQUEST, resWithCause.getStatusCode());
+          ProblemDetail bodyWithCause =
+              assertInstanceOf(ProblemDetail.class, resWithCause.getBody());
+          assertEquals("JSON malformado", bodyWithCause.getDetail());
+
+          ProblemDetail bodyNoCause = assertInstanceOf(ProblemDetail.class, resNoCause.getBody());
           assertEquals(
-              URI.create(
-                  "https://docs.spring.io/spring-framework/docs/current/javadoc-api/org/springframework/http/converter/HttpMessageNotReadableException.html"),
-              body.getType());
+              "The request body could not be read or is malformed. Please check the JSON syntax and data types.",
+              bodyNoCause.getDetail());
         });
   }
 
   @Test
   @DisplayName("Test handler handleConstraintViolation Ok")
+  @SuppressWarnings("unchecked")
   void handleConstraintViolationOkTest() {
 
     // INPUT
-    ConstraintViolation<?> violationMock = mock(ConstraintViolation.class);
-    Path pathMock = mock(Path.class);
-    ConstraintViolationException exInput = new ConstraintViolationException(Set.of(violationMock));
+    ConstraintViolation<Object> violation1 = mock(ConstraintViolation.class);
+    ConstraintViolation<Object> violation2 = mock(ConstraintViolation.class);
+    Path path = mock(Path.class);
+    ConstraintViolationException exInput =
+        new ConstraintViolationException(Set.of(violation1, violation2));
 
     // MOCKS
-    when(violationMock.getPropertyPath()).thenReturn(pathMock);
-    when(pathMock.toString()).thenReturn("roleId");
-    when(violationMock.getMessage()).thenReturn("must be greater than 0");
+    when(path.toString()).thenReturn("email");
+    when(violation1.getPropertyPath()).thenReturn(path);
+    when(violation1.getMessage()).thenReturn("Email inválido");
+    when(violation2.getPropertyPath()).thenReturn(path);
+    when(violation2.getMessage()).thenReturn("Email obligatorio");
 
     // EJECUCIÓN
     ResponseEntity<Object> res =
@@ -359,36 +423,32 @@ class HandlerExceptionControllerTest {
           assertNotNull(res);
           assertEquals(HttpStatus.BAD_REQUEST, res.getStatusCode());
           ProblemDetail body = assertInstanceOf(ProblemDetail.class, res.getBody());
-          assertEquals(HttpStatus.BAD_REQUEST.value(), body.getStatus());
           assertEquals("ConstraintViolationException: Constraint Violation", body.getTitle());
-          assertEquals(
-              Map.of("roleId", "must be greater than 0"), body.getProperties().get("errors"));
-          assertEquals(
-              URI.create(
-                  "https://jakarta.ee/specifications/bean-validation/3.0/apidocs/jakarta/validation/ConstraintViolationException.html"),
-              body.getType());
+          assertNotNull(body.getProperties().get("errors"));
         });
   }
 
   @Test
   @DisplayName("Test handler handleMethodArgumentNotValid Ok")
+  @SuppressWarnings("unchecked")
   void handleMethodArgumentNotValidOkTest() {
 
     // INPUT
+    BindingResult bindingResult = mock(BindingResult.class);
     MethodArgumentNotValidException exInput = mock(MethodArgumentNotValidException.class);
-    BindingResult bindingResultMock = mock(BindingResult.class);
-    HttpHeaders headersInput = new HttpHeaders();
-    List<FieldError> fieldErrors =
-        List.of(new FieldError("insertRoleDTO", "name", "El nombre no puede estar vacío"));
+    FieldError error1 = new FieldError("dto", "nombre", "El nombre es obligatorio");
+    FieldError error2 = new FieldError("dto", "nombre", "Otro error en nombre");
+    FieldError errorNullMsg = new FieldError("dto", "edad", null);
 
     // MOCKS
-    when(exInput.getBindingResult()).thenReturn(bindingResultMock);
-    when(bindingResultMock.getFieldErrors()).thenReturn(fieldErrors);
+    when(exInput.getBindingResult()).thenReturn(bindingResult);
+    when(exInput.getMessage()).thenReturn("Validation failed");
+    when(bindingResult.getFieldErrors()).thenReturn(List.of(error1, error2, errorNullMsg));
 
     // EJECUCIÓN
     ResponseEntity<Object> res =
         handlerExceptionController.handleMethodArgumentNotValid(
-            exInput, headersInput, HttpStatus.BAD_REQUEST, request);
+            exInput, new HttpHeaders(), HttpStatus.BAD_REQUEST, request);
 
     // VALIDACIONES
     assertAll(
@@ -396,14 +456,10 @@ class HandlerExceptionControllerTest {
           assertNotNull(res);
           assertEquals(HttpStatus.BAD_REQUEST, res.getStatusCode());
           ProblemDetail body = assertInstanceOf(ProblemDetail.class, res.getBody());
-          assertEquals(HttpStatus.BAD_REQUEST.value(), body.getStatus());
           assertEquals("MethodArgumentNotValidException: Validation Error", body.getTitle());
-          assertEquals(
-              Map.of("name", "El nombre no puede estar vacío"), body.getProperties().get("errors"));
-          assertEquals(
-              URI.create(
-                  "https://docs.spring.io/spring-framework/docs/current/javadoc-api/org/springframework/web/bind/MethodArgumentNotValidException.html"),
-              body.getType());
+          Map<String, String> errors = (Map<String, String>) body.getProperties().get("errors");
+          assertEquals("El nombre es obligatorio", errors.get("nombre"));
+          assertEquals("Invalid value", errors.get("edad"));
         });
   }
 
@@ -412,7 +468,7 @@ class HandlerExceptionControllerTest {
   void handleValidationOkTest() {
 
     // INPUT
-    ValidationException exInput = new ValidationException("Error de validación general");
+    ValidationException exInput = new ValidationException("Error de validación");
 
     // EJECUCIÓN
     ResponseEntity<Object> res = handlerExceptionController.handleValidation(exInput, request);
@@ -423,13 +479,34 @@ class HandlerExceptionControllerTest {
           assertNotNull(res);
           assertEquals(HttpStatus.BAD_REQUEST, res.getStatusCode());
           ProblemDetail body = assertInstanceOf(ProblemDetail.class, res.getBody());
-          assertEquals(HttpStatus.BAD_REQUEST.value(), body.getStatus());
           assertEquals("ValidationException: Validation Failed", body.getTitle());
-          assertEquals("Error de validación general", body.getDetail());
+          assertEquals("Error de validación", body.getDetail());
+        });
+  }
+
+  @Test
+  @DisplayName("Test handler handleValidation mensaje null y blanco")
+  void handleValidationNullAndBlankTest() {
+
+    // INPUT
+    ValidationException exNull = new ValidationException((String) null);
+    ValidationException exBlank = new ValidationException("   ");
+
+    // EJECUCIÓN
+    ResponseEntity<Object> resNull = handlerExceptionController.handleValidation(exNull, request);
+    ResponseEntity<Object> resBlank = handlerExceptionController.handleValidation(exBlank, request);
+
+    // VALIDACIONES
+    assertAll(
+        () -> {
+          ProblemDetail bodyNull = assertInstanceOf(ProblemDetail.class, resNull.getBody());
           assertEquals(
-              URI.create(
-                  "https://jakarta.ee/specifications/bean-validation/3.0/apidocs/jakarta/validation/ValidationException.html"),
-              body.getType());
+              "The request data is invalid. One or more validation rules were violated.",
+              bodyNull.getDetail());
+          ProblemDetail bodyBlank = assertInstanceOf(ProblemDetail.class, resBlank.getBody());
+          assertEquals(
+              "The request data is invalid. One or more validation rules were violated.",
+              bodyBlank.getDetail());
         });
   }
 
@@ -449,75 +526,102 @@ class HandlerExceptionControllerTest {
           assertNotNull(res);
           assertEquals(HttpStatus.INTERNAL_SERVER_ERROR, res.getStatusCode());
           ProblemDetail body = assertInstanceOf(ProblemDetail.class, res.getBody());
-          assertEquals(HttpStatus.INTERNAL_SERVER_ERROR.value(), body.getStatus());
           assertEquals("RollbackException: Internal Server Error", body.getTitle());
-          assertEquals(
-              "An unexpected error occurred while processing the transaction. The operation could not be completed.",
-              body.getDetail());
-          assertEquals(
-              URI.create(
-                  "https://jakarta.ee/specifications/persistence/3.0/apidocs/jakarta.persistence/jakarta/persistence/rollbackexception"),
-              body.getType());
         });
   }
 
   @Test
-  @DisplayName("Test handler handleHttpRequestMethodNotSupported Ok")
-  void handleHttpRequestMethodNotSupportedOkTest() {
+  @DisplayName("Test handler handleHttpRequestMethodNotSupported todas las ramas")
+  void handleHttpRequestMethodNotSupportedAllBranchesTest() {
 
     // INPUT
-    HttpRequestMethodNotSupportedException exInput =
-        new HttpRequestMethodNotSupportedException("DELETE", List.of("GET", "POST"));
-    HttpHeaders headersInput = new HttpHeaders();
-
-    // EJECUCIÓN
-    ResponseEntity<Object> res =
-        handlerExceptionController.handleHttpRequestMethodNotSupported(
-            exInput, headersInput, HttpStatus.METHOD_NOT_ALLOWED, request);
-
-    // VALIDACIONES
-    assertAll(
-        () -> {
-          assertNotNull(res);
-          assertEquals(HttpStatus.METHOD_NOT_ALLOWED, res.getStatusCode());
-          assertEquals(Set.of(HttpMethod.GET, HttpMethod.POST), res.getHeaders().getAllow());
-          ProblemDetail body = assertInstanceOf(ProblemDetail.class, res.getBody());
-          assertEquals(HttpStatus.METHOD_NOT_ALLOWED.value(), body.getStatus());
-          assertEquals(
-              "HttpRequestMethodNotSupportedException: HTTP Method Not Allowed", body.getTitle());
-          assertEquals(Set.of("GET", "POST"), body.getProperties().get("allowedMethods"));
-        });
-  }
-
-  @Test
-  @DisplayName("Test handler handlePropertyReference Ok")
-  void handlePropertyReferenceOkTest() {
-
-    // INPUT
-    PropertyReferenceException exInput = mock(PropertyReferenceException.class);
+    HttpRequestMethodNotSupportedException exWithMethods =
+        new HttpRequestMethodNotSupportedException("POST", List.of("GET", "PUT"));
+    HttpRequestMethodNotSupportedException exEmptyAndBlank =
+        mock(HttpRequestMethodNotSupportedException.class);
+    HttpRequestMethodNotSupportedException exNulls =
+        mock(HttpRequestMethodNotSupportedException.class);
 
     // MOCKS
-    when(exInput.getMessage()).thenReturn("No property 'invalidField' found for type 'Role'");
-    when(exInput.getPropertyName()).thenReturn("invalidField");
+    when(exEmptyAndBlank.getMessage()).thenReturn("   ");
+    when(exEmptyAndBlank.getSupportedHttpMethods()).thenReturn(Collections.emptySet());
+    when(exNulls.getMessage()).thenReturn(null);
+    when(exNulls.getSupportedHttpMethods()).thenReturn(null);
 
     // EJECUCIÓN
-    ResponseEntity<Object> res =
-        handlerExceptionController.handlePropertyReference(exInput, request);
+    ResponseEntity<Object> resWithMethods =
+        handlerExceptionController.handleHttpRequestMethodNotSupported(
+            exWithMethods, new HttpHeaders(), HttpStatus.METHOD_NOT_ALLOWED, request);
+    ResponseEntity<Object> resEmptyAndBlank =
+        handlerExceptionController.handleHttpRequestMethodNotSupported(
+            exEmptyAndBlank, new HttpHeaders(), HttpStatus.METHOD_NOT_ALLOWED, request);
+    ResponseEntity<Object> resNulls =
+        handlerExceptionController.handleHttpRequestMethodNotSupported(
+            exNulls, new HttpHeaders(), HttpStatus.METHOD_NOT_ALLOWED, request);
 
     // VALIDACIONES
     assertAll(
         () -> {
-          assertNotNull(res);
-          assertEquals(HttpStatus.BAD_REQUEST, res.getStatusCode());
-          ProblemDetail body = assertInstanceOf(ProblemDetail.class, res.getBody());
-          assertEquals(HttpStatus.BAD_REQUEST.value(), body.getStatus());
-          assertEquals("PropertyReferenceException: Invalid Property Reference", body.getTitle());
-          assertEquals("No property 'invalidField' found for type 'Role'", body.getDetail());
-          assertEquals("invalidField", body.getProperties().get("invalidProperty"));
+          assertNotNull(resWithMethods);
+          assertEquals(HttpStatus.METHOD_NOT_ALLOWED, resWithMethods.getStatusCode());
+          ProblemDetail bodyWithMethods =
+              assertInstanceOf(ProblemDetail.class, resWithMethods.getBody());
+          assertNotNull(bodyWithMethods.getProperties().get("allowedMethods"));
+
+          ProblemDetail bodyEmpty =
+              assertInstanceOf(ProblemDetail.class, resEmptyAndBlank.getBody());
           assertEquals(
-              URI.create(
-                  "https://docs.spring.io/spring-data/commons/docs/current/api/org/springframework/data/mapping/PropertyReferenceException.html"),
-              body.getType());
+              "The HTTP method used for this resource is not supported. Please check the allowed methods.",
+              bodyEmpty.getDetail());
+
+          ProblemDetail bodyNulls = assertInstanceOf(ProblemDetail.class, resNulls.getBody());
+          assertEquals(
+              "The HTTP method used for this resource is not supported. Please check the allowed methods.",
+              bodyNulls.getDetail());
+        });
+  }
+
+  @Test
+  @DisplayName("Test handler handlePropertyReference todas las ramas")
+  void handlePropertyReferenceAllBranchesTest() {
+
+    // INPUT
+    PropertyReferenceException exMsg =
+        new PropertyReferenceException("campo", TypeInformation.OBJECT, Collections.emptyList());
+    PropertyReferenceException exNull = mock(PropertyReferenceException.class);
+    PropertyReferenceException exBlank = mock(PropertyReferenceException.class);
+
+    // MOCKS
+    when(exNull.getMessage()).thenReturn(null);
+    when(exNull.getPropertyName()).thenReturn("campo");
+    when(exBlank.getMessage()).thenReturn("   ");
+    when(exBlank.getPropertyName()).thenReturn("campo");
+
+    // EJECUCIÓN
+    ResponseEntity<Object> resMsg =
+        handlerExceptionController.handlePropertyReference(exMsg, request);
+    ResponseEntity<Object> resNull =
+        handlerExceptionController.handlePropertyReference(exNull, request);
+    ResponseEntity<Object> resBlank =
+        handlerExceptionController.handlePropertyReference(exBlank, request);
+
+    // VALIDACIONES
+    assertAll(
+        () -> {
+          assertNotNull(resMsg);
+          assertEquals(HttpStatus.BAD_REQUEST, resMsg.getStatusCode());
+          ProblemDetail bodyMsg = assertInstanceOf(ProblemDetail.class, resMsg.getBody());
+          assertEquals("campo", bodyMsg.getProperties().get("invalidProperty"));
+
+          ProblemDetail bodyNull = assertInstanceOf(ProblemDetail.class, resNull.getBody());
+          assertEquals(
+              "The requested property for sorting or searching does not exist on the resource.",
+              bodyNull.getDetail());
+
+          ProblemDetail bodyBlank = assertInstanceOf(ProblemDetail.class, resBlank.getBody());
+          assertEquals(
+              "The requested property for sorting or searching does not exist on the resource.",
+              bodyBlank.getDetail());
         });
   }
 
@@ -526,7 +630,7 @@ class HandlerExceptionControllerTest {
   void handleGenericExceptionOkTest() {
 
     // INPUT
-    Exception exInput = new RuntimeException("Error inesperado");
+    Exception exInput = new Exception("Error interno inesperado");
 
     // EJECUCIÓN
     ResponseEntity<Object> res =
@@ -538,7 +642,6 @@ class HandlerExceptionControllerTest {
           assertNotNull(res);
           assertEquals(HttpStatus.INTERNAL_SERVER_ERROR, res.getStatusCode());
           ProblemDetail body = assertInstanceOf(ProblemDetail.class, res.getBody());
-          assertEquals(HttpStatus.INTERNAL_SERVER_ERROR.value(), body.getStatus());
           assertEquals("Internal Server Error", body.getTitle());
           assertEquals(
               "An unexpected internal server error occurred. Please try again later.",

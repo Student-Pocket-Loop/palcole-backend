@@ -61,8 +61,6 @@ class MessageOutConverterTest {
 
     // ESPERADO
     Message messageEsperado = crearMessage(1, "Hola, ¿sigue disponible?");
-    messageEsperado.setConversationId(null);
-    messageEsperado.setSenderId(null);
 
     // EJECUCIÓN
     Message res = messageOutConverter.toDomain(messageEntityInput);
@@ -197,9 +195,8 @@ class MessageOutConverterTest {
     PageableModel pageableModelInput = new PageableModel(0, 10, "FORMATO_INVALIDO");
 
     // EJECUCIÓN Y VALIDACIONES
-    assertThrows(
-        ArrayIndexOutOfBoundsException.class,
-        () -> messageOutConverter.toPageable(pageableModelInput));
+    Pageable res = messageOutConverter.toPageable(pageableModelInput);
+    assertEquals(PageRequest.of(0, 10, Sort.by("FORMATO_INVALIDO").ascending()), res);
   }
 
   @Test
@@ -218,12 +215,8 @@ class MessageOutConverterTest {
 
     // ESPERADO
     Message m1 = crearMessage(1, "Hola, ¿sigue disponible?");
-    m1.setConversationId(null);
-    m1.setSenderId(null);
 
     Message m2 = crearMessage(2, "Sí, todavía lo tengo");
-    m2.setConversationId(null);
-    m2.setSenderId(null);
 
     PageModel<Message> pageModelEsperado = new PageModel<>(List.of(m1, m2), 2, 1, 2, 10, 0);
 

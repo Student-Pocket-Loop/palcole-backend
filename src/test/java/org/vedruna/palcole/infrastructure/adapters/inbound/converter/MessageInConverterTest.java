@@ -354,8 +354,8 @@ class MessageInConverterTest {
     PageableModel pageableModelInput = new PageableModel(0, 10, "FORMATO_INVALIDO");
 
     // EJECUCIÓN Y VALIDACIONES
-    assertThrows(
-        ArrayIndexOutOfBoundsException.class,
-        () -> messageInConverter.toMessagesPage(pageModelInput, pageableModelInput));
+    Page<MessageDTO> res = messageInConverter.toMessagesPage(pageModelInput, pageableModelInput);
+    assertNotNull(res);
+    assertEquals(1, res.getContent().size());
   }
 }
