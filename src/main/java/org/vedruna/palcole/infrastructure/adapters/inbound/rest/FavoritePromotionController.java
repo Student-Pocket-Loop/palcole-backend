@@ -75,7 +75,7 @@ public class FavoritePromotionController {
             description = "No autorizado (se requiere rol USER o ADMIN)",
             content = @Content)
       })
-  @PreAuthorize("hasAnyRole('USER', 'ADMIN')")
+  @PreAuthorize("hasRole('ADMIN')")
   @GetMapping("/")
   public ResponseEntity<Page<FavoritePromotionDTO>> getAllFavoritePromotions(
       @ParameterObject Pageable pageable) {
@@ -137,7 +137,7 @@ public class FavoritePromotionController {
             description = "La promoción ya está marcada como favorita por este usuario",
             content = @Content)
       })
-  @PreAuthorize("hasAnyRole('USER', 'ADMIN')")
+  @PreAuthorize("hasRole('ADMIN') or #insertFavoritePromotionDTO.userId == principal.userId")
   @PostMapping("/")
   public ResponseEntity<FavoritePromotionDTO> insertIntoFavoritePromotion(
       @io.swagger.v3.oas.annotations.parameters.RequestBody(
@@ -226,7 +226,7 @@ public class FavoritePromotionController {
             description = "No existe esa promoción favorita para el usuario indicado",
             content = @Content)
       })
-  @PreAuthorize("hasAnyRole('USER', 'ADMIN')")
+  @PreAuthorize("hasRole('ADMIN') or #userId == principal.userId")
   @GetMapping("/{userId}/{promotionId}")
   public ResponseEntity<FavoritePromotionDTO> getFavoritePromotionById(
       @Parameter(description = "ID único del usuario", example = "1") @PathVariable Integer userId,
@@ -257,7 +257,7 @@ public class FavoritePromotionController {
             description = "No existe esa promoción favorita para el usuario indicado",
             content = @Content)
       })
-  @PreAuthorize("hasAnyRole('USER', 'ADMIN')")
+  @PreAuthorize("hasRole('ADMIN') or #userId == principal.userId")
   @DeleteMapping("/{userId}/{promotionId}")
   public ResponseEntity<Void> deleteFavoritePromotion(
       @Parameter(description = "ID único del usuario", example = "1") @PathVariable Integer userId,

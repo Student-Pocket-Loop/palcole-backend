@@ -173,7 +173,7 @@ public class UserController {
   @Operation(
       summary = "Obtener un usuario por su ID",
       description =
-          "Busca y devuelve los detalles de un usuario específico a partir de su identificador. Requiere rol ADMIN.")
+          "Busca y devuelve los detalles de un usuario específico. Los usuarios pueden consultar su propio perfil; el resto requiere rol ADMIN.")
   @ApiResponses(
       value = {
         @ApiResponse(
@@ -224,13 +224,14 @@ public class UserController {
         @ApiResponse(responseCode = "401", description = "No autenticado", content = @Content),
         @ApiResponse(
             responseCode = "403",
-            description = "No autorizado (se requiere rol ADMIN, denegado para ROLE_USER)",
+            description = "No autorizado (solo se permite el propio perfil o rol ADMIN)",
             content = @Content),
         @ApiResponse(
             responseCode = "404",
             description = "No existe ningún usuario con el ID proporcionado",
             content = @Content)
       })
+  @PreAuthorize("hasRole('ADMIN') or #userId == principal.userId")
   @GetMapping("/{userId}")
   public ResponseEntity<UserDTO> getUserById(
       @Parameter(description = "ID único del usuario", example = "1") @PathVariable
@@ -284,7 +285,7 @@ public class UserController {
             description = "No existe ningún usuario con el ID proporcionado",
             content = @Content)
       })
-  @PreAuthorize("hasAnyRole('USER', 'ADMIN')")
+  @PreAuthorize("hasRole('ADMIN') or #userId == principal.userId")
   @PutMapping("/{userId}")
   public ResponseEntity<UserDTO> updateUser(
       @Parameter(description = "ID único del usuario a actualizar", example = "2") @PathVariable
@@ -340,7 +341,7 @@ public class UserController {
             description = "No existe ningún usuario con el ID proporcionado",
             content = @Content)
       })
-  @PreAuthorize("hasAnyRole('USER', 'ADMIN')")
+  @PreAuthorize("hasRole('ADMIN') or #userId == principal.userId")
   @DeleteMapping("/{userId}")
   public ResponseEntity<Void> deleteUser(
       @Parameter(description = "ID único del usuario a eliminar", example = "3") @PathVariable

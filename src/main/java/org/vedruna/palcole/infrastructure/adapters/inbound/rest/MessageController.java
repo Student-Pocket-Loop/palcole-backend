@@ -78,7 +78,7 @@ public class MessageController {
             description = "No autorizado (se requiere rol USER o ADMIN)",
             content = @Content)
       })
-  @PreAuthorize("hasAnyRole('USER', 'ADMIN')")
+  @PreAuthorize("hasRole('ADMIN')")
   @GetMapping("/")
   public ResponseEntity<Page<MessageDTO>> getAllMessages(@ParameterObject Pageable pageable) {
     PageableModel pageableModel = messageInConverter.toPageableModel(pageable);
@@ -129,7 +129,8 @@ public class MessageController {
             description = "La conversación o el usuario remitente no existen",
             content = @Content)
       })
-  @PreAuthorize("hasAnyRole('USER', 'ADMIN')")
+  @PreAuthorize(
+      "hasRole('ADMIN') or (#insertMessageDTO.senderId == principal.userId and @ownershipGuard.isConversationParticipant(#insertMessageDTO.conversationId, principal.userId))")
   @PostMapping("/")
   public ResponseEntity<MessageDTO> insertIntoMessage(
       @io.swagger.v3.oas.annotations.parameters.RequestBody(
@@ -195,6 +196,8 @@ public class MessageController {
             description = "No existe ningún mensaje con el ID proporcionado",
             content = @Content)
       })
+  @PreAuthorize(
+      "hasRole('ADMIN') or @ownershipGuard.isMessageParticipant(#messageId, principal.userId)")
   @GetMapping("/{messageId}")
   public ResponseEntity<MessageDTO> getMessageById(
       @Parameter(description = "ID único del mensaje", example = "1") @PathVariable
@@ -244,7 +247,7 @@ public class MessageController {
             description = "No existe ningún mensaje con el ID proporcionado",
             content = @Content)
       })
-  @PreAuthorize("hasAnyRole('USER', 'ADMIN')")
+  @PreAuthorize("hasRole('ADMIN') or @ownershipGuard.isMessageSender(#messageId, principal.userId)")
   @PutMapping("/{messageId}")
   public ResponseEntity<MessageDTO> updateMessage(
       @Parameter(description = "ID único del mensaje a actualizar", example = "1") @PathVariable
@@ -295,7 +298,7 @@ public class MessageController {
             description = "No existe ningún mensaje con el ID proporcionado",
             content = @Content)
       })
-  @PreAuthorize("hasAnyRole('USER', 'ADMIN')")
+  @PreAuthorize("hasRole('ADMIN') or @ownershipGuard.isMessageSender(#messageId, principal.userId)")
   @DeleteMapping("/{messageId}")
   public ResponseEntity<Void> deleteMessage(
       @Parameter(description = "ID único del mensaje a eliminar", example = "1") @PathVariable
