@@ -3,6 +3,7 @@ package org.vedruna.palcole.config;
 import lombok.AllArgsConstructor;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
+import org.springframework.http.HttpMethod;
 import org.springframework.security.authentication.AuthenticationProvider;
 import org.springframework.security.config.annotation.method.configuration.EnableMethodSecurity;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
@@ -60,6 +61,12 @@ public class SecurityConfig {
                     .permitAll() // OpenAPI/Swagger Docs y todos sus recursos estáticos
                     .requestMatchers("/api/v1/auth/**")
                     .permitAll() // Todos los endpoints de /auth (login, register)
+                    .requestMatchers(
+                        HttpMethod.GET,
+                        "/api/v1/academic-items/**",
+                        "/api/v1/categories/**",
+                        "/api/v1/promotions/**")
+                    .permitAll() // Catálogo público de artículos, categorías y promociones
                     .requestMatchers("/error")
                     .permitAll()
                     // Cualquier otra petición requiere autenticación

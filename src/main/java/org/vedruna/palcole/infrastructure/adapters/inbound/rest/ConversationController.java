@@ -75,7 +75,7 @@ public class ConversationController {
             description = "No autorizado (se requiere rol USER o ADMIN)",
             content = @Content)
       })
-  @PreAuthorize("hasAnyRole('USER', 'ADMIN')")
+  @PreAuthorize("hasRole('ADMIN')")
   @GetMapping("/")
   public ResponseEntity<Page<ConversationDTO>> getAllConversations(
       @ParameterObject Pageable pageable) {
@@ -134,7 +134,7 @@ public class ConversationController {
             description = "No autorizado (se requiere rol USER o ADMIN)",
             content = @Content)
       })
-  @PreAuthorize("hasAnyRole('USER', 'ADMIN')")
+  @PreAuthorize("hasRole('ADMIN') or #insertConversationDTO.buyerId == principal.userId")
   @PostMapping("/")
   public ResponseEntity<ConversationDTO> insertIntoConversation(
       @io.swagger.v3.oas.annotations.parameters.RequestBody(
@@ -200,7 +200,8 @@ public class ConversationController {
             description = "No existe ninguna conversación con el ID proporcionado",
             content = @Content)
       })
-  @PreAuthorize("hasAnyRole('USER', 'ADMIN')")
+  @PreAuthorize(
+      "hasRole('ADMIN') or @ownershipGuard.isConversationParticipant(#conversationId, principal.userId)")
   @GetMapping("/{conversationId}")
   public ResponseEntity<ConversationDTO> getConversationById(
       @Parameter(description = "ID único de la conversación", example = "1") @PathVariable
@@ -212,7 +213,8 @@ public class ConversationController {
 
   @Operation(
       summary = "Eliminar una conversación",
-      description = "Elimina permanentemente una conversación por su ID. Requiere rol ADMIN.")
+      description =
+          "Elimina permanentemente una conversación por su ID. Requiere ser participante o tener rol ADMIN.")
   @ApiResponses(
       value = {
         @ApiResponse(
@@ -222,14 +224,15 @@ public class ConversationController {
         @ApiResponse(responseCode = "401", description = "No autenticado", content = @Content),
         @ApiResponse(
             responseCode = "403",
-            description = "No autorizado (se requiere rol ADMIN, denegado para ROLE_USER)",
+            description = "No autorizado (se requiere ser participante o tener rol ADMIN)",
             content = @Content),
         @ApiResponse(
             responseCode = "404",
             description = "No existe ninguna conversación con el ID proporcionado",
             content = @Content)
       })
-  @PreAuthorize("hasRole('ADMIN')")
+  @PreAuthorize(
+      "hasRole('ADMIN') or @ownershipGuard.isConversationParticipant(#conversationId, principal.userId)")
   @DeleteMapping("/{conversationId}")
   public ResponseEntity<Void> deleteConversation(
       @Parameter(description = "ID único de la conversación a eliminar", example = "1")

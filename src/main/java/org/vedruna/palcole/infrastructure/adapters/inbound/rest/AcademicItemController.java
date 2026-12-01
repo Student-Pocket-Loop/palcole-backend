@@ -145,7 +145,7 @@ public class AcademicItemController {
             content = @Content)
       })
   @SecurityRequirement(name = "bearerAuth")
-  @PreAuthorize("hasAnyRole('USER', 'ADMIN')")
+  @PreAuthorize("hasRole('ADMIN') or #insertAcademicItemDTO.studentId == principal.userId")
   @PostMapping("/")
   public ResponseEntity<AcademicItemDTO> insertIntoAcademicItem(
       @io.swagger.v3.oas.annotations.parameters.RequestBody(
@@ -292,7 +292,8 @@ public class AcademicItemController {
             content = @Content)
       })
   @SecurityRequirement(name = "bearerAuth")
-  @PreAuthorize("hasAnyRole('USER', 'ADMIN')")
+  @PreAuthorize(
+      "hasRole('ADMIN') or @ownershipGuard.isAcademicItemOwner(#itemId, principal.userId)")
   @PutMapping("/{itemId}")
   public ResponseEntity<AcademicItemDTO> updateAcademicItem(
       @Parameter(description = "ID único del artículo académico a actualizar", example = "1")
@@ -349,7 +350,8 @@ public class AcademicItemController {
             content = @Content)
       })
   @SecurityRequirement(name = "bearerAuth")
-  @PreAuthorize("hasAnyRole('USER', 'ADMIN')")
+  @PreAuthorize(
+      "hasRole('ADMIN') or @ownershipGuard.isAcademicItemOwner(#itemId, principal.userId)")
   @DeleteMapping("/{itemId}")
   public ResponseEntity<Void> deleteAcademicItem(
       @Parameter(description = "ID único del artículo académico a eliminar", example = "1")
