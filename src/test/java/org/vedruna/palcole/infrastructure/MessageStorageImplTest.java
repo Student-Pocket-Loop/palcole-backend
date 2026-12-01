@@ -31,8 +31,10 @@ import org.vedruna.palcole.domain.modelutils.PageableModel;
 import org.vedruna.palcole.infrastructure.adapters.outbound.converter.MessageOutConverter;
 import org.vedruna.palcole.infrastructure.adapters.outbound.storage.entity.ConversationEntity;
 import org.vedruna.palcole.infrastructure.adapters.outbound.storage.entity.MessageEntity;
+import org.vedruna.palcole.infrastructure.adapters.outbound.storage.repository.ConversationRepository;
 import org.vedruna.palcole.infrastructure.adapters.outbound.storage.repository.MessageRepository;
 import org.vedruna.palcole.persistance.model.UserEntity;
+import org.vedruna.palcole.persistance.repository.UserRepository;
 
 @ExtendWith(MockitoExtension.class)
 class MessageStorageImplTest {
@@ -40,6 +42,10 @@ class MessageStorageImplTest {
   @Mock private MessageRepository messageRepository;
 
   @Mock private MessageOutConverter messageOutConverter;
+
+  @Mock private ConversationRepository conversationRepository;
+
+  @Mock private UserRepository userRepository;
 
   @InjectMocks private MessageStorageImpl messageStorageImpl;
 
@@ -258,8 +264,14 @@ class MessageStorageImplTest {
     MessageEntity messageEntityNuevoMock = crearMessageEntity(null, "Hola");
     MessageEntity messageEntityGuardadoMock = crearMessageEntity(3, "Hola");
     Message messageCreadoMock = crearMessage(3, "Hola");
+    ConversationEntity conversationMock = new ConversationEntity();
+    conversationMock.setConversationId(1);
+    UserEntity senderMock = new UserEntity();
+    senderMock.setUserId(2);
 
     when(messageOutConverter.toEntity(newMessageInput)).thenReturn(messageEntityNuevoMock);
+    when(conversationRepository.findById(1)).thenReturn(Optional.of(conversationMock));
+    when(userRepository.findById(2)).thenReturn(Optional.of(senderMock));
     when(messageRepository.save(messageEntityNuevoMock)).thenReturn(messageEntityGuardadoMock);
     when(messageOutConverter.toDomain(messageEntityGuardadoMock)).thenReturn(messageCreadoMock);
 
@@ -283,8 +295,14 @@ class MessageStorageImplTest {
 
     // MOCKS
     MessageEntity messageEntityNuevoMock = crearMessageEntity(null, "Hola");
+    ConversationEntity conversationMock = new ConversationEntity();
+    conversationMock.setConversationId(1);
+    UserEntity senderMock = new UserEntity();
+    senderMock.setUserId(2);
 
     when(messageOutConverter.toEntity(newMessageInput)).thenReturn(messageEntityNuevoMock);
+    when(conversationRepository.findById(1)).thenReturn(Optional.of(conversationMock));
+    when(userRepository.findById(2)).thenReturn(Optional.of(senderMock));
     when(messageRepository.save(messageEntityNuevoMock))
         .thenThrow(new DataIntegrityViolationException("Conflicto con los datos existentes"));
 

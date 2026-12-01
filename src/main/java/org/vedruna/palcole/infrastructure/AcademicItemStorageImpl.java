@@ -1,5 +1,7 @@
 package org.vedruna.palcole.infrastructure;
 
+import java.math.BigDecimal;
+import java.time.LocalDateTime;
 import lombok.AllArgsConstructor;
 import org.springframework.cache.annotation.CacheEvict;
 import org.springframework.cache.annotation.Cacheable;
@@ -10,6 +12,8 @@ import org.springframework.stereotype.Component;
 import org.vedruna.palcole.domain.exception.academicItems.AcademicItemNotFoundException;
 import org.vedruna.palcole.domain.exception.categories.CategoryNotFoundException;
 import org.vedruna.palcole.domain.model.AcademicItem;
+import org.vedruna.palcole.domain.model.enums.ListingType;
+import org.vedruna.palcole.domain.model.enums.SaleStatus;
 import org.vedruna.palcole.domain.modelutils.PageModel;
 import org.vedruna.palcole.domain.modelutils.PageableModel;
 import org.vedruna.palcole.domain.ports.outbound.AcademicItemStorage;
@@ -89,6 +93,18 @@ public class AcademicItemStorageImpl implements AcademicItemStorage {
     AcademicItemEntity academicItemEntity = academicItemOutConverter.toEntity(newAcademicItem);
     academicItemEntity.setStudent(findUser(newAcademicItem.getStudentId()));
     academicItemEntity.setCategory(findCategory(newAcademicItem.getCategoryId()));
+    if (academicItemEntity.getPrice() == null) {
+      academicItemEntity.setPrice(BigDecimal.ZERO);
+    }
+    if (academicItemEntity.getListingType() == null) {
+      academicItemEntity.setListingType(ListingType.VENTA);
+    }
+    if (academicItemEntity.getSaleStatus() == null) {
+      academicItemEntity.setSaleStatus(SaleStatus.DISPONIBLE);
+    }
+    if (academicItemEntity.getPublishedAt() == null) {
+      academicItemEntity.setPublishedAt(LocalDateTime.now());
+    }
     return academicItemOutConverter.toDomain(academicItemRepository.save(academicItemEntity));
   }
 

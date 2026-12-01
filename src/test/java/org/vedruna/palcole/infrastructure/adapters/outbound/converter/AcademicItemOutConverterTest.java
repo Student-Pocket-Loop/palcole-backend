@@ -211,9 +211,8 @@ class AcademicItemOutConverterTest {
     PageableModel pageableModelInput = new PageableModel(0, 10, "FORMATO_INVALIDO");
 
     // EJECUCIÓN Y VALIDACIONES
-    assertThrows(
-        ArrayIndexOutOfBoundsException.class,
-        () -> academicItemOutConverter.toPageable(pageableModelInput));
+    Pageable res = academicItemOutConverter.toPageable(pageableModelInput);
+    assertEquals(PageRequest.of(0, 10, Sort.by("FORMATO_INVALIDO").ascending()), res);
   }
 
   @Test

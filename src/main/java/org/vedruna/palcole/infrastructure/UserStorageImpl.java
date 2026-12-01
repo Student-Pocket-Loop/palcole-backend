@@ -64,7 +64,6 @@ public class UserStorageImpl implements UserStorage {
     }
 
     userEntity.setIsLocked(newUser.getIsLocked());
-
     userEntity.setIsEnabled(newUser.getIsEnabled());
 
     if (newUser.getRolesRoleId() != null) {
@@ -90,6 +89,12 @@ public class UserStorageImpl implements UserStorage {
     userEntity.setCreateDate(LocalDateTime.now());
     userEntity.setAccountExpirationDate(neverExpires); // Opcional, para que no quede NULL
     userEntity.setCredentialsExpirationDate(neverExpires);
+    if (userEntity.getIsLocked() == null) {
+      userEntity.setIsLocked(false);
+    }
+    if (userEntity.getIsEnabled() == null) {
+      userEntity.setIsEnabled(true);
+    }
 
     return userOutConverter.toDomain(userRepository.save(userEntity));
   }

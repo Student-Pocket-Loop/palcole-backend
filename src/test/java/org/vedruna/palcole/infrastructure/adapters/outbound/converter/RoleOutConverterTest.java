@@ -183,9 +183,8 @@ class RoleOutConverterTest {
     PageableModel pageableModelInput = new PageableModel(0, 10, "FORMATO_INVALIDO");
 
     // EJECUCIÓN Y VALIDACIONES
-    assertThrows(
-        ArrayIndexOutOfBoundsException.class,
-        () -> roleOutConverter.toPageable(pageableModelInput));
+    Pageable res = roleOutConverter.toPageable(pageableModelInput);
+    assertEquals(PageRequest.of(0, 10, Sort.by("FORMATO_INVALIDO").ascending()), res);
   }
 
   @Test
