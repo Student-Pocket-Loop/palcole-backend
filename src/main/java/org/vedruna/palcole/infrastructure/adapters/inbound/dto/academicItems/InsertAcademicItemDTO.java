@@ -59,7 +59,10 @@ public class InsertAcademicItemDTO {
   @Schema(description = "Modalidad de publicación del artículo (venta, intercambio, etc.)")
   ListingType listingType;
 
-  @Schema(description = "Estado inicial de venta o disponibilidad del anuncio")
+  @Schema(
+      description =
+          "El artículo comienza siempre disponible; este estado se gestiona en el flujo de reserva",
+      accessMode = Schema.AccessMode.READ_ONLY)
   SaleStatus saleStatus;
 
   @Schema(

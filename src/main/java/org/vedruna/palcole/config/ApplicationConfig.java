@@ -40,6 +40,7 @@ import org.vedruna.palcole.application.favouriteitems.DeleteFavoriteItemUseCaseI
 import org.vedruna.palcole.application.favouriteitems.NewFavoriteItemUseCaseImpl;
 import org.vedruna.palcole.application.favouriteitems.SelectAllFavoriteItemsUseCaseImpl;
 import org.vedruna.palcole.application.favouriteitems.SelectFavoriteItemByIdUseCaseImpl;
+import org.vedruna.palcole.application.marketplace.MarketplaceTransactionUseCaseImpl;
 import org.vedruna.palcole.application.messages.DeleteMessageUseCaseImpl;
 import org.vedruna.palcole.application.messages.NewMessageUseCaseImpl;
 import org.vedruna.palcole.application.messages.SelectAllMessagesUseCaseImpl;
@@ -77,6 +78,7 @@ import org.vedruna.palcole.domain.ports.inbound.favouriteitems.DeleteFavoriteIte
 import org.vedruna.palcole.domain.ports.inbound.favouriteitems.NewFavoriteItemUseCase;
 import org.vedruna.palcole.domain.ports.inbound.favouriteitems.SelectAllFavoriteItemsUseCase;
 import org.vedruna.palcole.domain.ports.inbound.favouriteitems.SelectFavoriteItemByIdUseCase;
+import org.vedruna.palcole.domain.ports.inbound.marketplace.MarketplaceTransactionUseCase;
 import org.vedruna.palcole.domain.ports.inbound.messages.DeleteMessageUseCase;
 import org.vedruna.palcole.domain.ports.inbound.messages.NewMessageUseCase;
 import org.vedruna.palcole.domain.ports.inbound.messages.SelectAllMessagesUseCase;
@@ -103,6 +105,7 @@ import org.vedruna.palcole.domain.ports.outbound.CategoryStorage;
 import org.vedruna.palcole.domain.ports.outbound.ConversationStorage;
 import org.vedruna.palcole.domain.ports.outbound.FavoriteItemStorage;
 import org.vedruna.palcole.domain.ports.outbound.FavoritePromotionStorage;
+import org.vedruna.palcole.domain.ports.outbound.MarketplaceTransactionStorage;
 import org.vedruna.palcole.domain.ports.outbound.MessageStorage;
 import org.vedruna.palcole.domain.ports.outbound.PromotionStorage;
 import org.vedruna.palcole.domain.ports.outbound.RoleStorage;
@@ -324,6 +327,12 @@ public class ApplicationConfig {
   @Bean
   DeleteAcademicItemUseCase getDeleteAcademicItemUseCase(AcademicItemStorage academicItemStorage) {
     return new DeleteAcademicItemUseCaseImpl(academicItemStorage);
+  }
+
+  @Bean
+  MarketplaceTransactionUseCase getMarketplaceTransactionUseCase(
+      MarketplaceTransactionStorage marketplaceTransactionStorage) {
+    return new MarketplaceTransactionUseCaseImpl(marketplaceTransactionStorage);
   }
 
   @Bean

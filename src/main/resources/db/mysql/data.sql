@@ -12,6 +12,7 @@ SET FOREIGN_KEY_CHECKS = 0;
 TRUNCATE TABLE palcole.users;
 TRUNCATE TABLE palcole.roles;
 TRUNCATE TABLE palcole.promotions;
+TRUNCATE TABLE palcole.marketplace_transactions;
 TRUNCATE TABLE palcole.messages;
 TRUNCATE TABLE palcole.favorite_promotions;
 TRUNCATE TABLE palcole.favorite_items;
@@ -80,6 +81,13 @@ VALUES
    0.00, 'nuevo', 'intercambio', 'disponible', 'https://ejemplo.com/estuche.jpg'),
   (5, 1, 1, 'Diccionario de inglés', 'Algo deteriorado en la portada',
    3.00, 'deteriorado', 'venta', 'entregado', 'https://ejemplo.com/diccionario.jpg');
+
+-- 6. MARKETPLACE TRANSACTIONS
+INSERT INTO marketplace_transactions
+  (transaction_id, item_id, buyer_id, seller_id, amount, status, created_at, completed_at)
+VALUES
+  (1, 2, 2, 3, 10.00, 'RESERVADO', CURRENT_TIMESTAMP, NULL),
+  (2, 5, 2, 1, 3.00, 'COMPLETADO', '2026-09-10 12:00:00', '2026-09-10 12:30:00');
 
 -- 6. FAVORITE_ITEMS
 INSERT INTO favorite_items (user_id, item_id) VALUES

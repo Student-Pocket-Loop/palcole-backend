@@ -52,7 +52,9 @@ public class UpdateAcademicItemDTO {
   @Schema(description = "Modalidad de publicación actualizada del artículo")
   ListingType listingType;
 
-  @Schema(description = "Estado actualizado de venta o disponibilidad del anuncio")
+  @Schema(
+      description = "El estado solo puede cambiarse mediante el flujo de reserva y compra",
+      accessMode = Schema.AccessMode.READ_ONLY)
   SaleStatus saleStatus;
 
   @Schema(

@@ -69,6 +69,27 @@ CREATE TABLE IF NOT EXISTS academic_items (
     FOREIGN KEY (category_id) REFERENCES categories (category_id)
 );
 
+CREATE TABLE IF NOT EXISTS marketplace_transactions (
+    transaction_id INT AUTO_INCREMENT PRIMARY KEY,
+    item_id INT NOT NULL,
+    buyer_id INT NOT NULL,
+    seller_id INT NOT NULL,
+    amount DECIMAL(8,2) NOT NULL,
+    status VARCHAR(20) NOT NULL,
+    created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    completed_at DATETIME NULL,
+    cancelled_at DATETIME NULL,
+    INDEX idx_marketplace_transactions_buyer (buyer_id, created_at),
+    INDEX idx_marketplace_transactions_seller (seller_id, created_at),
+    INDEX idx_marketplace_transactions_item (item_id),
+    CONSTRAINT fk_marketplace_transactions_item
+        FOREIGN KEY (item_id) REFERENCES academic_items (item_id) ON DELETE RESTRICT,
+    CONSTRAINT fk_marketplace_transactions_buyer
+        FOREIGN KEY (buyer_id) REFERENCES users (user_id) ON DELETE RESTRICT,
+    CONSTRAINT fk_marketplace_transactions_seller
+        FOREIGN KEY (seller_id) REFERENCES users (user_id) ON DELETE RESTRICT
+);
+
 -- --------------------------------------------------------
 -- 7. FAVORITES (Saved promotions or items)
 -- --------------------------------------------------------
