@@ -5,6 +5,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.doNothing;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
@@ -25,12 +26,14 @@ import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageImpl;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
+import org.springframework.data.jpa.domain.Specification;
 import org.vedruna.palcole.domain.exception.academicItems.AcademicItemNotFoundException;
 import org.vedruna.palcole.domain.exception.categories.CategoryNotFoundException;
 import org.vedruna.palcole.domain.model.AcademicItem;
 import org.vedruna.palcole.domain.model.enums.ItemCondition;
 import org.vedruna.palcole.domain.model.enums.ListingType;
 import org.vedruna.palcole.domain.model.enums.SaleStatus;
+import org.vedruna.palcole.domain.modelutils.AcademicItemSearchCriteria;
 import org.vedruna.palcole.domain.modelutils.PageModel;
 import org.vedruna.palcole.domain.modelutils.PageableModel;
 import org.vedruna.palcole.infrastructure.adapters.outbound.converter.AcademicItemOutConverter;
@@ -97,6 +100,7 @@ class AcademicItemStorageImplTest {
 
     // INPUT
     PageableModel pageableModelInput = new PageableModel(0, 10, "UNSORTED");
+    AcademicItemSearchCriteria searchCriteria = new AcademicItemSearchCriteria();
 
     // ESPERADO
     PageModel<AcademicItem> pageModelEsperado =
@@ -135,7 +139,7 @@ class AcademicItemStorageImplTest {
 
     // EJECUCIÓN
     PageModel<AcademicItem> res =
-        academicItemStorageImpl.selectAllAcademicItems(pageableModelInput);
+        academicItemStorageImpl.selectAllAcademicItems(pageableModelInput, searchCriteria);
 
     // VALIDACIONES
     assertAll(
@@ -147,11 +151,44 @@ class AcademicItemStorageImplTest {
   }
 
   @Test
+  @DisplayName("Test storage aplica conjuntamente los filtros de artículos")
+  void selectAllAcademicItemsWithFiltersTest() {
+    PageableModel pageableModel = new PageableModel(0, 10, "UNSORTED");
+    AcademicItemSearchCriteria criteria = new AcademicItemSearchCriteria();
+    criteria.setMinPrice(new BigDecimal("5.00"));
+    criteria.setMaxPrice(new BigDecimal("20.00"));
+    criteria.setSaleStatus(SaleStatus.DISPONIBLE);
+    criteria.setCategoryId(2);
+
+    Pageable pageable = PageRequest.of(0, 10);
+    Page<AcademicItemEntity> entityPage =
+        new PageImpl<>(List.of(crearAcademicItemEntity(1, "Calculadora")), pageable, 1);
+    PageModel<AcademicItem> expectedPage =
+        new PageModel<>(List.of(crearAcademicItem(1, "Calculadora")), 1, 1, 1, 10, 0);
+
+    when(academicItemOutConverter.toPageable(pageableModel)).thenReturn(pageable);
+    when(academicItemRepository.findAll(
+            org.mockito.ArgumentMatchers.<Specification<AcademicItemEntity>>any(), eq(pageable)))
+        .thenReturn(entityPage);
+    when(academicItemOutConverter.toAcademicItemPageModel(entityPage)).thenReturn(expectedPage);
+
+    PageModel<AcademicItem> result =
+        academicItemStorageImpl.selectAllAcademicItems(pageableModel, criteria);
+
+    assertEquals(expectedPage, result);
+    verify(academicItemRepository)
+        .findAll(
+            org.mockito.ArgumentMatchers.<Specification<AcademicItemEntity>>any(), eq(pageable));
+    verify(academicItemRepository, never()).findAll(pageable);
+  }
+
+  @Test
   @DisplayName("Test storage selectAllAcademicItems Ko")
   void selectAllAcademicItemsKoTest() {
 
     // INPUT
     PageableModel pageableModelInput = new PageableModel(0, 10, "INVALID_SORT");
+    AcademicItemSearchCriteria searchCriteria = new AcademicItemSearchCriteria();
 
     // MOCKS
     Pageable pageableMock = PageRequest.of(0, 10);
@@ -164,7 +201,8 @@ class AcademicItemStorageImplTest {
     IllegalArgumentException ex =
         assertThrows(
             IllegalArgumentException.class,
-            () -> academicItemStorageImpl.selectAllAcademicItems(pageableModelInput));
+            () ->
+                academicItemStorageImpl.selectAllAcademicItems(pageableModelInput, searchCriteria));
 
     assertEquals("Propiedad de ordenación inválida", ex.getMessage());
     verify(academicItemOutConverter, never()).toAcademicItemPageModel(any());

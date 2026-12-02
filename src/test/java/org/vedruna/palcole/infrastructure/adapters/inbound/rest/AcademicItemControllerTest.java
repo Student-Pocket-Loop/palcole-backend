@@ -33,6 +33,7 @@ import org.vedruna.palcole.domain.model.AcademicItem;
 import org.vedruna.palcole.domain.model.enums.ItemCondition;
 import org.vedruna.palcole.domain.model.enums.ListingType;
 import org.vedruna.palcole.domain.model.enums.SaleStatus;
+import org.vedruna.palcole.domain.modelutils.AcademicItemSearchCriteria;
 import org.vedruna.palcole.domain.modelutils.PageModel;
 import org.vedruna.palcole.domain.modelutils.PageableModel;
 import org.vedruna.palcole.domain.ports.inbound.academicItems.DeleteAcademicItemUseCase;
@@ -157,7 +158,8 @@ class AcademicItemControllerTest {
             10,
             0);
 
-    when(selectAllAcademicItemsUseCase.selectAllAcademicItems(pageableModelMock))
+    AcademicItemSearchCriteria searchCriteria = new AcademicItemSearchCriteria();
+    when(selectAllAcademicItemsUseCase.selectAllAcademicItems(pageableModelMock, searchCriteria))
         .thenReturn(pageModelMock);
 
     // CONVERTER MOCK (PageModel -> Page de DTOs)
@@ -174,7 +176,7 @@ class AcademicItemControllerTest {
 
     // EJECUCIÓN
     ResponseEntity<Page<AcademicItemDTO>> res =
-        academicItemController.getAllAcademicItems(pageableInput);
+        academicItemController.getAllAcademicItems(pageableInput, searchCriteria);
 
     // VALIDACIONES
     assertAll(
@@ -198,14 +200,15 @@ class AcademicItemControllerTest {
     PageableModel pageableModelMock = new PageableModel(0, 10, "UNSORTED");
 
     when(academicItemInConverter.toPageableModel(pageableInput)).thenReturn(pageableModelMock);
-    when(selectAllAcademicItemsUseCase.selectAllAcademicItems(pageableModelMock))
+    AcademicItemSearchCriteria searchCriteria = new AcademicItemSearchCriteria();
+    when(selectAllAcademicItemsUseCase.selectAllAcademicItems(pageableModelMock, searchCriteria))
         .thenThrow(new IllegalArgumentException("Propiedad de ordenación inválida"));
 
     // EJECUCIÓN Y VALIDACIONES
     IllegalArgumentException ex =
         assertThrows(
             IllegalArgumentException.class,
-            () -> academicItemController.getAllAcademicItems(pageableInput));
+            () -> academicItemController.getAllAcademicItems(pageableInput, searchCriteria));
 
     assertEquals("Propiedad de ordenación inválida", ex.getMessage());
     verify(academicItemInConverter, never()).toAcademicItemsPage(any(), any());

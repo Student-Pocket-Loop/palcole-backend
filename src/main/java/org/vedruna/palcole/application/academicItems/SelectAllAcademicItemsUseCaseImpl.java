@@ -1,6 +1,7 @@
 package org.vedruna.palcole.application.academicItems;
 
 import org.vedruna.palcole.domain.model.AcademicItem;
+import org.vedruna.palcole.domain.modelutils.AcademicItemSearchCriteria;
 import org.vedruna.palcole.domain.modelutils.PageModel;
 import org.vedruna.palcole.domain.modelutils.PageableModel;
 import org.vedruna.palcole.domain.ports.inbound.academicItems.SelectAllAcademicItemsUseCase;
@@ -15,7 +16,8 @@ public class SelectAllAcademicItemsUseCaseImpl implements SelectAllAcademicItems
   }
 
   @Override
-  public PageModel<AcademicItem> selectAllAcademicItems(PageableModel pageableModel) {
-    return academicItemStorage.selectAllAcademicItems(pageableModel);
+  public PageModel<AcademicItem> selectAllAcademicItems(
+      PageableModel pageableModel, AcademicItemSearchCriteria searchCriteria) {
+    return academicItemStorage.selectAllAcademicItems(pageableModel, searchCriteria);
   }
 }

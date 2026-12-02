@@ -5,6 +5,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.doNothing;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
@@ -25,11 +26,13 @@ import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageImpl;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
+import org.springframework.data.jpa.domain.Specification;
 import org.vedruna.palcole.domain.exception.categories.CategoryNotFoundException;
 import org.vedruna.palcole.domain.exception.promotions.PromotionNotFoundException;
 import org.vedruna.palcole.domain.model.Promotion;
 import org.vedruna.palcole.domain.modelutils.PageModel;
 import org.vedruna.palcole.domain.modelutils.PageableModel;
+import org.vedruna.palcole.domain.modelutils.PromotionSearchCriteria;
 import org.vedruna.palcole.infrastructure.adapters.outbound.converter.PromotionOutConverter;
 import org.vedruna.palcole.infrastructure.adapters.outbound.storage.entity.CategoryEntity;
 import org.vedruna.palcole.infrastructure.adapters.outbound.storage.entity.PromotionEntity;
@@ -85,6 +88,7 @@ class PromotionStorageImplTest {
 
     // INPUT
     PageableModel pageableModelInput = new PageableModel(0, 10, "UNSORTED");
+    PromotionSearchCriteria searchCriteria = new PromotionSearchCriteria();
 
     // ESPERADO
     PageModel<Promotion> pageModelEsperado =
@@ -107,7 +111,8 @@ class PromotionStorageImplTest {
     when(promotionOutConverter.toPromotionPageModel(pageEntityMock)).thenReturn(pageModelMock);
 
     // EJECUCIÓN
-    PageModel<Promotion> res = promotionStorageImpl.selectAllPromotions(pageableModelInput);
+    PageModel<Promotion> res =
+        promotionStorageImpl.selectAllPromotions(pageableModelInput, searchCriteria);
 
     // VALIDACIONES
     assertAll(
@@ -119,11 +124,43 @@ class PromotionStorageImplTest {
   }
 
   @Test
+  @DisplayName("Test storage aplica conjuntamente los filtros de promociones")
+  void selectAllPromotionsWithFiltersTest() {
+    PageableModel pageableModel = new PageableModel(0, 10, "UNSORTED");
+    PromotionSearchCriteria criteria = new PromotionSearchCriteria();
+    criteria.setMinDiscountPercentage(10);
+    criteria.setMaxDiscountPercentage(30);
+    criteria.setMinDiscountAmount(new BigDecimal("5.00"));
+    criteria.setMaxDiscountAmount(new BigDecimal("15.00"));
+    criteria.setCategoryId(2);
+
+    Pageable pageable = PageRequest.of(0, 10);
+    Page<PromotionEntity> entityPage =
+        new PageImpl<>(List.of(crearPromotionEntity(1, "Papelería")), pageable, 1);
+    PageModel<Promotion> expectedPage =
+        new PageModel<>(List.of(crearPromotion(1, "Papelería")), 1, 1, 1, 10, 0);
+
+    when(promotionOutConverter.toPageable(pageableModel)).thenReturn(pageable);
+    when(promotionRepository.findAll(
+            org.mockito.ArgumentMatchers.<Specification<PromotionEntity>>any(), eq(pageable)))
+        .thenReturn(entityPage);
+    when(promotionOutConverter.toPromotionPageModel(entityPage)).thenReturn(expectedPage);
+
+    PageModel<Promotion> result = promotionStorageImpl.selectAllPromotions(pageableModel, criteria);
+
+    assertEquals(expectedPage, result);
+    verify(promotionRepository)
+        .findAll(org.mockito.ArgumentMatchers.<Specification<PromotionEntity>>any(), eq(pageable));
+    verify(promotionRepository, never()).findAll(pageable);
+  }
+
+  @Test
   @DisplayName("Test storage selectAllPromotions Ko")
   void selectAllPromotionsKoTest() {
 
     // INPUT
     PageableModel pageableModelInput = new PageableModel(0, 10, "INVALID_SORT");
+    PromotionSearchCriteria searchCriteria = new PromotionSearchCriteria();
 
     // MOCKS
     Pageable pageableMock = PageRequest.of(0, 10);
@@ -136,7 +173,7 @@ class PromotionStorageImplTest {
     IllegalArgumentException ex =
         assertThrows(
             IllegalArgumentException.class,
-            () -> promotionStorageImpl.selectAllPromotions(pageableModelInput));
+            () -> promotionStorageImpl.selectAllPromotions(pageableModelInput, searchCriteria));
 
     assertEquals("Propiedad de ordenación inválida", ex.getMessage());
     verify(promotionOutConverter, never()).toPromotionPageModel(any());

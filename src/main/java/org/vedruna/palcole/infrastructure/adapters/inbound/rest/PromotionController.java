@@ -29,6 +29,7 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 import org.vedruna.palcole.domain.modelutils.PageableModel;
+import org.vedruna.palcole.domain.modelutils.PromotionSearchCriteria;
 import org.vedruna.palcole.domain.ports.inbound.promotions.DeletePromotionUseCase;
 import org.vedruna.palcole.domain.ports.inbound.promotions.NewPromotionUseCase;
 import org.vedruna.palcole.domain.ports.inbound.promotions.SelectAllPromotionsUseCase;
@@ -58,7 +59,7 @@ public class PromotionController {
   @Operation(
       summary = "Listar todas las promociones (paginado)",
       description =
-          "Devuelve una página con las promociones registradas. Permite paginación y ordenación mediante parámetros query.")
+          "Devuelve una página con las promociones registradas. Permite paginación, ordenación y filtros opcionales por porcentaje o importe del descuento y categoría.")
   @ApiResponses(
       value = {
         @ApiResponse(
@@ -71,11 +72,13 @@ public class PromotionController {
       })
   @SecurityRequirements()
   @GetMapping("/")
-  public ResponseEntity<Page<PromotionDTO>> getAllPromotions(@ParameterObject Pageable pageable) {
+  public ResponseEntity<Page<PromotionDTO>> getAllPromotions(
+      @ParameterObject Pageable pageable, @ParameterObject PromotionSearchCriteria searchCriteria) {
     PageableModel pageableModel = promotionInConverter.toPageableModel(pageable);
     return ResponseEntity.ok(
         promotionInConverter.toPromotionsPage(
-            selectAllPromotionsUseCase.selectAllPromotions(pageableModel), pageableModel));
+            selectAllPromotionsUseCase.selectAllPromotions(pageableModel, searchCriteria),
+            pageableModel));
   }
 
   @Operation(

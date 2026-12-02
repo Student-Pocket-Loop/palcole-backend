@@ -28,6 +28,7 @@ import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
+import org.vedruna.palcole.domain.modelutils.AcademicItemSearchCriteria;
 import org.vedruna.palcole.domain.modelutils.PageableModel;
 import org.vedruna.palcole.domain.ports.inbound.academicItems.DeleteAcademicItemUseCase;
 import org.vedruna.palcole.domain.ports.inbound.academicItems.NewAcademicItemUseCase;
@@ -59,7 +60,7 @@ public class AcademicItemController {
   @Operation(
       summary = "Listar todos los artículos académicos (paginado)",
       description =
-          "Devuelve una página con los artículos académicos registrados. Permite paginación y ordenación mediante parámetros query.")
+          "Devuelve una página con los artículos académicos registrados. Permite paginación, ordenación y filtros opcionales por precio, estado de venta y categoría.")
   @ApiResponses(
       value = {
         @ApiResponse(
@@ -73,11 +74,13 @@ public class AcademicItemController {
   @SecurityRequirements()
   @GetMapping("/")
   public ResponseEntity<Page<AcademicItemDTO>> getAllAcademicItems(
-      @ParameterObject Pageable pageable) {
+      @ParameterObject Pageable pageable,
+      @ParameterObject AcademicItemSearchCriteria searchCriteria) {
     PageableModel pageableModel = academicItemInConverter.toPageableModel(pageable);
     return ResponseEntity.ok(
         academicItemInConverter.toAcademicItemsPage(
-            selectAllAcademicItemsUseCase.selectAllAcademicItems(pageableModel), pageableModel));
+            selectAllAcademicItemsUseCase.selectAllAcademicItems(pageableModel, searchCriteria),
+            pageableModel));
   }
 
   @Operation(

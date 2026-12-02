@@ -103,7 +103,8 @@ class MarketplaceTransactionStorageImplTest {
   }
 
   private void setUpReservation(AcademicItemEntity item) {
-    when(academicItemRepository.findByIdForUpdate(ITEM_ID)).thenReturn(Optional.of(item));
+    when(academicItemRepository.findAcademicItemForUpdateByItemId(ITEM_ID))
+        .thenReturn(Optional.of(item));
     when(userRepository.findById(BUYER_ID)).thenReturn(Optional.of(createUser(BUYER_ID)));
     when(marketplaceTransactionRepository.save(any(MarketplaceTransactionEntity.class)))
         .thenAnswer(invocation -> invocation.getArgument(0));
@@ -237,7 +238,7 @@ class MarketplaceTransactionStorageImplTest {
 
   @Test
   void reserveItemRejectsTheOwner() {
-    when(academicItemRepository.findByIdForUpdate(ITEM_ID))
+    when(academicItemRepository.findAcademicItemForUpdateByItemId(ITEM_ID))
         .thenReturn(Optional.of(createItem(SaleStatus.DISPONIBLE, ListingType.VENTA)));
 
     assertThrows(
@@ -250,7 +251,7 @@ class MarketplaceTransactionStorageImplTest {
 
   @Test
   void reserveItemRejectsUnavailableListing() {
-    when(academicItemRepository.findByIdForUpdate(ITEM_ID))
+    when(academicItemRepository.findAcademicItemForUpdateByItemId(ITEM_ID))
         .thenReturn(Optional.of(createItem(SaleStatus.RESERVADO, ListingType.VENTA)));
 
     assertThrows(
@@ -263,7 +264,7 @@ class MarketplaceTransactionStorageImplTest {
 
   @Test
   void reserveItemRejectsNonSaleListing() {
-    when(academicItemRepository.findByIdForUpdate(ITEM_ID))
+    when(academicItemRepository.findAcademicItemForUpdateByItemId(ITEM_ID))
         .thenReturn(Optional.of(createItem(SaleStatus.DISPONIBLE, ListingType.INTERCAMBIO)));
 
     assertThrows(
@@ -286,7 +287,8 @@ class MarketplaceTransactionStorageImplTest {
     when(marketplaceTransactionRepository.findByTransactionId(TRANSACTION_ID))
         .thenReturn(Optional.of(entity));
     when(marketplaceTransactionRepository.save(entity)).thenReturn(entity);
-    when(academicItemRepository.findByIdForUpdate(ITEM_ID)).thenReturn(Optional.of(item));
+    when(academicItemRepository.findAcademicItemForUpdateByItemId(ITEM_ID))
+        .thenReturn(Optional.of(item));
     when(marketplaceTransactionOutConverter.toDomain(entity)).thenReturn(completed);
 
     MarketplaceTransaction result =
@@ -312,7 +314,8 @@ class MarketplaceTransactionStorageImplTest {
     when(marketplaceTransactionRepository.findByTransactionId(TRANSACTION_ID))
         .thenReturn(Optional.of(entity));
     when(marketplaceTransactionRepository.save(entity)).thenReturn(entity);
-    when(academicItemRepository.findByIdForUpdate(ITEM_ID)).thenReturn(Optional.of(item));
+    when(academicItemRepository.findAcademicItemForUpdateByItemId(ITEM_ID))
+        .thenReturn(Optional.of(item));
     when(marketplaceTransactionOutConverter.toDomain(entity)).thenReturn(cancelled);
 
     MarketplaceTransaction result =
@@ -335,7 +338,8 @@ class MarketplaceTransactionStorageImplTest {
     when(marketplaceTransactionRepository.findByTransactionId(TRANSACTION_ID))
         .thenReturn(Optional.of(entity));
     when(marketplaceTransactionRepository.save(entity)).thenReturn(entity);
-    when(academicItemRepository.findByIdForUpdate(ITEM_ID)).thenReturn(Optional.of(item));
+    when(academicItemRepository.findAcademicItemForUpdateByItemId(ITEM_ID))
+        .thenReturn(Optional.of(item));
 
     marketplaceTransactionStorage.deleteMarketplaceTransaction(TRANSACTION_ID);
 
@@ -352,7 +356,8 @@ class MarketplaceTransactionStorageImplTest {
     MarketplaceTransactionEntity entity =
         createTransactionEntity(MarketplaceTransactionStatus.RESERVADO, item);
     when(marketplaceTransactionRepository.findById(TRANSACTION_ID)).thenReturn(Optional.of(entity));
-    when(academicItemRepository.findByIdForUpdate(ITEM_ID)).thenReturn(Optional.of(item));
+    when(academicItemRepository.findAcademicItemForUpdateByItemId(ITEM_ID))
+        .thenReturn(Optional.of(item));
     when(marketplaceTransactionRepository.findByTransactionId(TRANSACTION_ID))
         .thenReturn(Optional.of(entity));
 
@@ -371,7 +376,8 @@ class MarketplaceTransactionStorageImplTest {
     MarketplaceTransactionEntity entity =
         createTransactionEntity(MarketplaceTransactionStatus.RESERVADO, item);
     when(marketplaceTransactionRepository.findById(TRANSACTION_ID)).thenReturn(Optional.of(entity));
-    when(academicItemRepository.findByIdForUpdate(ITEM_ID)).thenReturn(Optional.of(item));
+    when(academicItemRepository.findAcademicItemForUpdateByItemId(ITEM_ID))
+        .thenReturn(Optional.of(item));
     when(marketplaceTransactionRepository.findByTransactionId(TRANSACTION_ID))
         .thenReturn(Optional.of(entity));
 
