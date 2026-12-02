@@ -11,5 +11,6 @@ public interface ReviewRepository extends JpaRepository<ReviewEntity, Integer> {
   boolean existsByTransaction_TransactionIdAndReviewer_UserId(
       Integer transactionId, Integer reviewerId);
 
-  List<ReviewEntity> findAllByReviewee_UserIdOrderByCreatedAtDescReviewIdDesc(Integer revieweeId);
+  List<ReviewEntity> findAllByReviewee_UserIdAndDeletedAtIsNullOrderByCreatedAtDescReviewIdDesc(
+      Integer revieweeId);
 }

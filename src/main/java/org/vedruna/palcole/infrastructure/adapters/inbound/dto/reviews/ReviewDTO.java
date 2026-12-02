@@ -15,4 +15,5 @@ public class ReviewDTO {
   Integer rating;
   String comment;
   LocalDateTime createdAt;
+  LocalDateTime deletedAt;
 }

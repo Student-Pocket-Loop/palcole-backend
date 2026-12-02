@@ -1,12 +1,14 @@
 package org.vedruna.palcole.infrastructure;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
+import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Optional;
 import org.junit.jupiter.api.Test;
@@ -15,11 +17,17 @@ import org.mockito.ArgumentCaptor;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
+import org.springframework.data.domain.PageImpl;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Pageable;
 import org.springframework.security.access.AccessDeniedException;
 import org.vedruna.palcole.domain.exception.marketplace.MarketplaceTransactionNotFoundException;
 import org.vedruna.palcole.domain.exception.reviews.ReviewConflictException;
+import org.vedruna.palcole.domain.exception.reviews.ReviewNotFoundException;
 import org.vedruna.palcole.domain.model.Review;
 import org.vedruna.palcole.domain.model.enums.MarketplaceTransactionStatus;
+import org.vedruna.palcole.domain.modelutils.PageModel;
+import org.vedruna.palcole.domain.modelutils.PageableModel;
 import org.vedruna.palcole.infrastructure.adapters.outbound.converter.ReviewOutConverter;
 import org.vedruna.palcole.infrastructure.adapters.outbound.storage.entity.MarketplaceTransactionEntity;
 import org.vedruna.palcole.infrastructure.adapters.outbound.storage.entity.ReviewEntity;
@@ -33,6 +41,7 @@ class ReviewStorageImplTest {
   private static final Integer TRANSACTION_ID = 10;
   private static final Integer BUYER_ID = 20;
   private static final Integer SELLER_ID = 30;
+  private static final Integer REVIEW_ID = 40;
 
   @Mock private ReviewRepository reviewRepository;
 
@@ -76,6 +85,39 @@ class ReviewStorageImplTest {
     when(reviewRepository.save(any(ReviewEntity.class)))
         .thenAnswer(invocation -> invocation.getArgument(0));
     when(reviewOutConverter.toDomain(any(ReviewEntity.class))).thenReturn(expected);
+  }
+
+  @Test
+  void selectAllReviewsUsesPaginationConverterAndRepository() {
+    PageableModel pageableModel = new PageableModel(0, 10, "createdAt: DESC");
+    Pageable pageable = PageRequest.of(0, 10);
+    PageModel<Review> expected =
+        new PageModel<>(List.of(createReview(BUYER_ID, SELLER_ID)), 1, 1, 1, 10, 0);
+    when(reviewOutConverter.toPageable(pageableModel)).thenReturn(pageable);
+    when(reviewRepository.findAll(pageable))
+        .thenReturn(new PageImpl<>(List.of(new ReviewEntity()), pageable, 1));
+    when(reviewOutConverter.toReviewPageModel(any())).thenReturn(expected);
+
+    assertEquals(expected, reviewStorage.selectAllReviews(pageableModel));
+    verify(reviewRepository).findAll(pageable);
+  }
+
+  @Test
+  void findReviewByIdReturnsMappedReview() {
+    ReviewEntity entity = new ReviewEntity();
+    entity.setReviewId(REVIEW_ID);
+    Review expected = createReview(BUYER_ID, SELLER_ID);
+    when(reviewRepository.findById(REVIEW_ID)).thenReturn(Optional.of(entity));
+    when(reviewOutConverter.toDomain(entity)).thenReturn(expected);
+
+    assertEquals(expected, reviewStorage.findReviewById(REVIEW_ID));
+  }
+
+  @Test
+  void findReviewByIdThrowsWhenMissing() {
+    when(reviewRepository.findById(REVIEW_ID)).thenReturn(Optional.empty());
+
+    assertThrows(ReviewNotFoundException.class, () -> reviewStorage.findReviewById(REVIEW_ID));
   }
 
   @Test
@@ -174,15 +216,53 @@ class ReviewStorageImplTest {
     secondEntity.setReviewId(2);
     Review first = createReview(BUYER_ID, SELLER_ID);
     Review second = createReview(SELLER_ID, BUYER_ID);
-    when(reviewRepository.findAllByReviewee_UserIdOrderByCreatedAtDescReviewIdDesc(SELLER_ID))
+    when(reviewRepository
+            .findAllByReviewee_UserIdAndDeletedAtIsNullOrderByCreatedAtDescReviewIdDesc(SELLER_ID))
         .thenReturn(List.of(firstEntity, secondEntity));
     when(reviewOutConverter.toDomain(firstEntity)).thenReturn(first);
     when(reviewOutConverter.toDomain(secondEntity)).thenReturn(second);
 
     assertEquals(List.of(first, second), reviewStorage.findReviewsForUser(SELLER_ID));
 
-    when(reviewRepository.findAllByReviewee_UserIdOrderByCreatedAtDescReviewIdDesc(BUYER_ID))
+    when(reviewRepository
+            .findAllByReviewee_UserIdAndDeletedAtIsNullOrderByCreatedAtDescReviewIdDesc(BUYER_ID))
         .thenReturn(List.of());
     assertEquals(List.of(), reviewStorage.findReviewsForUser(BUYER_ID));
+  }
+
+  @Test
+  void deleteReviewSetsDeletionTimestampWithoutRemovingRecord() {
+    ReviewEntity entity = new ReviewEntity();
+    entity.setReviewId(REVIEW_ID);
+    when(reviewRepository.findById(REVIEW_ID)).thenReturn(Optional.of(entity));
+    when(reviewRepository.save(entity)).thenReturn(entity);
+
+    reviewStorage.deleteReview(REVIEW_ID);
+
+    assertNotNull(entity.getDeletedAt());
+    verify(reviewRepository).save(entity);
+    verify(reviewRepository, never()).delete(any(ReviewEntity.class));
+  }
+
+  @Test
+  void deletingReviewAgainDoesNotChangeTimestampOrPersistAgain() {
+    ReviewEntity entity = new ReviewEntity();
+    entity.setReviewId(REVIEW_ID);
+    LocalDateTime deletedAt = LocalDateTime.of(2026, 12, 1, 10, 0);
+    entity.setDeletedAt(deletedAt);
+    when(reviewRepository.findById(REVIEW_ID)).thenReturn(Optional.of(entity));
+
+    reviewStorage.deleteReview(REVIEW_ID);
+
+    assertEquals(deletedAt, entity.getDeletedAt());
+    verify(reviewRepository, never()).save(any(ReviewEntity.class));
+  }
+
+  @Test
+  void deleteReviewThrowsWhenMissing() {
+    when(reviewRepository.findById(REVIEW_ID)).thenReturn(Optional.empty());
+
+    assertThrows(ReviewNotFoundException.class, () -> reviewStorage.deleteReview(REVIEW_ID));
+    verify(reviewRepository, never()).save(any(ReviewEntity.class));
   }
 }

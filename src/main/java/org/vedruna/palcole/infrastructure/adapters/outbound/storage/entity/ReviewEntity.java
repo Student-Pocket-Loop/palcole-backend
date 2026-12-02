@@ -56,4 +56,7 @@ public class ReviewEntity {
 
   @Column(name = "created_at", nullable = false)
   LocalDateTime createdAt;
+
+  @Column(name = "deleted_at")
+  LocalDateTime deletedAt;
 }

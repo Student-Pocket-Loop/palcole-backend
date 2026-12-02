@@ -11,10 +11,15 @@ import jakarta.validation.Valid;
 import java.util.ArrayList;
 import java.util.List;
 import lombok.AllArgsConstructor;
+import org.springdoc.core.annotations.ParameterObject;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.validation.annotation.Validated;
+import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -22,6 +27,7 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 import org.vedruna.palcole.domain.model.Review;
+import org.vedruna.palcole.domain.modelutils.PageableModel;
 import org.vedruna.palcole.domain.ports.inbound.reviews.ReviewUseCase;
 import org.vedruna.palcole.infrastructure.adapters.inbound.converter.ReviewInConverter;
 import org.vedruna.palcole.infrastructure.adapters.inbound.dto.reviews.CreateReviewDTO;
@@ -38,6 +44,19 @@ public class ReviewController {
 
   private final ReviewUseCase reviewUseCase;
   private final ReviewInConverter reviewInConverter;
+
+  @Operation(
+      summary = "Listar todas las valoraciones",
+      description =
+          "Devuelve las valoraciones, incluidas las eliminadas, de forma paginada. Solo ADMIN.")
+  @PreAuthorize("hasRole('ADMIN')")
+  @GetMapping("/")
+  public ResponseEntity<Page<ReviewDTO>> getAllReviews(@ParameterObject Pageable pageable) {
+    PageableModel pageableModel = reviewInConverter.toPageableModel(pageable);
+    return ResponseEntity.ok(
+        reviewInConverter.toReviewsPage(
+            reviewUseCase.selectAllReviews(pageableModel), pageableModel));
+  }
 
   @Operation(
       summary = "Crear una valoración",
@@ -82,5 +101,39 @@ public class ReviewController {
       reviewDTOs.add(reviewInConverter.toDto(review));
     }
     return ResponseEntity.ok(reviewDTOs);
+  }
+
+  @Operation(
+      summary = "Consultar una valoración",
+      description = "Permite consultar una valoración, incluidas las eliminadas. Solo ADMIN.")
+  @ApiResponses({
+    @ApiResponse(responseCode = "200", description = "Valoración encontrada"),
+    @ApiResponse(responseCode = "403", description = "Se requiere rol ADMIN", content = @Content),
+    @ApiResponse(responseCode = "404", description = "Valoración no encontrada", content = @Content)
+  })
+  @PreAuthorize("hasRole('ADMIN')")
+  @GetMapping("/{reviewId}")
+  public ResponseEntity<ReviewDTO> getReviewById(
+      @Parameter(description = "ID de la valoración", example = "1") @PathVariable
+          Integer reviewId) {
+    return ResponseEntity.ok(reviewInConverter.toDto(reviewUseCase.findReviewById(reviewId)));
+  }
+
+  @Operation(
+      summary = "Eliminar una valoración",
+      description =
+          "Elimina lógicamente una valoración, conservando el historial y bloqueando una nueva valoración para el pedido. Solo ADMIN.")
+  @ApiResponses({
+    @ApiResponse(responseCode = "204", description = "Valoración eliminada", content = @Content),
+    @ApiResponse(responseCode = "403", description = "Se requiere rol ADMIN", content = @Content),
+    @ApiResponse(responseCode = "404", description = "Valoración no encontrada", content = @Content)
+  })
+  @PreAuthorize("hasRole('ADMIN')")
+  @DeleteMapping("/{reviewId}")
+  public ResponseEntity<Void> deleteReview(
+      @Parameter(description = "ID de la valoración", example = "1") @PathVariable
+          Integer reviewId) {
+    reviewUseCase.deleteReview(reviewId);
+    return ResponseEntity.noContent().build();
   }
 }

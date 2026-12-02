@@ -92,6 +92,7 @@ CREATE TABLE IF NOT EXISTS reviews (
     rating INT NOT NULL,
     review_comment TEXT NOT NULL,
     created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    deleted_at DATETIME NULL,
     UNIQUE (transaction_id, reviewer_id),
     FOREIGN KEY (transaction_id) REFERENCES marketplace_transactions (transaction_id) ON DELETE RESTRICT,
     FOREIGN KEY (reviewer_id) REFERENCES users (user_id) ON DELETE RESTRICT,

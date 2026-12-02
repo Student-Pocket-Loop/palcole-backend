@@ -2,6 +2,8 @@ package org.vedruna.palcole.infrastructure.adapters.inbound.rest;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.mockito.Mockito.doNothing;
+import static org.mockito.Mockito.doThrow;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
@@ -12,9 +14,14 @@ import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageImpl;
+import org.springframework.data.domain.PageRequest;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.vedruna.palcole.domain.model.Review;
+import org.vedruna.palcole.domain.modelutils.PageModel;
+import org.vedruna.palcole.domain.modelutils.PageableModel;
 import org.vedruna.palcole.domain.ports.inbound.reviews.ReviewUseCase;
 import org.vedruna.palcole.infrastructure.adapters.inbound.converter.ReviewInConverter;
 import org.vedruna.palcole.infrastructure.adapters.inbound.dto.reviews.CreateReviewDTO;
@@ -65,6 +72,24 @@ class ReviewControllerTest {
     dto.setComment("Buena experiencia");
     dto.setCreatedAt(CREATED_AT);
     return dto;
+  }
+
+  @Test
+  void getAllReviewsReturnsPaginatedResults() {
+    var pageable = PageRequest.of(0, 10);
+    PageableModel pageableModel = new PageableModel(0, 10, "UNSORTED");
+    Review review = createReview(REVIEW_ID, 5);
+    PageModel<Review> pageModel = new PageModel<>(List.of(review), 1, 1, 1, 10, 0);
+    Page<ReviewDTO> expected = new PageImpl<>(List.of(createDto(REVIEW_ID, 5)), pageable, 1);
+    when(reviewInConverter.toPageableModel(pageable)).thenReturn(pageableModel);
+    when(reviewUseCase.selectAllReviews(pageableModel)).thenReturn(pageModel);
+    when(reviewInConverter.toReviewsPage(pageModel, pageableModel)).thenReturn(expected);
+
+    ResponseEntity<Page<ReviewDTO>> response = reviewController.getAllReviews(pageable);
+
+    assertEquals(HttpStatus.OK, response.getStatusCode());
+    assertEquals(expected, response.getBody());
+    verify(reviewUseCase).selectAllReviews(pageableModel);
   }
 
   @Test
@@ -122,5 +147,52 @@ class ReviewControllerTest {
 
     when(reviewUseCase.findReviewsForUser(OTHER_USER_ID)).thenReturn(List.of());
     assertEquals(List.of(), reviewController.getReviewsForUser(OTHER_USER_ID).getBody());
+  }
+
+  @Test
+  void getReviewByIdReturnsReview() {
+    Review review = createReview(REVIEW_ID, 5);
+    ReviewDTO expected = createDto(REVIEW_ID, 5);
+    when(reviewUseCase.findReviewById(REVIEW_ID)).thenReturn(review);
+    when(reviewInConverter.toDto(review)).thenReturn(expected);
+
+    ResponseEntity<ReviewDTO> response = reviewController.getReviewById(REVIEW_ID);
+
+    assertEquals(HttpStatus.OK, response.getStatusCode());
+    assertEquals(expected, response.getBody());
+    verify(reviewUseCase).findReviewById(REVIEW_ID);
+  }
+
+  @Test
+  void getReviewByIdPropagatesNotFound() {
+    when(reviewUseCase.findReviewById(REVIEW_ID))
+        .thenThrow(new IllegalStateException("Valoración no encontrada"));
+
+    IllegalStateException exception =
+        assertThrows(IllegalStateException.class, () -> reviewController.getReviewById(REVIEW_ID));
+
+    assertEquals("Valoración no encontrada", exception.getMessage());
+  }
+
+  @Test
+  void deleteReviewReturnsNoContent() {
+    doNothing().when(reviewUseCase).deleteReview(REVIEW_ID);
+
+    ResponseEntity<Void> response = reviewController.deleteReview(REVIEW_ID);
+
+    assertEquals(HttpStatus.NO_CONTENT, response.getStatusCode());
+    verify(reviewUseCase).deleteReview(REVIEW_ID);
+  }
+
+  @Test
+  void deleteReviewPropagatesFailures() {
+    doThrow(new IllegalStateException("Valoración no encontrada"))
+        .when(reviewUseCase)
+        .deleteReview(REVIEW_ID);
+
+    IllegalStateException exception =
+        assertThrows(IllegalStateException.class, () -> reviewController.deleteReview(REVIEW_ID));
+
+    assertEquals("Valoración no encontrada", exception.getMessage());
   }
 }

@@ -4,12 +4,17 @@ import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
 import lombok.AllArgsConstructor;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.security.access.AccessDeniedException;
 import org.springframework.stereotype.Component;
 import org.vedruna.palcole.domain.exception.marketplace.MarketplaceTransactionNotFoundException;
 import org.vedruna.palcole.domain.exception.reviews.ReviewConflictException;
+import org.vedruna.palcole.domain.exception.reviews.ReviewNotFoundException;
 import org.vedruna.palcole.domain.model.Review;
 import org.vedruna.palcole.domain.model.enums.MarketplaceTransactionStatus;
+import org.vedruna.palcole.domain.modelutils.PageModel;
+import org.vedruna.palcole.domain.modelutils.PageableModel;
 import org.vedruna.palcole.domain.ports.outbound.ReviewStorage;
 import org.vedruna.palcole.infrastructure.adapters.outbound.converter.ReviewOutConverter;
 import org.vedruna.palcole.infrastructure.adapters.outbound.storage.entity.MarketplaceTransactionEntity;
@@ -25,6 +30,21 @@ public class ReviewStorageImpl implements ReviewStorage {
   private final ReviewRepository reviewRepository;
   private final MarketplaceTransactionRepository marketplaceTransactionRepository;
   private final ReviewOutConverter reviewOutConverter;
+
+  @Override
+  public PageModel<Review> selectAllReviews(PageableModel pageableModel) {
+    Pageable pageable = reviewOutConverter.toPageable(pageableModel);
+    Page<ReviewEntity> page = reviewRepository.findAll(pageable);
+    return reviewOutConverter.toReviewPageModel(page);
+  }
+
+  @Override
+  public Review findReviewById(Integer reviewId) {
+    return reviewRepository
+        .findById(reviewId)
+        .map(reviewOutConverter::toDomain)
+        .orElseThrow(() -> new ReviewNotFoundException(reviewId));
+  }
 
   @Override
   public Review createReview(
@@ -69,11 +89,24 @@ public class ReviewStorageImpl implements ReviewStorage {
   @Override
   public List<Review> findReviewsForUser(Integer revieweeId) {
     List<ReviewEntity> entities =
-        reviewRepository.findAllByReviewee_UserIdOrderByCreatedAtDescReviewIdDesc(revieweeId);
+        reviewRepository.findAllByReviewee_UserIdAndDeletedAtIsNullOrderByCreatedAtDescReviewIdDesc(
+            revieweeId);
     List<Review> reviews = new ArrayList<>(entities.size());
     for (ReviewEntity entity : entities) {
       reviews.add(reviewOutConverter.toDomain(entity));
     }
     return reviews;
+  }
+
+  @Override
+  public void deleteReview(Integer reviewId) {
+    ReviewEntity review =
+        reviewRepository
+            .findById(reviewId)
+            .orElseThrow(() -> new ReviewNotFoundException(reviewId));
+    if (review.getDeletedAt() == null) {
+      review.setDeletedAt(LocalDateTime.now());
+      reviewRepository.save(review);
+    }
   }
 }

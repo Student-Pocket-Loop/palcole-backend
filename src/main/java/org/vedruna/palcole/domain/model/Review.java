@@ -12,6 +12,7 @@ public class Review {
   private Integer rating;
   private String comment;
   private LocalDateTime createdAt = LocalDateTime.now();
+  private LocalDateTime deletedAt;
 
   public Review() {}
 
@@ -71,6 +72,14 @@ public class Review {
     this.createdAt = createdAt;
   }
 
+  public LocalDateTime getDeletedAt() {
+    return deletedAt;
+  }
+
+  public void setDeletedAt(LocalDateTime deletedAt) {
+    this.deletedAt = deletedAt;
+  }
+
   @Override
   public boolean equals(Object o) {
     if (this == o) return true;
@@ -82,12 +91,13 @@ public class Review {
         && Objects.equals(revieweeId, review.revieweeId)
         && Objects.equals(rating, review.rating)
         && Objects.equals(comment, review.comment)
-        && Objects.equals(createdAt, review.createdAt);
+        && Objects.equals(createdAt, review.createdAt)
+        && Objects.equals(deletedAt, review.deletedAt);
   }
 
   @Override
   public int hashCode() {
     return Objects.hash(
-        reviewId, transactionId, reviewerId, revieweeId, rating, comment, createdAt);
+        reviewId, transactionId, reviewerId, revieweeId, rating, comment, createdAt, deletedAt);
   }
 }
