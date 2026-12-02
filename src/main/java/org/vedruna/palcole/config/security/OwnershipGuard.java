@@ -6,6 +6,7 @@ import org.springframework.transaction.annotation.Transactional;
 import org.vedruna.palcole.infrastructure.adapters.outbound.storage.entity.ConversationEntity;
 import org.vedruna.palcole.infrastructure.adapters.outbound.storage.repository.AcademicItemRepository;
 import org.vedruna.palcole.infrastructure.adapters.outbound.storage.repository.ConversationRepository;
+import org.vedruna.palcole.infrastructure.adapters.outbound.storage.repository.MarketplaceTransactionRepository;
 import org.vedruna.palcole.infrastructure.adapters.outbound.storage.repository.MessageRepository;
 
 /**
@@ -18,6 +19,7 @@ public class OwnershipGuard {
 
   private final AcademicItemRepository academicItemRepository;
   private final ConversationRepository conversationRepository;
+  private final MarketplaceTransactionRepository marketplaceTransactionRepository;
   private final MessageRepository messageRepository;
 
   @Transactional(readOnly = true)
@@ -65,6 +67,22 @@ public class OwnershipGuard {
                 (msg.getSender() != null && userId.equals(msg.getSender().getUserId()))
                     || (msg.getConversation() != null
                         && isParticipant(msg.getConversation(), userId)))
+        .orElse(false);
+  }
+
+  @Transactional(readOnly = true)
+  public boolean isMarketplaceTransactionParticipant(Integer transactionId, Integer userId) {
+    if (transactionId == null || userId == null) {
+      return false;
+    }
+    return marketplaceTransactionRepository
+        .findById(transactionId)
+        .map(
+            transaction ->
+                (transaction.getBuyer() != null
+                        && userId.equals(transaction.getBuyer().getUserId()))
+                    || (transaction.getSeller() != null
+                        && userId.equals(transaction.getSeller().getUserId())))
         .orElse(false);
   }
 

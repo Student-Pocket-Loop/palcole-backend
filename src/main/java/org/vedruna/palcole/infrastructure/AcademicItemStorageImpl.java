@@ -79,9 +79,6 @@ public class AcademicItemStorageImpl implements AcademicItemStorage {
     if (newAcademicItem.getListingType() != null) {
       academicItemEntity.setListingType(newAcademicItem.getListingType());
     }
-    if (newAcademicItem.getSaleStatus() != null) {
-      academicItemEntity.setSaleStatus(newAcademicItem.getSaleStatus());
-    }
     academicItemEntity.setImageUrl(newAcademicItem.getImageUrl());
 
     return academicItemOutConverter.toDomain(academicItemRepository.save(academicItemEntity));

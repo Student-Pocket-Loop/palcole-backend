@@ -103,7 +103,7 @@ class NewAcademicItemUseCaseImplTest {
     AcademicItem newAcademicItemInput = crearAcademicItem(null, "Calculadora");
     newAcademicItemInput.setPrice(null);
     newAcademicItemInput.setListingType(null);
-    newAcademicItemInput.setSaleStatus(null);
+    newAcademicItemInput.setSaleStatus(SaleStatus.ENTREGADO);
     newAcademicItemInput.setPublishedAt(null);
 
     // MOCKS

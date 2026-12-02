@@ -24,9 +24,7 @@ public class NewAcademicItemUseCaseImpl implements NewAcademicItemUseCase {
     if (newAcademicItem.getListingType() == null) {
       newAcademicItem.setListingType(ListingType.VENTA);
     }
-    if (newAcademicItem.getSaleStatus() == null) {
-      newAcademicItem.setSaleStatus(SaleStatus.DISPONIBLE);
-    }
+    newAcademicItem.setSaleStatus(SaleStatus.DISPONIBLE);
     newAcademicItem.setPublishedAt(LocalDateTime.now());
     return academicItemStorage.insertAcademicItem(newAcademicItem);
   }

@@ -12,12 +12,12 @@ POST {{baseUrl}}/auth/register
 Content-Type: application/json
 
 {
-    "username": "joaquin",
+    "username": "lucia2",
     "password": "Abcd1234",
-    "email": "joaquin@localhost.com"
+    "email": "lucia@localhost.com"
 }
 
-### LOGIN ADMIN
+### LOGIN ADMIN JOAQUIN
 # @name loginAdmin
 POST {{baseUrl}}/auth/login
 Content-Type: application/json
@@ -27,13 +27,23 @@ Content-Type: application/json
     "password": "Abcd1234"
 }
 
-### LOGIN USER
+### LOGIN USER MANUEL
 # @name loginUser
 POST {{baseUrl}}/auth/login
 Content-Type: application/json
 
 {
     "username": "manuel",
+    "password": "Abcd1234"
+}
+
+### LOGIN USER LUCIA
+# @name loginLucia
+POST {{baseUrl}}/auth/login
+Content-Type: application/json
+
+{
+    "username": "lucia2",
     "password": "Abcd1234"
 }
 
@@ -290,13 +300,37 @@ Authorization: Bearer {{loginAdmin.response.body.$.access_token}}
     "description": "Apenas usado",
     "price": 10.00,
     "itemCondition": "COMO_NUEVO",
-    "saleStatus": "RESERVADO",
     "imageUrl": "https://ejemplo.com/libro.jpg"
 }
 
 ### ACADEMIC ITEMS (cualquier usuario autenticado) - DELETE
 DELETE {{baseUrl}}/academic-items/1
 Authorization: Bearer {{loginAdmin.response.body.$.access_token}}
+
+# =====================================================================
+#  MARKETPLACE TRANSACTIONS
+# =====================================================================
+
+### RESERVAR ARTÍCULO 1 (Lucia compra a Manuel)
+# @name reserveItem
+POST {{baseUrl}}/marketplace-transactions/items/1/reserve
+Authorization: Bearer {{loginLucia.response.body.$.access_token}}
+
+### VER MIS RESERVAS Y COMPRAS
+GET {{baseUrl}}/marketplace-transactions/mine
+Authorization: Bearer {{loginLucia.response.body.$.access_token}}
+
+### VER DETALLE DE LA RESERVA
+GET {{baseUrl}}/marketplace-transactions/{{reserveItem.response.body.$.transactionId}}
+Authorization: Bearer {{loginUser.response.body.$.access_token}}
+
+### COMPLETAR COMPRA (solo vendedor, confirmar entrega)
+POST {{baseUrl}}/marketplace-transactions/{{reserveItem.response.body.$.transactionId}}/complete
+Authorization: Bearer {{loginUser.response.body.$.access_token}}
+
+### CANCELAR RESERVA (alternativa a completar; comprador o vendedor)
+POST {{baseUrl}}/marketplace-transactions/{{reserveItem.response.body.$.transactionId}}/cancel
+Authorization: Bearer {{loginLucia.response.body.$.access_token}}
 
 # =====================================================================
 #  CONVERSATIONS (GET ALL y DELETE: ADMIN; sin PUT)

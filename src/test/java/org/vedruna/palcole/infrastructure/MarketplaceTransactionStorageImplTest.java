@@ -1,0 +1,344 @@
+package org.vedruna.palcole.infrastructure;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.Mockito.never;
+import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.when;
+
+import java.math.BigDecimal;
+import java.time.LocalDateTime;
+import java.util.List;
+import java.util.Optional;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.ExtendWith;
+import org.mockito.ArgumentCaptor;
+import org.mockito.InjectMocks;
+import org.mockito.Mock;
+import org.mockito.junit.jupiter.MockitoExtension;
+import org.springframework.data.domain.PageImpl;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.security.access.AccessDeniedException;
+import org.vedruna.palcole.domain.exception.marketplace.MarketplaceTransactionConflictException;
+import org.vedruna.palcole.domain.exception.marketplace.MarketplaceTransactionNotFoundException;
+import org.vedruna.palcole.domain.model.MarketplaceTransaction;
+import org.vedruna.palcole.domain.model.enums.ListingType;
+import org.vedruna.palcole.domain.model.enums.MarketplaceTransactionStatus;
+import org.vedruna.palcole.domain.model.enums.SaleStatus;
+import org.vedruna.palcole.domain.modelutils.PageModel;
+import org.vedruna.palcole.domain.modelutils.PageableModel;
+import org.vedruna.palcole.infrastructure.adapters.outbound.converter.MarketplaceTransactionOutConverter;
+import org.vedruna.palcole.infrastructure.adapters.outbound.storage.entity.AcademicItemEntity;
+import org.vedruna.palcole.infrastructure.adapters.outbound.storage.entity.MarketplaceTransactionEntity;
+import org.vedruna.palcole.infrastructure.adapters.outbound.storage.repository.AcademicItemRepository;
+import org.vedruna.palcole.infrastructure.adapters.outbound.storage.repository.MarketplaceTransactionRepository;
+import org.vedruna.palcole.persistance.model.UserEntity;
+import org.vedruna.palcole.persistance.repository.UserRepository;
+
+@ExtendWith(MockitoExtension.class)
+class MarketplaceTransactionStorageImplTest {
+
+  private static final Integer TRANSACTION_ID = 7;
+  private static final Integer ITEM_ID = 1;
+  private static final Integer BUYER_ID = 2;
+  private static final Integer SELLER_ID = 3;
+  private static final BigDecimal AMOUNT = new BigDecimal("12.50");
+  private static final LocalDateTime CREATED_AT = LocalDateTime.of(2026, 12, 1, 10, 0);
+
+  @Mock private AcademicItemRepository academicItemRepository;
+
+  @Mock private MarketplaceTransactionRepository marketplaceTransactionRepository;
+
+  @Mock private MarketplaceTransactionOutConverter marketplaceTransactionOutConverter;
+
+  @Mock private UserRepository userRepository;
+
+  @InjectMocks private MarketplaceTransactionStorageImpl marketplaceTransactionStorage;
+
+  private UserEntity createUser(Integer userId) {
+    UserEntity user = new UserEntity();
+    user.setUserId(userId);
+    return user;
+  }
+
+  private AcademicItemEntity createItem(SaleStatus saleStatus, ListingType listingType) {
+    AcademicItemEntity item = new AcademicItemEntity();
+    item.setItemId(ITEM_ID);
+    item.setStudent(createUser(SELLER_ID));
+    item.setPrice(AMOUNT);
+    item.setListingType(listingType);
+    item.setSaleStatus(saleStatus);
+    return item;
+  }
+
+  private MarketplaceTransaction createTransaction(
+      MarketplaceTransactionStatus status, LocalDateTime completedAt, LocalDateTime cancelledAt) {
+    MarketplaceTransaction transaction = new MarketplaceTransaction();
+    transaction.setTransactionId(TRANSACTION_ID);
+    transaction.setItemId(ITEM_ID);
+    transaction.setBuyerId(BUYER_ID);
+    transaction.setSellerId(SELLER_ID);
+    transaction.setAmount(AMOUNT);
+    transaction.setStatus(status);
+    transaction.setCreatedAt(CREATED_AT);
+    transaction.setCompletedAt(completedAt);
+    transaction.setCancelledAt(cancelledAt);
+    return transaction;
+  }
+
+  private MarketplaceTransactionEntity createTransactionEntity(
+      MarketplaceTransactionStatus status, AcademicItemEntity item) {
+    MarketplaceTransactionEntity transaction = new MarketplaceTransactionEntity();
+    transaction.setTransactionId(TRANSACTION_ID);
+    transaction.setItem(item);
+    transaction.setBuyer(createUser(BUYER_ID));
+    transaction.setSeller(createUser(SELLER_ID));
+    transaction.setAmount(AMOUNT);
+    transaction.setStatus(status);
+    transaction.setCreatedAt(CREATED_AT);
+    return transaction;
+  }
+
+  private void setUpReservation(AcademicItemEntity item) {
+    when(academicItemRepository.findByIdForUpdate(ITEM_ID)).thenReturn(Optional.of(item));
+    when(userRepository.findById(BUYER_ID)).thenReturn(Optional.of(createUser(BUYER_ID)));
+    when(marketplaceTransactionRepository.save(any(MarketplaceTransactionEntity.class)))
+        .thenAnswer(invocation -> invocation.getArgument(0));
+    when(marketplaceTransactionOutConverter.toDomain(any(MarketplaceTransactionEntity.class)))
+        .thenReturn(createTransaction(MarketplaceTransactionStatus.RESERVADO, null, null));
+  }
+
+  @Test
+  void selectAllMarketplaceTransactionsUsesPageAndConverter() {
+    PageableModel pageableModel = new PageableModel(0, 10, "createdAt,desc");
+    var pageable = PageRequest.of(0, 10);
+    MarketplaceTransactionEntity entity =
+        createTransactionEntity(
+            MarketplaceTransactionStatus.RESERVADO,
+            createItem(SaleStatus.RESERVADO, ListingType.VENTA));
+    PageModel<MarketplaceTransaction> expected =
+        new PageModel<>(
+            List.of(createTransaction(MarketplaceTransactionStatus.RESERVADO, null, null)),
+            1,
+            1,
+            1,
+            10,
+            0);
+    when(marketplaceTransactionOutConverter.toPageable(pageableModel)).thenReturn(pageable);
+    when(marketplaceTransactionRepository.findAll(pageable))
+        .thenReturn(new PageImpl<>(List.of(entity), pageable, 1));
+    when(marketplaceTransactionOutConverter.toMarketplaceTransactionPageModel(any()))
+        .thenReturn(expected);
+
+    PageModel<MarketplaceTransaction> result =
+        marketplaceTransactionStorage.selectAllMarketplaceTransactions(pageableModel);
+
+    assertEquals(expected, result);
+    verify(marketplaceTransactionRepository).findAll(pageable);
+  }
+
+  @Test
+  void findMarketplaceTransactionByIdReturnsDomainModel() {
+    MarketplaceTransactionEntity entity =
+        createTransactionEntity(
+            MarketplaceTransactionStatus.RESERVADO,
+            createItem(SaleStatus.RESERVADO, ListingType.VENTA));
+    MarketplaceTransaction expected =
+        createTransaction(MarketplaceTransactionStatus.RESERVADO, null, null);
+    when(marketplaceTransactionRepository.findById(TRANSACTION_ID)).thenReturn(Optional.of(entity));
+    when(marketplaceTransactionOutConverter.toDomain(entity)).thenReturn(expected);
+
+    assertEquals(
+        expected, marketplaceTransactionStorage.findMarketplaceTransactionById(TRANSACTION_ID));
+  }
+
+  @Test
+  void findMarketplaceTransactionByIdThrowsWhenMissing() {
+    when(marketplaceTransactionRepository.findById(TRANSACTION_ID)).thenReturn(Optional.empty());
+
+    assertThrows(
+        MarketplaceTransactionNotFoundException.class,
+        () -> marketplaceTransactionStorage.findMarketplaceTransactionById(TRANSACTION_ID));
+  }
+
+  @Test
+  void reserveItemLocksAndUpdatesListingAndPersistsTransaction() {
+    AcademicItemEntity item = createItem(SaleStatus.DISPONIBLE, ListingType.VENTA);
+    setUpReservation(item);
+
+    MarketplaceTransaction result = marketplaceTransactionStorage.reserveItem(ITEM_ID, BUYER_ID);
+
+    assertEquals(createTransaction(MarketplaceTransactionStatus.RESERVADO, null, null), result);
+    assertEquals(SaleStatus.RESERVADO, item.getSaleStatus());
+    verify(academicItemRepository).saveAndFlush(item);
+    ArgumentCaptor<MarketplaceTransactionEntity> transactionCaptor =
+        ArgumentCaptor.forClass(MarketplaceTransactionEntity.class);
+    verify(marketplaceTransactionRepository).save(transactionCaptor.capture());
+    assertEquals(BUYER_ID, transactionCaptor.getValue().getBuyer().getUserId());
+    assertEquals(SELLER_ID, transactionCaptor.getValue().getSeller().getUserId());
+    assertEquals(AMOUNT, transactionCaptor.getValue().getAmount());
+    assertEquals(MarketplaceTransactionStatus.RESERVADO, transactionCaptor.getValue().getStatus());
+  }
+
+  @Test
+  void insertMarketplaceTransactionUsesReservationFlow() {
+    AcademicItemEntity item = createItem(SaleStatus.DISPONIBLE, ListingType.VENTA);
+    setUpReservation(item);
+
+    MarketplaceTransaction result =
+        marketplaceTransactionStorage.insertMarketplaceTransaction(ITEM_ID, BUYER_ID);
+
+    assertEquals(MarketplaceTransactionStatus.RESERVADO, result.getStatus());
+    assertEquals(SaleStatus.RESERVADO, item.getSaleStatus());
+  }
+
+  @Test
+  void reserveItemRejectsTheOwner() {
+    when(academicItemRepository.findByIdForUpdate(ITEM_ID))
+        .thenReturn(Optional.of(createItem(SaleStatus.DISPONIBLE, ListingType.VENTA)));
+
+    assertThrows(
+        AccessDeniedException.class,
+        () -> marketplaceTransactionStorage.reserveItem(ITEM_ID, SELLER_ID));
+
+    verify(userRepository, never()).findById(any());
+    verify(academicItemRepository, never()).saveAndFlush(any());
+  }
+
+  @Test
+  void reserveItemRejectsUnavailableListing() {
+    when(academicItemRepository.findByIdForUpdate(ITEM_ID))
+        .thenReturn(Optional.of(createItem(SaleStatus.RESERVADO, ListingType.VENTA)));
+
+    assertThrows(
+        MarketplaceTransactionConflictException.class,
+        () -> marketplaceTransactionStorage.reserveItem(ITEM_ID, BUYER_ID));
+
+    verify(userRepository, never()).findById(any());
+    verify(academicItemRepository, never()).saveAndFlush(any());
+  }
+
+  @Test
+  void reserveItemRejectsNonSaleListing() {
+    when(academicItemRepository.findByIdForUpdate(ITEM_ID))
+        .thenReturn(Optional.of(createItem(SaleStatus.DISPONIBLE, ListingType.INTERCAMBIO)));
+
+    assertThrows(
+        MarketplaceTransactionConflictException.class,
+        () -> marketplaceTransactionStorage.reserveItem(ITEM_ID, BUYER_ID));
+
+    verify(userRepository, never()).findById(any());
+    verify(academicItemRepository, never()).saveAndFlush(any());
+  }
+
+  @Test
+  void completeTransactionMarksListingAsDelivered() {
+    AcademicItemEntity item = createItem(SaleStatus.RESERVADO, ListingType.VENTA);
+    MarketplaceTransactionEntity entity =
+        createTransactionEntity(MarketplaceTransactionStatus.RESERVADO, item);
+    MarketplaceTransaction completed =
+        createTransaction(
+            MarketplaceTransactionStatus.COMPLETADO, LocalDateTime.of(2026, 12, 1, 11, 0), null);
+    when(marketplaceTransactionRepository.findById(TRANSACTION_ID)).thenReturn(Optional.of(entity));
+    when(marketplaceTransactionRepository.findByTransactionId(TRANSACTION_ID))
+        .thenReturn(Optional.of(entity));
+    when(marketplaceTransactionRepository.save(entity)).thenReturn(entity);
+    when(academicItemRepository.findByIdForUpdate(ITEM_ID)).thenReturn(Optional.of(item));
+    when(marketplaceTransactionOutConverter.toDomain(entity)).thenReturn(completed);
+
+    MarketplaceTransaction result =
+        marketplaceTransactionStorage.completeTransaction(TRANSACTION_ID, SELLER_ID);
+
+    assertEquals(completed, result);
+    assertEquals(SaleStatus.ENTREGADO, item.getSaleStatus());
+    assertEquals(MarketplaceTransactionStatus.COMPLETADO, entity.getStatus());
+    assertNotNull(entity.getCompletedAt());
+    verify(academicItemRepository).saveAndFlush(item);
+    verify(marketplaceTransactionRepository).save(entity);
+  }
+
+  @Test
+  void cancelTransactionReleasesListing() {
+    AcademicItemEntity item = createItem(SaleStatus.RESERVADO, ListingType.VENTA);
+    MarketplaceTransactionEntity entity =
+        createTransactionEntity(MarketplaceTransactionStatus.RESERVADO, item);
+    MarketplaceTransaction cancelled =
+        createTransaction(
+            MarketplaceTransactionStatus.CANCELADO, null, LocalDateTime.of(2026, 12, 1, 11, 0));
+    when(marketplaceTransactionRepository.findById(TRANSACTION_ID)).thenReturn(Optional.of(entity));
+    when(marketplaceTransactionRepository.findByTransactionId(TRANSACTION_ID))
+        .thenReturn(Optional.of(entity));
+    when(marketplaceTransactionRepository.save(entity)).thenReturn(entity);
+    when(academicItemRepository.findByIdForUpdate(ITEM_ID)).thenReturn(Optional.of(item));
+    when(marketplaceTransactionOutConverter.toDomain(entity)).thenReturn(cancelled);
+
+    MarketplaceTransaction result =
+        marketplaceTransactionStorage.cancelTransaction(TRANSACTION_ID, BUYER_ID);
+
+    assertEquals(cancelled, result);
+    assertEquals(SaleStatus.DISPONIBLE, item.getSaleStatus());
+    assertEquals(MarketplaceTransactionStatus.CANCELADO, entity.getStatus());
+    assertNotNull(entity.getCancelledAt());
+    verify(academicItemRepository).saveAndFlush(item);
+    verify(marketplaceTransactionRepository).save(entity);
+  }
+
+  @Test
+  void deleteMarketplaceTransactionCancelsWithoutDeletingHistory() {
+    AcademicItemEntity item = createItem(SaleStatus.RESERVADO, ListingType.VENTA);
+    MarketplaceTransactionEntity entity =
+        createTransactionEntity(MarketplaceTransactionStatus.RESERVADO, item);
+    when(marketplaceTransactionRepository.findById(TRANSACTION_ID)).thenReturn(Optional.of(entity));
+    when(marketplaceTransactionRepository.findByTransactionId(TRANSACTION_ID))
+        .thenReturn(Optional.of(entity));
+    when(marketplaceTransactionRepository.save(entity)).thenReturn(entity);
+    when(academicItemRepository.findByIdForUpdate(ITEM_ID)).thenReturn(Optional.of(item));
+
+    marketplaceTransactionStorage.deleteMarketplaceTransaction(TRANSACTION_ID);
+
+    assertEquals(SaleStatus.DISPONIBLE, item.getSaleStatus());
+    assertEquals(MarketplaceTransactionStatus.CANCELADO, entity.getStatus());
+    assertNotNull(entity.getCancelledAt());
+    verify(academicItemRepository).saveAndFlush(item);
+    verify(marketplaceTransactionRepository).save(entity);
+  }
+
+  @Test
+  void completeTransactionRejectsNonSeller() {
+    AcademicItemEntity item = createItem(SaleStatus.RESERVADO, ListingType.VENTA);
+    MarketplaceTransactionEntity entity =
+        createTransactionEntity(MarketplaceTransactionStatus.RESERVADO, item);
+    when(marketplaceTransactionRepository.findById(TRANSACTION_ID)).thenReturn(Optional.of(entity));
+    when(academicItemRepository.findByIdForUpdate(ITEM_ID)).thenReturn(Optional.of(item));
+    when(marketplaceTransactionRepository.findByTransactionId(TRANSACTION_ID))
+        .thenReturn(Optional.of(entity));
+
+    assertThrows(
+        AccessDeniedException.class,
+        () -> marketplaceTransactionStorage.completeTransaction(TRANSACTION_ID, BUYER_ID));
+
+    assertEquals(SaleStatus.RESERVADO, item.getSaleStatus());
+    verify(academicItemRepository, never()).saveAndFlush(any());
+    verify(marketplaceTransactionRepository, never()).save(any());
+  }
+
+  @Test
+  void cancelTransactionRejectsNonParticipant() {
+    AcademicItemEntity item = createItem(SaleStatus.RESERVADO, ListingType.VENTA);
+    MarketplaceTransactionEntity entity =
+        createTransactionEntity(MarketplaceTransactionStatus.RESERVADO, item);
+    when(marketplaceTransactionRepository.findById(TRANSACTION_ID)).thenReturn(Optional.of(entity));
+    when(academicItemRepository.findByIdForUpdate(ITEM_ID)).thenReturn(Optional.of(item));
+    when(marketplaceTransactionRepository.findByTransactionId(TRANSACTION_ID))
+        .thenReturn(Optional.of(entity));
+
+    assertThrows(
+        AccessDeniedException.class,
+        () -> marketplaceTransactionStorage.cancelTransaction(TRANSACTION_ID, 99));
+
+    verify(academicItemRepository, never()).saveAndFlush(any());
+    verify(marketplaceTransactionRepository, never()).save(any());
+  }
+}
