@@ -149,6 +149,30 @@ public class MarketplaceTransactionStorageImpl implements MarketplaceTransaction
             userId,
             userId,
             Sort.by(Sort.Order.desc("createdAt"), Sort.Order.desc("transactionId")));
+    return toDomainList(entities);
+  }
+
+  @Override
+  public List<MarketplaceTransaction> findCompletedPurchasesForUser(Integer userId) {
+    List<MarketplaceTransactionEntity> entities =
+        marketplaceTransactionRepository.findAllByBuyer_UserIdAndStatus(
+            userId,
+            MarketplaceTransactionStatus.COMPLETADO,
+            Sort.by(Sort.Order.desc("completedAt"), Sort.Order.desc("transactionId")));
+    return toDomainList(entities);
+  }
+
+  @Override
+  public List<MarketplaceTransaction> findCompletedSalesForUser(Integer userId) {
+    List<MarketplaceTransactionEntity> entities =
+        marketplaceTransactionRepository.findAllBySeller_UserIdAndStatus(
+            userId,
+            MarketplaceTransactionStatus.COMPLETADO,
+            Sort.by(Sort.Order.desc("completedAt"), Sort.Order.desc("transactionId")));
+    return toDomainList(entities);
+  }
+
+  private List<MarketplaceTransaction> toDomainList(List<MarketplaceTransactionEntity> entities) {
     List<MarketplaceTransaction> transactions = new ArrayList<>(entities.size());
     for (MarketplaceTransactionEntity entity : entities) {
       transactions.add(marketplaceTransactionOutConverter.toDomain(entity));

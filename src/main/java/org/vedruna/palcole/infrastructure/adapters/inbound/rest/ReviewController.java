@@ -1,0 +1,86 @@
+package org.vedruna.palcole.infrastructure.adapters.inbound.rest;
+
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.Parameter;
+import io.swagger.v3.oas.annotations.media.Content;
+import io.swagger.v3.oas.annotations.responses.ApiResponse;
+import io.swagger.v3.oas.annotations.responses.ApiResponses;
+import io.swagger.v3.oas.annotations.security.SecurityRequirement;
+import io.swagger.v3.oas.annotations.tags.Tag;
+import jakarta.validation.Valid;
+import java.util.ArrayList;
+import java.util.List;
+import lombok.AllArgsConstructor;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
+import org.springframework.validation.annotation.Validated;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RestController;
+import org.vedruna.palcole.domain.model.Review;
+import org.vedruna.palcole.domain.ports.inbound.reviews.ReviewUseCase;
+import org.vedruna.palcole.infrastructure.adapters.inbound.converter.ReviewInConverter;
+import org.vedruna.palcole.infrastructure.adapters.inbound.dto.reviews.CreateReviewDTO;
+import org.vedruna.palcole.infrastructure.adapters.inbound.dto.reviews.ReviewDTO;
+import org.vedruna.palcole.persistance.model.UserEntity;
+
+@Tag(name = "Reviews", description = "Valoraciones de pedidos entregados")
+@SecurityRequirement(name = "bearerAuth")
+@AllArgsConstructor
+@Validated
+@RestController
+@RequestMapping("/api/v1/reviews")
+public class ReviewController {
+
+  private final ReviewUseCase reviewUseCase;
+  private final ReviewInConverter reviewInConverter;
+
+  @Operation(
+      summary = "Crear una valoración",
+      description =
+          "El comprador o vendedor autenticado puede valorar al otro participante una vez, después de la entrega.")
+  @ApiResponses({
+    @ApiResponse(responseCode = "201", description = "Valoración creada"),
+    @ApiResponse(responseCode = "400", description = "Datos inválidos", content = @Content),
+    @ApiResponse(
+        responseCode = "403",
+        description = "El usuario no participa en el pedido",
+        content = @Content),
+    @ApiResponse(responseCode = "404", description = "Pedido no encontrado", content = @Content),
+    @ApiResponse(
+        responseCode = "409",
+        description = "El pedido no está entregado o ya existe una valoración",
+        content = @Content)
+  })
+  @PostMapping("/")
+  public ResponseEntity<ReviewDTO> createReview(
+      @RequestBody @Valid CreateReviewDTO createReviewDTO,
+      @AuthenticationPrincipal UserEntity user) {
+    Review review =
+        reviewUseCase.createReview(
+            createReviewDTO.getTransactionId(),
+            createReviewDTO.getRating(),
+            createReviewDTO.getComment(),
+            user.getUserId());
+    return ResponseEntity.status(HttpStatus.CREATED).body(reviewInConverter.toDto(review));
+  }
+
+  @Operation(
+      summary = "Consultar valoraciones de un usuario",
+      description = "Devuelve las valoraciones recibidas por el usuario indicado.")
+  @GetMapping("/users/{revieweeId}")
+  public ResponseEntity<List<ReviewDTO>> getReviewsForUser(
+      @Parameter(description = "ID del usuario valorado", example = "1") @PathVariable
+          Integer revieweeId) {
+    List<Review> reviews = reviewUseCase.findReviewsForUser(revieweeId);
+    List<ReviewDTO> reviewDTOs = new ArrayList<>(reviews.size());
+    for (Review review : reviews) {
+      reviewDTOs.add(reviewInConverter.toDto(review));
+    }
+    return ResponseEntity.ok(reviewDTOs);
+  }
+}

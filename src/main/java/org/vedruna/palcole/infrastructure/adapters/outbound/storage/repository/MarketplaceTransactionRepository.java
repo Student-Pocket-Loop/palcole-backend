@@ -7,6 +7,7 @@ import org.springframework.data.domain.Sort;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Lock;
 import org.springframework.stereotype.Repository;
+import org.vedruna.palcole.domain.model.enums.MarketplaceTransactionStatus;
 import org.vedruna.palcole.infrastructure.adapters.outbound.storage.entity.MarketplaceTransactionEntity;
 
 @Repository
@@ -18,4 +19,10 @@ public interface MarketplaceTransactionRepository
 
   List<MarketplaceTransactionEntity> findAllByBuyer_UserIdOrSeller_UserId(
       Integer buyerId, Integer sellerId, Sort sort);
+
+  List<MarketplaceTransactionEntity> findAllByBuyer_UserIdAndStatus(
+      Integer buyerId, MarketplaceTransactionStatus status, Sort sort);
+
+  List<MarketplaceTransactionEntity> findAllBySeller_UserIdAndStatus(
+      Integer sellerId, MarketplaceTransactionStatus status, Sort sort);
 }

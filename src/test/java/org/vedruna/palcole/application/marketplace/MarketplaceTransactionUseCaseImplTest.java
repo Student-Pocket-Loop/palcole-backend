@@ -291,4 +291,31 @@ class MarketplaceTransactionUseCaseImplTest {
 
     assertEquals("Error consultando el historial", exception.getMessage());
   }
+
+  @Test
+  @DisplayName("Test caso de uso findCompletedPurchasesForUser Ok")
+  void findCompletedPurchasesForUserOkTest() {
+    List<MarketplaceTransaction> expected = List.of(createTransaction());
+    when(marketplaceTransactionStorage.findCompletedPurchasesForUser(BUYER_ID))
+        .thenReturn(expected);
+
+    List<MarketplaceTransaction> result =
+        marketplaceTransactionUseCase.findCompletedPurchasesForUser(BUYER_ID);
+
+    assertEquals(expected, result);
+    verify(marketplaceTransactionStorage).findCompletedPurchasesForUser(BUYER_ID);
+  }
+
+  @Test
+  @DisplayName("Test caso de uso findCompletedSalesForUser Ok")
+  void findCompletedSalesForUserOkTest() {
+    List<MarketplaceTransaction> expected = List.of(createTransaction());
+    when(marketplaceTransactionStorage.findCompletedSalesForUser(SELLER_ID)).thenReturn(expected);
+
+    List<MarketplaceTransaction> result =
+        marketplaceTransactionUseCase.findCompletedSalesForUser(SELLER_ID);
+
+    assertEquals(expected, result);
+    verify(marketplaceTransactionStorage).findCompletedSalesForUser(SELLER_ID);
+  }
 }

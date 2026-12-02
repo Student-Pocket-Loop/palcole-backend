@@ -71,4 +71,16 @@ public class MarketplaceTransactionUseCaseImpl implements MarketplaceTransaction
   public List<MarketplaceTransaction> findTransactionsForUser(Integer userId) {
     return marketplaceTransactionStorage.findTransactionsForUser(userId);
   }
+
+  @Override
+  @Transactional(readOnly = true)
+  public List<MarketplaceTransaction> findCompletedPurchasesForUser(Integer userId) {
+    return marketplaceTransactionStorage.findCompletedPurchasesForUser(userId);
+  }
+
+  @Override
+  @Transactional(readOnly = true)
+  public List<MarketplaceTransaction> findCompletedSalesForUser(Integer userId) {
+    return marketplaceTransactionStorage.findCompletedSalesForUser(userId);
+  }
 }

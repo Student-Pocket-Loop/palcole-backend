@@ -127,11 +127,27 @@ public class MarketplaceTransactionController {
       @AuthenticationPrincipal UserEntity user) {
     List<MarketplaceTransaction> transactions =
         marketplaceTransactionUseCase.findTransactionsForUser(user.getUserId());
-    List<MarketplaceTransactionDTO> transactionDTOs = new ArrayList<>(transactions.size());
-    for (MarketplaceTransaction transaction : transactions) {
-      transactionDTOs.add(toDto(transaction));
-    }
-    return ResponseEntity.ok(transactionDTOs);
+    return ResponseEntity.ok(toDtoList(transactions));
+  }
+
+  @Operation(
+      summary = "Consultar historial de compras",
+      description = "Lista las compras completadas del usuario autenticado.")
+  @GetMapping("/me/purchases")
+  public ResponseEntity<List<MarketplaceTransactionDTO>> getMyPurchases(
+      @AuthenticationPrincipal UserEntity user) {
+    return ResponseEntity.ok(
+        toDtoList(marketplaceTransactionUseCase.findCompletedPurchasesForUser(user.getUserId())));
+  }
+
+  @Operation(
+      summary = "Consultar historial de ventas",
+      description = "Lista las ventas completadas del usuario autenticado.")
+  @GetMapping("/me/sales")
+  public ResponseEntity<List<MarketplaceTransactionDTO>> getMySales(
+      @AuthenticationPrincipal UserEntity user) {
+    return ResponseEntity.ok(
+        toDtoList(marketplaceTransactionUseCase.findCompletedSalesForUser(user.getUserId())));
   }
 
   @Operation(
@@ -250,5 +266,14 @@ public class MarketplaceTransactionController {
     dto.setCompletedAt(transaction.getCompletedAt());
     dto.setCancelledAt(transaction.getCancelledAt());
     return dto;
+  }
+
+  private static List<MarketplaceTransactionDTO> toDtoList(
+      List<MarketplaceTransaction> transactions) {
+    List<MarketplaceTransactionDTO> transactionDTOs = new ArrayList<>(transactions.size());
+    for (MarketplaceTransaction transaction : transactions) {
+      transactionDTOs.add(toDto(transaction));
+    }
+    return transactionDTOs;
   }
 }

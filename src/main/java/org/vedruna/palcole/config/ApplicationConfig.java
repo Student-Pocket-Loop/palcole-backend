@@ -51,6 +51,7 @@ import org.vedruna.palcole.application.promotions.NewPromotionUseCaseImpl;
 import org.vedruna.palcole.application.promotions.SelectAllPromotionsUseCaseImpl;
 import org.vedruna.palcole.application.promotions.SelectPromotionByIdUseCaseImpl;
 import org.vedruna.palcole.application.promotions.UpdatePromotionUseCaseImpl;
+import org.vedruna.palcole.application.reviews.ReviewUseCaseImpl;
 import org.vedruna.palcole.application.role.DeleteRoleUseCaseImpl;
 import org.vedruna.palcole.application.role.NewRoleUseCaseImpl;
 import org.vedruna.palcole.application.role.SelectAllRolesUseCaseImpl;
@@ -89,6 +90,7 @@ import org.vedruna.palcole.domain.ports.inbound.promotions.NewPromotionUseCase;
 import org.vedruna.palcole.domain.ports.inbound.promotions.SelectAllPromotionsUseCase;
 import org.vedruna.palcole.domain.ports.inbound.promotions.SelectPromotionByIdUseCase;
 import org.vedruna.palcole.domain.ports.inbound.promotions.UpdatePromotionUseCase;
+import org.vedruna.palcole.domain.ports.inbound.reviews.ReviewUseCase;
 import org.vedruna.palcole.domain.ports.inbound.role.DeleteRoleUseCase;
 import org.vedruna.palcole.domain.ports.inbound.role.NewRoleUseCase;
 import org.vedruna.palcole.domain.ports.inbound.role.SelectAllRolesUseCase;
@@ -108,6 +110,7 @@ import org.vedruna.palcole.domain.ports.outbound.FavoritePromotionStorage;
 import org.vedruna.palcole.domain.ports.outbound.MarketplaceTransactionStorage;
 import org.vedruna.palcole.domain.ports.outbound.MessageStorage;
 import org.vedruna.palcole.domain.ports.outbound.PromotionStorage;
+import org.vedruna.palcole.domain.ports.outbound.ReviewStorage;
 import org.vedruna.palcole.domain.ports.outbound.RoleStorage;
 import org.vedruna.palcole.domain.ports.outbound.UserStorage;
 import org.vedruna.palcole.persistance.repository.UserRepository;
@@ -333,6 +336,11 @@ public class ApplicationConfig {
   MarketplaceTransactionUseCase getMarketplaceTransactionUseCase(
       MarketplaceTransactionStorage marketplaceTransactionStorage) {
     return new MarketplaceTransactionUseCaseImpl(marketplaceTransactionStorage);
+  }
+
+  @Bean
+  ReviewUseCase getReviewUseCase(ReviewStorage reviewStorage) {
+    return new ReviewUseCaseImpl(reviewStorage);
   }
 
   @Bean

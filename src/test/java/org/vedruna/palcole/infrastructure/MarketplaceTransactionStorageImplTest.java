@@ -20,6 +20,7 @@ import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.data.domain.PageImpl;
 import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Sort;
 import org.springframework.security.access.AccessDeniedException;
 import org.vedruna.palcole.domain.exception.marketplace.MarketplaceTransactionConflictException;
 import org.vedruna.palcole.domain.exception.marketplace.MarketplaceTransactionNotFoundException;
@@ -161,6 +162,46 @@ class MarketplaceTransactionStorageImplTest {
     assertThrows(
         MarketplaceTransactionNotFoundException.class,
         () -> marketplaceTransactionStorage.findMarketplaceTransactionById(TRANSACTION_ID));
+  }
+
+  @Test
+  void findCompletedPurchasesFiltersByBuyerAndCompletedStatus() {
+    MarketplaceTransactionEntity entity =
+        createTransactionEntity(
+            MarketplaceTransactionStatus.COMPLETADO,
+            createItem(SaleStatus.ENTREGADO, ListingType.VENTA));
+    MarketplaceTransaction expected =
+        createTransaction(MarketplaceTransactionStatus.COMPLETADO, CREATED_AT, null);
+    Sort sort = Sort.by(Sort.Order.desc("completedAt"), Sort.Order.desc("transactionId"));
+    when(marketplaceTransactionRepository.findAllByBuyer_UserIdAndStatus(
+            BUYER_ID, MarketplaceTransactionStatus.COMPLETADO, sort))
+        .thenReturn(List.of(entity));
+    when(marketplaceTransactionOutConverter.toDomain(entity)).thenReturn(expected);
+
+    assertEquals(
+        List.of(expected), marketplaceTransactionStorage.findCompletedPurchasesForUser(BUYER_ID));
+    verify(marketplaceTransactionRepository)
+        .findAllByBuyer_UserIdAndStatus(BUYER_ID, MarketplaceTransactionStatus.COMPLETADO, sort);
+  }
+
+  @Test
+  void findCompletedSalesFiltersBySellerAndCompletedStatus() {
+    MarketplaceTransactionEntity entity =
+        createTransactionEntity(
+            MarketplaceTransactionStatus.COMPLETADO,
+            createItem(SaleStatus.ENTREGADO, ListingType.VENTA));
+    MarketplaceTransaction expected =
+        createTransaction(MarketplaceTransactionStatus.COMPLETADO, CREATED_AT, null);
+    Sort sort = Sort.by(Sort.Order.desc("completedAt"), Sort.Order.desc("transactionId"));
+    when(marketplaceTransactionRepository.findAllBySeller_UserIdAndStatus(
+            SELLER_ID, MarketplaceTransactionStatus.COMPLETADO, sort))
+        .thenReturn(List.of(entity));
+    when(marketplaceTransactionOutConverter.toDomain(entity)).thenReturn(expected);
+
+    assertEquals(
+        List.of(expected), marketplaceTransactionStorage.findCompletedSalesForUser(SELLER_ID));
+    verify(marketplaceTransactionRepository)
+        .findAllBySeller_UserIdAndStatus(SELLER_ID, MarketplaceTransactionStatus.COMPLETADO, sort);
   }
 
   @Test
