@@ -8,12 +8,14 @@ import org.springframework.cache.annotation.Cacheable;
 import org.springframework.cache.annotation.Caching;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
+import org.springframework.data.jpa.domain.Specification;
 import org.springframework.stereotype.Component;
 import org.vedruna.palcole.domain.exception.academicItems.AcademicItemNotFoundException;
 import org.vedruna.palcole.domain.exception.categories.CategoryNotFoundException;
 import org.vedruna.palcole.domain.model.AcademicItem;
 import org.vedruna.palcole.domain.model.enums.ListingType;
 import org.vedruna.palcole.domain.model.enums.SaleStatus;
+import org.vedruna.palcole.domain.modelutils.AcademicItemSearchCriteria;
 import org.vedruna.palcole.domain.modelutils.PageModel;
 import org.vedruna.palcole.domain.modelutils.PageableModel;
 import org.vedruna.palcole.domain.ports.outbound.AcademicItemStorage;
@@ -38,11 +40,57 @@ public class AcademicItemStorageImpl implements AcademicItemStorage {
   @Override
   @Cacheable(
       value = "academicItemsPage",
-      key = "#pageableModel.page + '-' + #pageableModel.size + '-' + #pageableModel.sort")
-  public PageModel<AcademicItem> selectAllAcademicItems(PageableModel pageableModel) {
+      key =
+          "#pageableModel.page + '-' + #pageableModel.size + '-' + #pageableModel.sort + '-' + "
+              + "(#searchCriteria == null ? 'none' : #searchCriteria.minPrice + '-' + "
+              + "#searchCriteria.maxPrice + '-' + #searchCriteria.saleStatus + '-' + "
+              + "#searchCriteria.categoryId)")
+  public PageModel<AcademicItem> selectAllAcademicItems(
+      PageableModel pageableModel, AcademicItemSearchCriteria searchCriteria) {
     Pageable pageable = academicItemOutConverter.toPageable(pageableModel);
-    Page<AcademicItemEntity> academicItemPage = academicItemRepository.findAll(pageable);
+    Page<AcademicItemEntity> academicItemPage;
+    if (searchCriteria == null || searchCriteria.isEmpty()) {
+      academicItemPage = academicItemRepository.findAll(pageable);
+    } else {
+      academicItemPage = academicItemRepository.findAll(toSpecification(searchCriteria), pageable);
+    }
     return academicItemOutConverter.toAcademicItemPageModel(academicItemPage);
+  }
+
+  private Specification<AcademicItemEntity> toSpecification(
+      AcademicItemSearchCriteria searchCriteria) {
+    Specification<AcademicItemEntity> specification =
+        (root, query, criteriaBuilder) -> criteriaBuilder.conjunction();
+
+    if (searchCriteria.getMinPrice() != null) {
+      specification =
+          specification.and(
+              (root, query, criteriaBuilder) ->
+                  criteriaBuilder.greaterThanOrEqualTo(
+                      root.<BigDecimal>get("price"), searchCriteria.getMinPrice()));
+    }
+    if (searchCriteria.getMaxPrice() != null) {
+      specification =
+          specification.and(
+              (root, query, criteriaBuilder) ->
+                  criteriaBuilder.lessThanOrEqualTo(
+                      root.<BigDecimal>get("price"), searchCriteria.getMaxPrice()));
+    }
+    if (searchCriteria.getSaleStatus() != null) {
+      specification =
+          specification.and(
+              (root, query, criteriaBuilder) ->
+                  criteriaBuilder.equal(root.get("saleStatus"), searchCriteria.getSaleStatus()));
+    }
+    if (searchCriteria.getCategoryId() != null) {
+      specification =
+          specification.and(
+              (root, query, criteriaBuilder) ->
+                  criteriaBuilder.equal(
+                      root.get("category").get("categoryId"), searchCriteria.getCategoryId()));
+    }
+
+    return specification;
   }
 
   @Override

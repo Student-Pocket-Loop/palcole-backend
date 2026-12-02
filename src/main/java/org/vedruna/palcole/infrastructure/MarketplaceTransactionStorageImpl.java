@@ -225,7 +225,7 @@ public class MarketplaceTransactionStorageImpl implements MarketplaceTransaction
 
   private AcademicItemEntity lockItem(Integer itemId) {
     return academicItemRepository
-        .findByIdForUpdate(itemId)
+        .findAcademicItemForUpdateByItemId(itemId)
         .orElseThrow(() -> new AcademicItemNotFoundException(itemId));
   }
 

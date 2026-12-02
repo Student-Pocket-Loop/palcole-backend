@@ -207,12 +207,17 @@ Authorization: Bearer {{loginAdmin.response.body.$.access_token}}
 #  PROMOTIONS (lectura: cualquier usuario; escritura: ADMIN)
 # =====================================================================
 
-### PROMOTIONS (lectura: cualquier usuario; escritura: ADMIN) - GET ALL
+### PROMOTIONS (lectura: cualquier usuario; escritura: ADMIN) - GET ALL (sin filtros)
 GET {{baseUrl}}/promotions/
 Authorization: Bearer {{loginAdmin.response.body.$.access_token}}
 
 ### PROMOTIONS (lectura: cualquier usuario; escritura: ADMIN) - GET ALL (paginado y ordenado)
 GET {{baseUrl}}/promotions/?page=0&size=5&sort=title,asc
+Authorization: Bearer {{loginAdmin.response.body.$.access_token}}
+
+### PROMOTIONS (lectura: cualquier usuario; escritura: ADMIN) - GET ALL (filtrado)
+# Los criterios son opcionales y se combinan con AND.
+GET {{baseUrl}}/promotions/?minDiscountPercentage=20&maxDiscountPercentage=25&minDiscountAmount=5.00&maxDiscountAmount=10.00&categoryId=3&page=0&size=5&sort=title,asc
 Authorization: Bearer {{loginAdmin.response.body.$.access_token}}
 
 ### PROMOTIONS (lectura: cualquier usuario; escritura: ADMIN) - GET BY ID
@@ -261,12 +266,17 @@ Authorization: Bearer {{loginAdmin.response.body.$.access_token}}
 #  ACADEMIC ITEMS (cualquier usuario autenticado)
 # =====================================================================
 
-### ACADEMIC ITEMS (cualquier usuario autenticado) - GET ALL
+### ACADEMIC ITEMS (cualquier usuario autenticado) - GET ALL (sin filtros)
 GET {{baseUrl}}/academic-items/
 Authorization: Bearer {{loginAdmin.response.body.$.access_token}}
 
 ### ACADEMIC ITEMS (cualquier usuario autenticado) - GET ALL (paginado y ordenado)
 GET {{baseUrl}}/academic-items/?page=0&size=5&sort=title,asc
+Authorization: Bearer {{loginAdmin.response.body.$.access_token}}
+
+### ACADEMIC ITEMS (cualquier usuario autenticado) - GET ALL (filtrado)
+# Los criterios son opcionales y se combinan con AND.
+GET {{baseUrl}}/academic-items/?minPrice=5.00&maxPrice=20.00&saleStatus=DISPONIBLE&categoryId=1&page=0&size=5&sort=price,asc
 Authorization: Bearer {{loginAdmin.response.body.$.access_token}}
 
 ### ACADEMIC ITEMS (cualquier usuario autenticado) - GET BY ID

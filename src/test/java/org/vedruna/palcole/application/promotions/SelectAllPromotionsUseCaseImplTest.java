@@ -19,6 +19,7 @@ import org.mockito.junit.jupiter.MockitoExtension;
 import org.vedruna.palcole.domain.model.Promotion;
 import org.vedruna.palcole.domain.modelutils.PageModel;
 import org.vedruna.palcole.domain.modelutils.PageableModel;
+import org.vedruna.palcole.domain.modelutils.PromotionSearchCriteria;
 import org.vedruna.palcole.domain.ports.outbound.PromotionStorage;
 
 @ExtendWith(MockitoExtension.class)
@@ -49,6 +50,7 @@ class SelectAllPromotionsUseCaseImplTest {
 
     // INPUT
     PageableModel pageableInput = new PageableModel(0, 10, "UNSORTED");
+    PromotionSearchCriteria searchCriteria = new PromotionSearchCriteria();
 
     // ESPERADO
     PageModel<Promotion> pageEsperado =
@@ -56,10 +58,12 @@ class SelectAllPromotionsUseCaseImplTest {
             List.of(crearPromotion(1, "Papelería"), crearPromotion(2, "Mochilas")), 2, 1, 2, 10, 0);
 
     // MOCKS
-    when(promotionStorage.selectAllPromotions(pageableInput)).thenReturn(pageEsperado);
+    when(promotionStorage.selectAllPromotions(pageableInput, searchCriteria))
+        .thenReturn(pageEsperado);
 
     // EJECUCIÓN
-    PageModel<Promotion> res = selectAllPromotionsUseCaseImpl.selectAllPromotions(pageableInput);
+    PageModel<Promotion> res =
+        selectAllPromotionsUseCaseImpl.selectAllPromotions(pageableInput, searchCriteria);
 
     // VALIDACIONES
     assertAll(
@@ -69,7 +73,7 @@ class SelectAllPromotionsUseCaseImplTest {
           assertEquals(2, res.getTotalElements());
           assertEquals(pageEsperado, res);
         });
-    verify(promotionStorage).selectAllPromotions(pageableInput);
+    verify(promotionStorage).selectAllPromotions(pageableInput, searchCriteria);
   }
 
   @Test
@@ -78,16 +82,18 @@ class SelectAllPromotionsUseCaseImplTest {
 
     // INPUT
     PageableModel pageableInput = new PageableModel(0, 10, "inexistente: ASC");
+    PromotionSearchCriteria searchCriteria = new PromotionSearchCriteria();
 
     // MOCKS
-    when(promotionStorage.selectAllPromotions(pageableInput))
+    when(promotionStorage.selectAllPromotions(pageableInput, searchCriteria))
         .thenThrow(new IllegalArgumentException("Propiedad de ordenación inválida"));
 
     // EJECUCIÓN Y VALIDACIONES
     IllegalArgumentException ex =
         assertThrows(
             IllegalArgumentException.class,
-            () -> selectAllPromotionsUseCaseImpl.selectAllPromotions(pageableInput));
+            () ->
+                selectAllPromotionsUseCaseImpl.selectAllPromotions(pageableInput, searchCriteria));
 
     assertEquals("Propiedad de ordenación inválida", ex.getMessage());
   }

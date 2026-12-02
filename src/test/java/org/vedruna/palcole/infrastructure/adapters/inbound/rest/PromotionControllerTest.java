@@ -32,6 +32,7 @@ import org.vedruna.palcole.domain.exception.promotions.PromotionNotFoundExceptio
 import org.vedruna.palcole.domain.model.Promotion;
 import org.vedruna.palcole.domain.modelutils.PageModel;
 import org.vedruna.palcole.domain.modelutils.PageableModel;
+import org.vedruna.palcole.domain.modelutils.PromotionSearchCriteria;
 import org.vedruna.palcole.domain.ports.inbound.promotions.DeletePromotionUseCase;
 import org.vedruna.palcole.domain.ports.inbound.promotions.NewPromotionUseCase;
 import org.vedruna.palcole.domain.ports.inbound.promotions.SelectAllPromotionsUseCase;
@@ -130,7 +131,8 @@ class PromotionControllerTest {
         new PageModel<>(
             List.of(crearPromotion(1, "Papelería"), crearPromotion(2, "Mochilas")), 2, 1, 2, 10, 0);
 
-    when(selectAllPromotionsUseCase.selectAllPromotions(pageableModelMock))
+    PromotionSearchCriteria searchCriteria = new PromotionSearchCriteria();
+    when(selectAllPromotionsUseCase.selectAllPromotions(pageableModelMock, searchCriteria))
         .thenReturn(pageModelMock);
 
     // CONVERTER MOCK (PageModel -> Page de DTOs)
@@ -144,7 +146,8 @@ class PromotionControllerTest {
         .thenReturn(pageDtoMock);
 
     // EJECUCIÓN
-    ResponseEntity<Page<PromotionDTO>> res = promotionController.getAllPromotions(pageableInput);
+    ResponseEntity<Page<PromotionDTO>> res =
+        promotionController.getAllPromotions(pageableInput, searchCriteria);
 
     // VALIDACIONES
     assertAll(
@@ -168,14 +171,15 @@ class PromotionControllerTest {
     PageableModel pageableModelMock = new PageableModel(0, 10, "UNSORTED");
 
     when(promotionInConverter.toPageableModel(pageableInput)).thenReturn(pageableModelMock);
-    when(selectAllPromotionsUseCase.selectAllPromotions(pageableModelMock))
+    PromotionSearchCriteria searchCriteria = new PromotionSearchCriteria();
+    when(selectAllPromotionsUseCase.selectAllPromotions(pageableModelMock, searchCriteria))
         .thenThrow(new IllegalArgumentException("Propiedad de ordenación inválida"));
 
     // EJECUCIÓN Y VALIDACIONES
     IllegalArgumentException ex =
         assertThrows(
             IllegalArgumentException.class,
-            () -> promotionController.getAllPromotions(pageableInput));
+            () -> promotionController.getAllPromotions(pageableInput, searchCriteria));
 
     assertEquals("Propiedad de ordenación inválida", ex.getMessage());
     verify(promotionInConverter, never()).toPromotionsPage(any(), any());

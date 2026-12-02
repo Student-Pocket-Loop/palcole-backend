@@ -20,6 +20,7 @@ import org.vedruna.palcole.domain.model.AcademicItem;
 import org.vedruna.palcole.domain.model.enums.ItemCondition;
 import org.vedruna.palcole.domain.model.enums.ListingType;
 import org.vedruna.palcole.domain.model.enums.SaleStatus;
+import org.vedruna.palcole.domain.modelutils.AcademicItemSearchCriteria;
 import org.vedruna.palcole.domain.modelutils.PageModel;
 import org.vedruna.palcole.domain.modelutils.PageableModel;
 import org.vedruna.palcole.domain.ports.outbound.AcademicItemStorage;
@@ -53,6 +54,7 @@ class SelectAllAcademicItemsUseCaseImplTest {
 
     // INPUT
     PageableModel pageableInput = new PageableModel(0, 10, "UNSORTED");
+    AcademicItemSearchCriteria searchCriteria = new AcademicItemSearchCriteria();
 
     // ESPERADO
     PageModel<AcademicItem> pageEsperado =
@@ -66,11 +68,12 @@ class SelectAllAcademicItemsUseCaseImplTest {
             0);
 
     // MOCKS
-    when(academicItemStorage.selectAllAcademicItems(pageableInput)).thenReturn(pageEsperado);
+    when(academicItemStorage.selectAllAcademicItems(pageableInput, searchCriteria))
+        .thenReturn(pageEsperado);
 
     // EJECUCIÓN
     PageModel<AcademicItem> res =
-        selectAllAcademicItemsUseCaseImpl.selectAllAcademicItems(pageableInput);
+        selectAllAcademicItemsUseCaseImpl.selectAllAcademicItems(pageableInput, searchCriteria);
 
     // VALIDACIONES
     assertAll(
@@ -80,7 +83,7 @@ class SelectAllAcademicItemsUseCaseImplTest {
           assertEquals(2, res.getTotalElements());
           assertEquals(pageEsperado, res);
         });
-    verify(academicItemStorage).selectAllAcademicItems(pageableInput);
+    verify(academicItemStorage).selectAllAcademicItems(pageableInput, searchCriteria);
   }
 
   @Test
@@ -89,16 +92,19 @@ class SelectAllAcademicItemsUseCaseImplTest {
 
     // INPUT
     PageableModel pageableInput = new PageableModel(0, 10, "inexistente: ASC");
+    AcademicItemSearchCriteria searchCriteria = new AcademicItemSearchCriteria();
 
     // MOCKS
-    when(academicItemStorage.selectAllAcademicItems(pageableInput))
+    when(academicItemStorage.selectAllAcademicItems(pageableInput, searchCriteria))
         .thenThrow(new IllegalArgumentException("Propiedad de ordenación inválida"));
 
     // EJECUCIÓN Y VALIDACIONES
     IllegalArgumentException ex =
         assertThrows(
             IllegalArgumentException.class,
-            () -> selectAllAcademicItemsUseCaseImpl.selectAllAcademicItems(pageableInput));
+            () ->
+                selectAllAcademicItemsUseCaseImpl.selectAllAcademicItems(
+                    pageableInput, searchCriteria));
 
     assertEquals("Propiedad de ordenación inválida", ex.getMessage());
   }
