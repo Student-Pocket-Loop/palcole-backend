@@ -242,6 +242,50 @@ class MarketplaceTransactionControllerTest {
   }
 
   @Test
+  void getMyPurchasesReturnsOnlyCompletedPurchaseHistory() {
+    MarketplaceTransaction completed =
+        createTransaction(
+            MarketplaceTransactionStatus.COMPLETADO, LocalDateTime.of(2026, 12, 1, 11, 0), null);
+    when(marketplaceTransactionUseCase.findCompletedPurchasesForUser(BUYER_ID))
+        .thenReturn(List.of(completed));
+
+    ResponseEntity<List<MarketplaceTransactionDTO>> response =
+        marketplaceTransactionController.getMyPurchases(createUser(BUYER_ID));
+
+    assertEquals(HttpStatus.OK, response.getStatusCode());
+    assertEquals(
+        List.of(
+            createDto(
+                MarketplaceTransactionStatus.COMPLETADO,
+                LocalDateTime.of(2026, 12, 1, 11, 0),
+                null)),
+        response.getBody());
+    verify(marketplaceTransactionUseCase).findCompletedPurchasesForUser(BUYER_ID);
+  }
+
+  @Test
+  void getMySalesReturnsOnlyCompletedSalesHistory() {
+    MarketplaceTransaction completed =
+        createTransaction(
+            MarketplaceTransactionStatus.COMPLETADO, LocalDateTime.of(2026, 12, 1, 11, 0), null);
+    when(marketplaceTransactionUseCase.findCompletedSalesForUser(SELLER_ID))
+        .thenReturn(List.of(completed));
+
+    ResponseEntity<List<MarketplaceTransactionDTO>> response =
+        marketplaceTransactionController.getMySales(createUser(SELLER_ID));
+
+    assertEquals(HttpStatus.OK, response.getStatusCode());
+    assertEquals(
+        List.of(
+            createDto(
+                MarketplaceTransactionStatus.COMPLETADO,
+                LocalDateTime.of(2026, 12, 1, 11, 0),
+                null)),
+        response.getBody());
+    verify(marketplaceTransactionUseCase).findCompletedSalesForUser(SELLER_ID);
+  }
+
+  @Test
   @DisplayName("Test controlador getTransaction Ok")
   void getTransactionOkTest() {
     MarketplaceTransaction transaction =

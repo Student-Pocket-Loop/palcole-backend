@@ -79,15 +79,24 @@ CREATE TABLE IF NOT EXISTS marketplace_transactions (
     created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
     completed_at DATETIME NULL,
     cancelled_at DATETIME NULL,
-    INDEX idx_marketplace_transactions_buyer (buyer_id, created_at),
-    INDEX idx_marketplace_transactions_seller (seller_id, created_at),
-    INDEX idx_marketplace_transactions_item (item_id),
-    CONSTRAINT fk_marketplace_transactions_item
-        FOREIGN KEY (item_id) REFERENCES academic_items (item_id) ON DELETE RESTRICT,
-    CONSTRAINT fk_marketplace_transactions_buyer
-        FOREIGN KEY (buyer_id) REFERENCES users (user_id) ON DELETE RESTRICT,
-    CONSTRAINT fk_marketplace_transactions_seller
-        FOREIGN KEY (seller_id) REFERENCES users (user_id) ON DELETE RESTRICT
+    FOREIGN KEY (item_id) REFERENCES academic_items (item_id) ON DELETE RESTRICT,
+    FOREIGN KEY (buyer_id) REFERENCES users (user_id) ON DELETE RESTRICT,
+    FOREIGN KEY (seller_id) REFERENCES users (user_id) ON DELETE RESTRICT
+);
+
+CREATE TABLE IF NOT EXISTS reviews (
+    review_id INT AUTO_INCREMENT PRIMARY KEY,
+    transaction_id INT NOT NULL,
+    reviewer_id INT NOT NULL,
+    reviewee_id INT NOT NULL,
+    rating INT NOT NULL,
+    review_comment TEXT NOT NULL,
+    created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    deleted_at DATETIME NULL,
+    UNIQUE (transaction_id, reviewer_id),
+    FOREIGN KEY (transaction_id) REFERENCES marketplace_transactions (transaction_id) ON DELETE RESTRICT,
+    FOREIGN KEY (reviewer_id) REFERENCES users (user_id) ON DELETE RESTRICT,
+    FOREIGN KEY (reviewee_id) REFERENCES users (user_id) ON DELETE RESTRICT
 );
 
 -- --------------------------------------------------------

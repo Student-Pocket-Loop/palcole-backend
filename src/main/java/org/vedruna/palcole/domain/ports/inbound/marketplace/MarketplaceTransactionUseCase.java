@@ -24,4 +24,8 @@ public interface MarketplaceTransactionUseCase {
   MarketplaceTransaction findTransactionForUser(Integer transactionId, Integer userId);
 
   List<MarketplaceTransaction> findTransactionsForUser(Integer userId);
+
+  List<MarketplaceTransaction> findCompletedPurchasesForUser(Integer userId);
+
+  List<MarketplaceTransaction> findCompletedSalesForUser(Integer userId);
 }
