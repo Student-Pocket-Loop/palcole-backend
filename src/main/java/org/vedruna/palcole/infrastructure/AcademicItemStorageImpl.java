@@ -10,6 +10,7 @@ import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.domain.Specification;
 import org.springframework.stereotype.Component;
+import org.springframework.transaction.annotation.Transactional;
 import org.vedruna.palcole.domain.exception.academicItems.AcademicItemNotFoundException;
 import org.vedruna.palcole.domain.exception.categories.CategoryNotFoundException;
 import org.vedruna.palcole.domain.model.AcademicItem;
@@ -38,6 +39,7 @@ public class AcademicItemStorageImpl implements AcademicItemStorage {
   private final CategoryRepository categoryRepository;
 
   @Override
+  @Transactional(readOnly = true)
   @Cacheable(
       value = "academicItemsPage",
       key =
@@ -94,6 +96,7 @@ public class AcademicItemStorageImpl implements AcademicItemStorage {
   }
 
   @Override
+  @Transactional(readOnly = true)
   @Cacheable(value = "academicItems", key = "#itemId")
   public AcademicItem findAcademicItemById(Integer itemId) {
     AcademicItemEntity academicItemEntity =
@@ -127,8 +130,6 @@ public class AcademicItemStorageImpl implements AcademicItemStorage {
     if (newAcademicItem.getListingType() != null) {
       academicItemEntity.setListingType(newAcademicItem.getListingType());
     }
-    academicItemEntity.setImageUrl(newAcademicItem.getImageUrl());
-
     return academicItemOutConverter.toDomain(academicItemRepository.save(academicItemEntity));
   }
 

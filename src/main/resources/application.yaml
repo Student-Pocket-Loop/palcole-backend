@@ -2,6 +2,11 @@ spring:
   application:
     name: palcole
 
+  servlet:
+    multipart:
+      max-file-size: 10MB
+      max-request-size: 55MB
+
   cache:
     type: caffeine
     caffeine:
@@ -27,6 +32,9 @@ spring:
 
     # Mostrar en la consola las consultas SQL (false no las muestra, true las muestra).
     show-sql: true
+
+cloudinary:
+  url: ${CLOUDINARY_URL:}
 
 springdoc:
   # Asegura que el JSON de la especificación esté bien ordenado.

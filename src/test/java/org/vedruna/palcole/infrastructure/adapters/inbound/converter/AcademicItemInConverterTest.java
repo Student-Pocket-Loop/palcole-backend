@@ -17,6 +17,7 @@ import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Sort;
 import org.vedruna.palcole.domain.model.AcademicItem;
+import org.vedruna.palcole.domain.model.AcademicItemImage;
 import org.vedruna.palcole.domain.model.enums.ItemCondition;
 import org.vedruna.palcole.domain.model.enums.ListingType;
 import org.vedruna.palcole.domain.model.enums.SaleStatus;
@@ -43,7 +44,7 @@ class AcademicItemInConverterTest {
     o.setListingType(ListingType.VENTA);
     o.setSaleStatus(SaleStatus.DISPONIBLE);
     o.setPublishedAt(LocalDateTime.of(2026, 9, 1, 10, 0));
-    o.setImageUrl("https://ejemplo.com/calculadora.jpg");
+    o.setImages(List.of());
     return o;
   }
 
@@ -59,7 +60,7 @@ class AcademicItemInConverterTest {
     o.setListingType(ListingType.VENTA);
     o.setSaleStatus(SaleStatus.DISPONIBLE);
     o.setPublishedAt(LocalDateTime.of(2026, 9, 1, 10, 0));
-    o.setImageUrl("https://ejemplo.com/calculadora.jpg");
+    o.setImages(List.of());
     return o;
   }
 
@@ -73,7 +74,6 @@ class AcademicItemInConverterTest {
     o.setItemCondition(ItemCondition.USADO);
     o.setListingType(ListingType.VENTA);
     o.setSaleStatus(SaleStatus.DISPONIBLE);
-    o.setImageUrl("https://ejemplo.com/calculadora.jpg");
     return o;
   }
 
@@ -86,7 +86,6 @@ class AcademicItemInConverterTest {
     o.setItemCondition(ItemCondition.USADO);
     o.setListingType(ListingType.VENTA);
     o.setSaleStatus(SaleStatus.DISPONIBLE);
-    o.setImageUrl("https://ejemplo.com/calculadora.jpg");
     return o;
   }
 
@@ -126,6 +125,24 @@ class AcademicItemInConverterTest {
   }
 
   @Test
+  @DisplayName("toDto includes all ordered item images")
+  void toDtoIncludesImages() {
+    AcademicItem item = crearAcademicItem(1, "Calculadora");
+    AcademicItemImage image = new AcademicItemImage();
+    image.setImageId(4);
+    image.setItemId(1);
+    image.setImageUrl("https://res.cloudinary.com/demo/image/upload/test.jpg");
+    image.setPosition(0);
+    item.setImages(List.of(image));
+
+    AcademicItemDTO result = converter.toDto(item);
+
+    assertEquals(1, result.getImages().size());
+    assertEquals(image.getImageUrl(), result.getImages().get(0).getImageUrl());
+    assertEquals(0, result.getImages().get(0).getPosition());
+  }
+
+  @Test
   @DisplayName("Test converter inbound toDomainInsert Ok")
   void toDomainInsertOkTest() {
 
@@ -149,7 +166,6 @@ class AcademicItemInConverterTest {
           assertEquals(dtoInput.getListingType(), res.getListingType());
           assertEquals(dtoInput.getSaleStatus(), res.getSaleStatus());
           assertNotNull(res.getPublishedAt());
-          assertEquals(dtoInput.getImageUrl(), res.getImageUrl());
         });
   }
 
@@ -191,7 +207,6 @@ class AcademicItemInConverterTest {
           assertEquals(dtoInput.getListingType(), res.getListingType());
           assertEquals(dtoInput.getSaleStatus(), res.getSaleStatus());
           assertNotNull(res.getPublishedAt());
-          assertEquals(dtoInput.getImageUrl(), res.getImageUrl());
         });
   }
 

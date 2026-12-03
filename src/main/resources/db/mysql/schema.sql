@@ -64,9 +64,18 @@ CREATE TABLE IF NOT EXISTS academic_items (
     listing_type ENUM('venta', 'intercambio', 'regalo') NOT NULL DEFAULT 'venta',
     sale_status ENUM('disponible', 'reservado', 'entregado') NOT NULL DEFAULT 'disponible',
     published_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
-    image_url VARCHAR(150) NOT NULL,
     FOREIGN KEY (student_id) REFERENCES users (user_id) ON DELETE CASCADE,
     FOREIGN KEY (category_id) REFERENCES categories (category_id)
+);
+
+CREATE TABLE IF NOT EXISTS academic_item_images (
+    image_id INT AUTO_INCREMENT PRIMARY KEY,
+    item_id INT NOT NULL,
+    cloudinary_public_id VARCHAR(255) UNIQUE,
+    image_url VARCHAR(2048) NOT NULL,
+    image_position INT NOT NULL,
+    UNIQUE KEY uk_academic_item_image_position (item_id, image_position),
+    FOREIGN KEY (item_id) REFERENCES academic_items (item_id) ON DELETE CASCADE
 );
 
 CREATE TABLE IF NOT EXISTS marketplace_transactions (

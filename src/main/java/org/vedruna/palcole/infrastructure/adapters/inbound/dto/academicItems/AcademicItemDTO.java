@@ -3,10 +3,12 @@ package org.vedruna.palcole.infrastructure.adapters.inbound.dto.academicItems;
 import io.swagger.v3.oas.annotations.media.Schema;
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
+import java.util.List;
 import lombok.Data;
 import org.vedruna.palcole.domain.model.enums.ItemCondition;
 import org.vedruna.palcole.domain.model.enums.ListingType;
 import org.vedruna.palcole.domain.model.enums.SaleStatus;
+import org.vedruna.palcole.infrastructure.adapters.inbound.dto.academicItemImages.AcademicItemImageDTO;
 
 @Schema(description = "Representación de un artículo académico publicado en la plataforma")
 @Data
@@ -54,8 +56,6 @@ public class AcademicItemDTO {
       accessMode = Schema.AccessMode.READ_ONLY)
   LocalDateTime publishedAt;
 
-  @Schema(
-      description = "URL de la imagen principal del artículo",
-      example = "https://cdn.palcole.es/items/matematicas-2bach.jpg")
-  String imageUrl;
+  @Schema(description = "Imágenes del artículo ordenadas por la posición seleccionada")
+  List<AcademicItemImageDTO> images;
 }

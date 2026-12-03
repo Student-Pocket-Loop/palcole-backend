@@ -70,7 +70,6 @@ class AcademicItemStorageImplTest {
     o.setListingType(ListingType.VENTA);
     o.setSaleStatus(SaleStatus.DISPONIBLE);
     o.setPublishedAt(LocalDateTime.of(2026, 9, 1, 10, 0));
-    o.setImageUrl("https://ejemplo.com/calculadora.jpg");
     return o;
   }
 
@@ -90,7 +89,6 @@ class AcademicItemStorageImplTest {
     o.setListingType(ListingType.VENTA);
     o.setSaleStatus(SaleStatus.DISPONIBLE);
     o.setPublishedAt(LocalDateTime.of(2026, 9, 1, 10, 0));
-    o.setImageUrl("https://ejemplo.com/calculadora.jpg");
     return o;
   }
 

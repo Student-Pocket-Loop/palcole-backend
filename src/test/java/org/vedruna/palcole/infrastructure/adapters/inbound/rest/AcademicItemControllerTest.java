@@ -28,19 +28,23 @@ import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.mock.web.MockMultipartFile;
 import org.vedruna.palcole.domain.exception.academicItems.AcademicItemNotFoundException;
 import org.vedruna.palcole.domain.model.AcademicItem;
+import org.vedruna.palcole.domain.model.AcademicItemImageUpload;
 import org.vedruna.palcole.domain.model.enums.ItemCondition;
 import org.vedruna.palcole.domain.model.enums.ListingType;
 import org.vedruna.palcole.domain.model.enums.SaleStatus;
 import org.vedruna.palcole.domain.modelutils.AcademicItemSearchCriteria;
 import org.vedruna.palcole.domain.modelutils.PageModel;
 import org.vedruna.palcole.domain.modelutils.PageableModel;
-import org.vedruna.palcole.domain.ports.inbound.academicItems.DeleteAcademicItemUseCase;
+import org.vedruna.palcole.domain.ports.inbound.academicItemImages.DeleteAcademicItemWithImagesUseCase;
+import org.vedruna.palcole.domain.ports.inbound.academicItemImages.NewAcademicItemWithImagesUseCase;
 import org.vedruna.palcole.domain.ports.inbound.academicItems.NewAcademicItemUseCase;
 import org.vedruna.palcole.domain.ports.inbound.academicItems.SelectAcademicItemByIdUseCase;
 import org.vedruna.palcole.domain.ports.inbound.academicItems.SelectAllAcademicItemsUseCase;
 import org.vedruna.palcole.domain.ports.inbound.academicItems.UpdateAcademicItemUseCase;
+import org.vedruna.palcole.infrastructure.adapters.inbound.converter.AcademicItemImageUploadConverter;
 import org.vedruna.palcole.infrastructure.adapters.inbound.converter.AcademicItemInConverter;
 import org.vedruna.palcole.infrastructure.adapters.inbound.dto.academicItems.AcademicItemDTO;
 import org.vedruna.palcole.infrastructure.adapters.inbound.dto.academicItems.InsertAcademicItemDTO;
@@ -51,7 +55,9 @@ class AcademicItemControllerTest {
 
   @Mock private NewAcademicItemUseCase newAcademicItemUseCase;
 
-  @Mock private DeleteAcademicItemUseCase deleteAcademicItemUseCase;
+  @Mock private NewAcademicItemWithImagesUseCase newAcademicItemWithImagesUseCase;
+
+  @Mock private DeleteAcademicItemWithImagesUseCase deleteAcademicItemWithImagesUseCase;
 
   @Mock private SelectAllAcademicItemsUseCase selectAllAcademicItemsUseCase;
 
@@ -60,6 +66,8 @@ class AcademicItemControllerTest {
   @Mock private UpdateAcademicItemUseCase updateAcademicItemUseCase;
 
   @Mock private AcademicItemInConverter academicItemInConverter;
+
+  @Mock private AcademicItemImageUploadConverter academicItemImageUploadConverter;
 
   @InjectMocks private AcademicItemController academicItemController;
 
@@ -75,7 +83,6 @@ class AcademicItemControllerTest {
     o.setListingType(ListingType.VENTA);
     o.setSaleStatus(SaleStatus.DISPONIBLE);
     o.setPublishedAt(LocalDateTime.of(2026, 9, 1, 10, 0));
-    o.setImageUrl("https://ejemplo.com/calculadora.jpg");
     return o;
   }
 
@@ -91,7 +98,6 @@ class AcademicItemControllerTest {
     o.setListingType(ListingType.VENTA);
     o.setSaleStatus(SaleStatus.DISPONIBLE);
     o.setPublishedAt(LocalDateTime.of(2026, 9, 1, 10, 0));
-    o.setImageUrl("https://ejemplo.com/calculadora.jpg");
     return o;
   }
 
@@ -105,7 +111,6 @@ class AcademicItemControllerTest {
     o.setItemCondition(ItemCondition.USADO);
     o.setListingType(ListingType.VENTA);
     o.setSaleStatus(SaleStatus.DISPONIBLE);
-    o.setImageUrl("https://ejemplo.com/calculadora.jpg");
     return o;
   }
 
@@ -118,7 +123,6 @@ class AcademicItemControllerTest {
     o.setItemCondition(ItemCondition.USADO);
     o.setListingType(ListingType.VENTA);
     o.setSaleStatus(SaleStatus.DISPONIBLE);
-    o.setImageUrl("https://ejemplo.com/calculadora.jpg");
     return o;
   }
 
@@ -278,6 +282,37 @@ class AcademicItemControllerTest {
   }
 
   @Test
+  @DisplayName("Test controlador insertIntoAcademicItemWithImages Ok")
+  void insertIntoAcademicItemWithImagesOkTest() {
+    InsertAcademicItemDTO insertDTO = crearInsertAcademicItemDTO("Calculadora");
+    AcademicItem itemInput = crearAcademicItem(null, "Calculadora");
+    AcademicItem itemCreated = crearAcademicItem(3, "Calculadora");
+    AcademicItemDTO dtoCreated = crearAcademicItemDTO(3, "Calculadora");
+    MockMultipartFile image =
+        new MockMultipartFile(
+            "images",
+            "calculadora.png",
+            "image/png",
+            new byte[] {(byte) 0x89, 0x50, 0x4E, 0x47, 0x0D, 0x0A, 0x1A, 0x0A});
+    AcademicItemImageUpload imageUpload =
+        new AcademicItemImageUpload(
+            new byte[] {(byte) 0x89, 0x50, 0x4E, 0x47, 0x0D, 0x0A, 0x1A, 0x0A}, "image/png");
+
+    when(academicItemInConverter.toDomainInsert(insertDTO)).thenReturn(itemInput);
+    when(academicItemImageUploadConverter.toUpload(image)).thenReturn(imageUpload);
+    when(newAcademicItemWithImagesUseCase.newAcademicItem(itemInput, List.of(imageUpload)))
+        .thenReturn(itemCreated);
+    when(academicItemInConverter.toDto(itemCreated)).thenReturn(dtoCreated);
+
+    ResponseEntity<AcademicItemDTO> response =
+        academicItemController.insertIntoAcademicItemWithImages(insertDTO, List.of(image));
+
+    assertEquals(HttpStatus.CREATED, response.getStatusCode());
+    assertEquals(dtoCreated, response.getBody());
+    verify(newAcademicItemWithImagesUseCase).newAcademicItem(itemInput, List.of(imageUpload));
+  }
+
+  @Test
   @DisplayName("Test controlador getAcademicItemById Ok")
   void getAcademicItemByIdOkTest() {
 
@@ -409,7 +444,7 @@ class AcademicItemControllerTest {
     ResponseEntity<Void> resEsperado = ResponseEntity.noContent().build();
 
     // MOCKS
-    doNothing().when(deleteAcademicItemUseCase).deleteAcademicItem(itemIdInput);
+    doNothing().when(deleteAcademicItemWithImagesUseCase).deleteAcademicItem(itemIdInput);
 
     // EJECUCIÓN
     ResponseEntity<Void> res = academicItemController.deleteAcademicItem(itemIdInput);
@@ -422,7 +457,7 @@ class AcademicItemControllerTest {
           assertNull(res.getBody());
           assertEquals(resEsperado, res);
         });
-    verify(deleteAcademicItemUseCase).deleteAcademicItem(itemIdInput);
+    verify(deleteAcademicItemWithImagesUseCase).deleteAcademicItem(itemIdInput);
   }
 
   @Test
@@ -434,7 +469,7 @@ class AcademicItemControllerTest {
 
     // MOCKS
     doThrow(new AcademicItemNotFoundException(99))
-        .when(deleteAcademicItemUseCase)
+        .when(deleteAcademicItemWithImagesUseCase)
         .deleteAcademicItem(itemIdInput);
 
     // EJECUCIÓN Y VALIDACIONES

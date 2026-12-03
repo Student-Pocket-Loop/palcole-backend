@@ -18,12 +18,14 @@ import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Sort;
 import org.vedruna.palcole.domain.model.AcademicItem;
+import org.vedruna.palcole.domain.model.AcademicItemImage;
 import org.vedruna.palcole.domain.model.enums.ItemCondition;
 import org.vedruna.palcole.domain.model.enums.ListingType;
 import org.vedruna.palcole.domain.model.enums.SaleStatus;
 import org.vedruna.palcole.domain.modelutils.PageModel;
 import org.vedruna.palcole.domain.modelutils.PageableModel;
 import org.vedruna.palcole.infrastructure.adapters.outbound.storage.entity.AcademicItemEntity;
+import org.vedruna.palcole.infrastructure.adapters.outbound.storage.entity.AcademicItemImageEntity;
 import org.vedruna.palcole.infrastructure.adapters.outbound.storage.entity.CategoryEntity;
 import org.vedruna.palcole.persistance.model.UserEntity;
 
@@ -44,7 +46,6 @@ class AcademicItemOutConverterTest {
     o.setListingType(ListingType.VENTA);
     o.setSaleStatus(SaleStatus.DISPONIBLE);
     o.setPublishedAt(LocalDateTime.of(2026, 9, 1, 10, 0));
-    o.setImageUrl("https://ejemplo.com/calculadora.jpg");
     return o;
   }
 
@@ -64,7 +65,6 @@ class AcademicItemOutConverterTest {
     o.setListingType(ListingType.VENTA);
     o.setSaleStatus(SaleStatus.DISPONIBLE);
     o.setPublishedAt(LocalDateTime.of(2026, 9, 1, 10, 0));
-    o.setImageUrl("https://ejemplo.com/calculadora.jpg");
     return o;
   }
 
@@ -101,6 +101,27 @@ class AcademicItemOutConverterTest {
 
     // VALIDACIONES
     assertNull(res);
+  }
+
+  @Test
+  @DisplayName("toDomain maps ordered child images")
+  void toDomainMapsImages() {
+    AcademicItemEntity item = crearAcademicItemEntity(1, "Calculadora");
+    AcademicItemImageEntity image = new AcademicItemImageEntity();
+    image.setImageId(4);
+    image.setAcademicItem(item);
+    image.setCloudinaryPublicId("palcole/academic-items/1/test");
+    image.setImageUrl("https://res.cloudinary.com/demo/image/upload/test.jpg");
+    image.setPosition(0);
+    item.setImages(List.of(image));
+
+    AcademicItem result = academicItemOutConverter.toDomain(item);
+
+    AcademicItemImage mappedImage = result.getImages().get(0);
+    assertEquals(4, mappedImage.getImageId());
+    assertEquals(1, mappedImage.getItemId());
+    assertEquals(image.getImageUrl(), mappedImage.getImageUrl());
+    assertEquals(0, mappedImage.getPosition());
   }
 
   @Test

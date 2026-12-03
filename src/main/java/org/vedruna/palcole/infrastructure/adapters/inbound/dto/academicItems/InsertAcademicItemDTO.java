@@ -64,12 +64,4 @@ public class InsertAcademicItemDTO {
           "El artículo comienza siempre disponible; este estado se gestiona en el flujo de reserva",
       accessMode = Schema.AccessMode.READ_ONLY)
   SaleStatus saleStatus;
-
-  @Schema(
-      description = "URL de la imagen del artículo (máximo 150 caracteres)",
-      example = "https://cdn.palcole.es/items/matematicas-2bach.jpg",
-      requiredMode = Schema.RequiredMode.REQUIRED)
-  @NotBlank(message = "El campo no puede estar vacio")
-  @Size(max = 150, message = "El texto no puede superar los 150 caracteres")
-  String imageUrl;
 }
