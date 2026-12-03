@@ -8,4 +8,7 @@ import org.vedruna.palcole.domain.modelutils.PageableModel;
 public interface SelectAllAcademicItemsUseCase {
   PageModel<AcademicItem> selectAllAcademicItems(
       PageableModel pageableModel, AcademicItemSearchCriteria searchCriteria);
+
+  PageModel<AcademicItem> searchAvailableAcademicItems(
+      PageableModel pageableModel, AcademicItemSearchCriteria searchCriteria);
 }

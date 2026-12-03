@@ -283,6 +283,18 @@ Authorization: Bearer {{loginAdmin.response.body.$.access_token}}
 GET {{baseUrl}}/academic-items/1
 Authorization: Bearer {{loginAdmin.response.body.$.access_token}}
 
+### BUSCAR ARTICULOS DISPONIBLES (sin filtros; publico)
+GET {{baseUrl}}/academic-items/search
+
+### BUSCAR POR TEXTO Y RANGO DE PRECIO (publico)
+GET {{baseUrl}}/academic-items/search?query=programacion&minPrice=5&maxPrice=20
+
+### FILTRAR POR CATEGORIA, ESTADO FISICO Y TIPO (publico)
+GET {{baseUrl}}/academic-items/search?categoryId=1&condition=USADO&type=VENTA
+
+### BUSCAR CON PAGINACION Y ORDEN POR FECHA (publico)
+GET {{baseUrl}}/academic-items/search?page=0&size=10&sort=publishedAt,desc
+
 ### ACADEMIC ITEMS (cualquier usuario autenticado) - POST
 POST {{baseUrl}}/academic-items/
 Content-Type: application/json

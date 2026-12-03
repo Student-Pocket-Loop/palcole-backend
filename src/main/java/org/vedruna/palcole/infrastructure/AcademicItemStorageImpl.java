@@ -2,6 +2,7 @@ package org.vedruna.palcole.infrastructure;
 
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
+import java.util.Locale;
 import lombok.AllArgsConstructor;
 import org.springframework.cache.annotation.CacheEvict;
 import org.springframework.cache.annotation.Cacheable;
@@ -44,7 +45,8 @@ public class AcademicItemStorageImpl implements AcademicItemStorage {
           "#pageableModel.page + '-' + #pageableModel.size + '-' + #pageableModel.sort + '-' + "
               + "(#searchCriteria == null ? 'none' : #searchCriteria.minPrice + '-' + "
               + "#searchCriteria.maxPrice + '-' + #searchCriteria.saleStatus + '-' + "
-              + "#searchCriteria.categoryId)")
+              + "#searchCriteria.categoryId + '-' + #searchCriteria.query + '-' + "
+              + "#searchCriteria.itemCondition + '-' + #searchCriteria.listingType)")
   public PageModel<AcademicItem> selectAllAcademicItems(
       PageableModel pageableModel, AcademicItemSearchCriteria searchCriteria) {
     Pageable pageable = academicItemOutConverter.toPageable(pageableModel);
@@ -57,11 +59,41 @@ public class AcademicItemStorageImpl implements AcademicItemStorage {
     return academicItemOutConverter.toAcademicItemPageModel(academicItemPage);
   }
 
+  @Override
+  public PageModel<AcademicItem> searchAvailableAcademicItems(
+      PageableModel pageableModel, AcademicItemSearchCriteria searchCriteria) {
+    Pageable pageable = academicItemOutConverter.toPageable(pageableModel);
+    Page<AcademicItemEntity> academicItemPage =
+        academicItemRepository.findAll(toSpecification(searchCriteria, true), pageable);
+    return academicItemOutConverter.toAcademicItemPageModel(academicItemPage);
+  }
+
   private Specification<AcademicItemEntity> toSpecification(
       AcademicItemSearchCriteria searchCriteria) {
+    return toSpecification(searchCriteria, false);
+  }
+
+  private Specification<AcademicItemEntity> toSpecification(
+      AcademicItemSearchCriteria searchCriteria, boolean onlyAvailable) {
     Specification<AcademicItemEntity> specification =
         (root, query, criteriaBuilder) -> criteriaBuilder.conjunction();
 
+    if (onlyAvailable) {
+      specification =
+          specification.and(
+              (root, query, criteriaBuilder) ->
+                  criteriaBuilder.equal(root.get("saleStatus"), SaleStatus.DISPONIBLE));
+    }
+    if (searchCriteria.getQuery() != null && !searchCriteria.getQuery().isBlank()) {
+      String searchTerm = "%" + searchCriteria.getQuery().trim().toLowerCase(Locale.ROOT) + "%";
+      specification =
+          specification.and(
+              (root, query, criteriaBuilder) ->
+                  criteriaBuilder.or(
+                      criteriaBuilder.like(criteriaBuilder.lower(root.get("title")), searchTerm),
+                      criteriaBuilder.like(
+                          criteriaBuilder.lower(root.get("description")), searchTerm)));
+    }
     if (searchCriteria.getMinPrice() != null) {
       specification =
           specification.and(
@@ -88,6 +120,19 @@ public class AcademicItemStorageImpl implements AcademicItemStorage {
               (root, query, criteriaBuilder) ->
                   criteriaBuilder.equal(
                       root.get("category").get("categoryId"), searchCriteria.getCategoryId()));
+    }
+    if (searchCriteria.getItemCondition() != null) {
+      specification =
+          specification.and(
+              (root, query, criteriaBuilder) ->
+                  criteriaBuilder.equal(
+                      root.get("itemCondition"), searchCriteria.getItemCondition()));
+    }
+    if (searchCriteria.getListingType() != null) {
+      specification =
+          specification.and(
+              (root, query, criteriaBuilder) ->
+                  criteriaBuilder.equal(root.get("listingType"), searchCriteria.getListingType()));
     }
 
     return specification;

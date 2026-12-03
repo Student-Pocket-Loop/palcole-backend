@@ -183,6 +183,38 @@ class AcademicItemStorageImplTest {
   }
 
   @Test
+  @DisplayName("La búsqueda pública consulta con una especificación paginada")
+  void searchAvailableAcademicItemsUsesSpecificationAndPagination() {
+    PageableModel pageableModel = new PageableModel(0, 10, "UNSORTED");
+    AcademicItemSearchCriteria criteria = new AcademicItemSearchCriteria();
+    criteria.setQuery("libro");
+    criteria.setMinPrice(new BigDecimal("5.00"));
+    criteria.setMaxPrice(new BigDecimal("20.00"));
+    criteria.setCategoryId(2);
+    criteria.setItemCondition(ItemCondition.USADO);
+    criteria.setListingType(ListingType.VENTA);
+
+    Pageable pageable = PageRequest.of(0, 10);
+    Page<AcademicItemEntity> entityPage = new PageImpl<>(List.of(), pageable, 0);
+    PageModel<AcademicItem> expectedPage = new PageModel<>(List.of(), 0, 0, 0, 10, 0);
+
+    when(academicItemOutConverter.toPageable(pageableModel)).thenReturn(pageable);
+    when(academicItemRepository.findAll(
+            org.mockito.ArgumentMatchers.<Specification<AcademicItemEntity>>any(), eq(pageable)))
+        .thenReturn(entityPage);
+    when(academicItemOutConverter.toAcademicItemPageModel(entityPage)).thenReturn(expectedPage);
+
+    PageModel<AcademicItem> result =
+        academicItemStorageImpl.searchAvailableAcademicItems(pageableModel, criteria);
+
+    assertEquals(expectedPage, result);
+    verify(academicItemRepository)
+        .findAll(
+            org.mockito.ArgumentMatchers.<Specification<AcademicItemEntity>>any(), eq(pageable));
+    verify(academicItemRepository, never()).findAll(pageable);
+  }
+
+  @Test
   @DisplayName("Test storage selectAllAcademicItems Ko")
   void selectAllAcademicItemsKoTest() {
 

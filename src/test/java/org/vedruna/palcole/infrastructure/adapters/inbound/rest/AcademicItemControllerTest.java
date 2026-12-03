@@ -6,6 +6,7 @@ import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.doNothing;
 import static org.mockito.Mockito.doThrow;
 import static org.mockito.Mockito.never;
@@ -18,6 +19,7 @@ import java.util.List;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
+import org.mockito.ArgumentCaptor;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
@@ -212,6 +214,52 @@ class AcademicItemControllerTest {
 
     assertEquals("Propiedad de ordenación inválida", ex.getMessage());
     verify(academicItemInConverter, never()).toAcademicItemsPage(any(), any());
+  }
+
+  @Test
+  @DisplayName("La búsqueda pública combina filtros y aplica paginación")
+  void searchAcademicItemsCombinesOptionalFilters() {
+    Pageable pageable =
+        PageRequest.of(0, 5, org.springframework.data.domain.Sort.by("publishedAt").descending());
+    PageableModel pageableModel = new PageableModel(0, 5, "publishedAt: DESC");
+    PageModel<AcademicItem> pageModel = new PageModel<>(List.of(), 0, 0, 0, 5, 0);
+    Page<AcademicItemDTO> expectedPage = new PageImpl<>(List.of(), pageable, 0);
+    BigDecimal minPrice = new BigDecimal("5.00");
+    BigDecimal maxPrice = new BigDecimal("20.00");
+
+    when(academicItemInConverter.toPageableModel(pageable)).thenReturn(pageableModel);
+    when(selectAllAcademicItemsUseCase.searchAvailableAcademicItems(
+            eq(pageableModel), any(AcademicItemSearchCriteria.class)))
+        .thenReturn(pageModel);
+    when(academicItemInConverter.toAcademicItemsPage(pageModel, pageableModel))
+        .thenReturn(expectedPage);
+
+    ResponseEntity<Page<AcademicItemDTO>> response =
+        academicItemController.searchAcademicItems(
+            "matematicas",
+            "ignorado",
+            2,
+            minPrice,
+            maxPrice,
+            ItemCondition.USADO,
+            ListingType.VENTA,
+            pageable);
+
+    ArgumentCaptor<AcademicItemSearchCriteria> criteriaCaptor =
+        ArgumentCaptor.forClass(AcademicItemSearchCriteria.class);
+    verify(selectAllAcademicItemsUseCase)
+        .searchAvailableAcademicItems(eq(pageableModel), criteriaCaptor.capture());
+    AcademicItemSearchCriteria criteria = criteriaCaptor.getValue();
+
+    assertAll(
+        () -> assertEquals(HttpStatus.OK, response.getStatusCode()),
+        () -> assertEquals(expectedPage, response.getBody()),
+        () -> assertEquals("matematicas", criteria.getQuery()),
+        () -> assertEquals(2, criteria.getCategoryId()),
+        () -> assertEquals(minPrice, criteria.getMinPrice()),
+        () -> assertEquals(maxPrice, criteria.getMaxPrice()),
+        () -> assertEquals(ItemCondition.USADO, criteria.getItemCondition()),
+        () -> assertEquals(ListingType.VENTA, criteria.getListingType()));
   }
 
   @Test

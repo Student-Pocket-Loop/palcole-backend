@@ -11,10 +11,15 @@ import io.swagger.v3.oas.annotations.security.SecurityRequirement;
 import io.swagger.v3.oas.annotations.security.SecurityRequirements;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
+import jakarta.validation.constraints.DecimalMin;
+import jakarta.validation.constraints.Positive;
+import java.math.BigDecimal;
 import lombok.AllArgsConstructor;
 import org.springdoc.core.annotations.ParameterObject;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Sort;
+import org.springframework.data.web.PageableDefault;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
@@ -27,7 +32,10 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
+import org.vedruna.palcole.domain.model.enums.ItemCondition;
+import org.vedruna.palcole.domain.model.enums.ListingType;
 import org.vedruna.palcole.domain.modelutils.AcademicItemSearchCriteria;
 import org.vedruna.palcole.domain.modelutils.PageableModel;
 import org.vedruna.palcole.domain.ports.inbound.academicItems.DeleteAcademicItemUseCase;
@@ -56,6 +64,55 @@ public class AcademicItemController {
   private final SelectAcademicItemByIdUseCase selectAcademicItemByIdUseCase;
   private final UpdateAcademicItemUseCase updateAcademicItemUseCase;
   private final AcademicItemInConverter academicItemInConverter;
+
+  @Operation(
+      summary = "Buscar artículos académicos disponibles",
+      description =
+          "Busca artículos disponibles por texto, categoría, precio, estado físico y tipo de publicación.")
+  @ApiResponses({
+    @ApiResponse(responseCode = "200", description = "Resultados paginados"),
+    @ApiResponse(responseCode = "400", description = "Filtros no válidos", content = @Content)
+  })
+  @SecurityRequirements()
+  @GetMapping("/search")
+  public ResponseEntity<Page<AcademicItemDTO>> searchAcademicItems(
+      @Parameter(description = "Texto parcial buscado en título y descripción")
+          @RequestParam(required = false)
+          String query,
+      @Parameter(description = "Alias de query") @RequestParam(required = false) String title,
+      @Parameter(description = "Identificador de la categoría")
+          @Positive
+          @RequestParam(required = false)
+          Integer categoryId,
+      @Parameter(description = "Precio mínimo, incluido")
+          @DecimalMin(value = "0.00")
+          @RequestParam(required = false)
+          BigDecimal minPrice,
+      @Parameter(description = "Precio máximo, incluido")
+          @DecimalMin(value = "0.00")
+          @RequestParam(required = false)
+          BigDecimal maxPrice,
+      @Parameter(description = "Estado físico del artículo") @RequestParam(required = false)
+          ItemCondition condition,
+      @Parameter(description = "Tipo de publicación") @RequestParam(required = false)
+          ListingType type,
+      @ParameterObject @PageableDefault(sort = "publishedAt", direction = Sort.Direction.DESC)
+          Pageable pageable) {
+    AcademicItemSearchCriteria searchCriteria = new AcademicItemSearchCriteria();
+    searchCriteria.setQuery(query != null && !query.isBlank() ? query : title);
+    searchCriteria.setCategoryId(categoryId);
+    searchCriteria.setMinPrice(minPrice);
+    searchCriteria.setMaxPrice(maxPrice);
+    searchCriteria.setItemCondition(condition);
+    searchCriteria.setListingType(type);
+
+    PageableModel pageableModel = academicItemInConverter.toPageableModel(pageable);
+    return ResponseEntity.ok(
+        academicItemInConverter.toAcademicItemsPage(
+            selectAllAcademicItemsUseCase.searchAvailableAcademicItems(
+                pageableModel, searchCriteria),
+            pageableModel));
+  }
 
   @Operation(
       summary = "Listar todos los artículos académicos (paginado)",

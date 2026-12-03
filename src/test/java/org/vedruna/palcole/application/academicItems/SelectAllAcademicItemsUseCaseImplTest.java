@@ -87,6 +87,25 @@ class SelectAllAcademicItemsUseCaseImplTest {
   }
 
   @Test
+  @DisplayName("Rechaza un precio mínimo superior al máximo")
+  void searchAvailableAcademicItemsRejectsInvalidPriceRange() {
+    PageableModel pageableModel = new PageableModel(0, 10, "UNSORTED");
+    AcademicItemSearchCriteria criteria = new AcademicItemSearchCriteria();
+    criteria.setMinPrice(new BigDecimal("20.00"));
+    criteria.setMaxPrice(new BigDecimal("10.00"));
+
+    IllegalArgumentException exception =
+        assertThrows(
+            IllegalArgumentException.class,
+            () ->
+                selectAllAcademicItemsUseCaseImpl.searchAvailableAcademicItems(
+                    pageableModel, criteria));
+
+    assertEquals(
+        "El precio mínimo no puede ser superior al precio máximo.", exception.getMessage());
+  }
+
+  @Test
   @DisplayName("Test caso de uso selectAllAcademicItems Ko")
   void selectAllAcademicItemsKoTest() {
 
