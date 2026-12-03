@@ -11,11 +11,13 @@ import io.swagger.v3.oas.annotations.security.SecurityRequirement;
 import io.swagger.v3.oas.annotations.security.SecurityRequirements;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
+import java.util.List;
 import lombok.AllArgsConstructor;
 import org.springdoc.core.annotations.ParameterObject;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.http.HttpStatus;
+import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.validation.annotation.Validated;
@@ -27,14 +29,19 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestPart;
 import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.multipart.MultipartFile;
+import org.vedruna.palcole.domain.model.AcademicItemImageUpload;
 import org.vedruna.palcole.domain.modelutils.AcademicItemSearchCriteria;
 import org.vedruna.palcole.domain.modelutils.PageableModel;
-import org.vedruna.palcole.domain.ports.inbound.academicItems.DeleteAcademicItemUseCase;
+import org.vedruna.palcole.domain.ports.inbound.academicItemImages.DeleteAcademicItemWithImagesUseCase;
+import org.vedruna.palcole.domain.ports.inbound.academicItemImages.NewAcademicItemWithImagesUseCase;
 import org.vedruna.palcole.domain.ports.inbound.academicItems.NewAcademicItemUseCase;
 import org.vedruna.palcole.domain.ports.inbound.academicItems.SelectAcademicItemByIdUseCase;
 import org.vedruna.palcole.domain.ports.inbound.academicItems.SelectAllAcademicItemsUseCase;
 import org.vedruna.palcole.domain.ports.inbound.academicItems.UpdateAcademicItemUseCase;
+import org.vedruna.palcole.infrastructure.adapters.inbound.converter.AcademicItemImageUploadConverter;
 import org.vedruna.palcole.infrastructure.adapters.inbound.converter.AcademicItemInConverter;
 import org.vedruna.palcole.infrastructure.adapters.inbound.dto.academicItems.AcademicItemDTO;
 import org.vedruna.palcole.infrastructure.adapters.inbound.dto.academicItems.InsertAcademicItemDTO;
@@ -51,11 +58,13 @@ import org.vedruna.palcole.infrastructure.adapters.inbound.dto.academicItems.Upd
 public class AcademicItemController {
 
   private final NewAcademicItemUseCase newAcademicItemUseCase;
-  private final DeleteAcademicItemUseCase deleteAcademicItemUseCase;
+  private final NewAcademicItemWithImagesUseCase newAcademicItemWithImagesUseCase;
+  private final DeleteAcademicItemWithImagesUseCase deleteAcademicItemWithImagesUseCase;
   private final SelectAllAcademicItemsUseCase selectAllAcademicItemsUseCase;
   private final SelectAcademicItemByIdUseCase selectAcademicItemByIdUseCase;
   private final UpdateAcademicItemUseCase updateAcademicItemUseCase;
   private final AcademicItemInConverter academicItemInConverter;
+  private final AcademicItemImageUploadConverter academicItemImageUploadConverter;
 
   @Operation(
       summary = "Listar todos los artículos académicos (paginado)",
@@ -112,7 +121,14 @@ public class AcademicItemController {
                                 "itemCondition": "COMO_NUEVO",
                                 "listingType": "VENTA",
                                 "saleStatus": "DISPONIBLE",
-                                "imageUrl": "https://ejemplo.com/libro.jpg"
+                                "images": [
+                                  {
+                                    "imageId": 1,
+                                    "itemId": 1,
+                                    "imageUrl": "https://res.cloudinary.com/demo/image/upload/libro.jpg",
+                                    "position": 0
+                                  }
+                                ]
                               }
                               """),
                       @ExampleObject(
@@ -130,7 +146,14 @@ public class AcademicItemController {
                                 "itemCondition": "BUEN_ESTADO",
                                 "listingType": "DONACION",
                                 "saleStatus": "DISPONIBLE",
-                                "imageUrl": "https://ejemplo.com/calculadora.jpg"
+                                "images": [
+                                  {
+                                    "imageId": 2,
+                                    "itemId": 2,
+                                    "imageUrl": "https://res.cloudinary.com/demo/image/upload/calculadora.jpg",
+                                    "position": 0
+                                  }
+                                ]
                               }
                               """)
                     })),
@@ -149,7 +172,7 @@ public class AcademicItemController {
       })
   @SecurityRequirement(name = "bearerAuth")
   @PreAuthorize("hasRole('ADMIN') or #insertAcademicItemDTO.studentId == principal.userId")
-  @PostMapping("/")
+  @PostMapping(value = "/", consumes = MediaType.APPLICATION_JSON_VALUE)
   public ResponseEntity<AcademicItemDTO> insertIntoAcademicItem(
       @io.swagger.v3.oas.annotations.parameters.RequestBody(
               description = "Datos del nuevo artículo académico",
@@ -171,8 +194,7 @@ public class AcademicItemController {
                                     "description": "Apenas usado",
                                     "price": 12.50,
                                     "itemCondition": "COMO_NUEVO",
-                                    "listingType": "VENTA",
-                                    "imageUrl": "https://ejemplo.com/libro.jpg"
+                                    "listingType": "VENTA"
                                 }
                                 """),
                         @ExampleObject(
@@ -187,8 +209,7 @@ public class AcademicItemController {
                                     "description": "Donación del centro educativo",
                                     "price": 0.00,
                                     "itemCondition": "BUEN_ESTADO",
-                                    "listingType": "DONACION",
-                                    "imageUrl": "https://ejemplo.com/calculadora.jpg"
+                                    "listingType": "DONACION"
                                 }
                                 """)
                       }))
@@ -200,6 +221,30 @@ public class AcademicItemController {
             academicItemInConverter.toDto(
                 newAcademicItemUseCase.newAcademicItem(
                     academicItemInConverter.toDomainInsert(insertAcademicItemDTO))));
+  }
+
+  @Operation(
+      summary = "Publicar un artículo con imágenes",
+      description =
+          "Recibe los datos del anuncio en la parte item y hasta cinco archivos en la parte images.")
+  @SecurityRequirement(name = "bearerAuth")
+  @PreAuthorize("hasRole('ADMIN') or #insertAcademicItemDTO.studentId == principal.userId")
+  @PostMapping(value = "/", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
+  public ResponseEntity<AcademicItemDTO> insertIntoAcademicItemWithImages(
+      @RequestPart("item") @Valid InsertAcademicItemDTO insertAcademicItemDTO,
+      @RequestPart(value = "images", required = false) List<MultipartFile> images) {
+    if (images != null && images.size() > 5) {
+      throw new IllegalArgumentException("Un artículo puede tener como máximo 5 imágenes");
+    }
+    List<AcademicItemImageUpload> imageUploads =
+        images == null
+            ? List.of()
+            : images.stream().map(academicItemImageUploadConverter::toUpload).toList();
+    return ResponseEntity.status(HttpStatus.CREATED)
+        .body(
+            academicItemInConverter.toDto(
+                newAcademicItemWithImagesUseCase.newAcademicItem(
+                    academicItemInConverter.toDomainInsert(insertAcademicItemDTO), imageUploads)));
   }
 
   @Operation(
@@ -231,7 +276,14 @@ public class AcademicItemController {
                                 "itemCondition": "COMO_NUEVO",
                                 "listingType": "VENTA",
                                 "saleStatus": "DISPONIBLE",
-                                "imageUrl": "https://ejemplo.com/libro.jpg"
+                                "images": [
+                                  {
+                                    "imageId": 1,
+                                    "itemId": 1,
+                                    "imageUrl": "https://res.cloudinary.com/demo/image/upload/libro.jpg",
+                                    "position": 0
+                                  }
+                                ]
                               }
                               """)
                     })),
@@ -279,7 +331,14 @@ public class AcademicItemController {
                                 "itemCondition": "COMO_NUEVO",
                                 "listingType": "VENTA",
                                 "saleStatus": "RESERVADO",
-                                "imageUrl": "https://ejemplo.com/libro.jpg"
+                                "images": [
+                                  {
+                                    "imageId": 1,
+                                    "itemId": 1,
+                                    "imageUrl": "https://res.cloudinary.com/demo/image/upload/libro.jpg",
+                                    "position": 0
+                                  }
+                                ]
                               }
                               """)
                     })),
@@ -321,8 +380,7 @@ public class AcademicItemController {
                                     "description": "Apenas usado",
                                     "price": 10.00,
                                     "itemCondition": "COMO_NUEVO",
-                                    "saleStatus": "RESERVADO",
-                                    "imageUrl": "https://ejemplo.com/libro.jpg"
+                                    "saleStatus": "RESERVADO"
                                 }
                                 """)
                       }))
@@ -360,7 +418,7 @@ public class AcademicItemController {
       @Parameter(description = "ID único del artículo académico a eliminar", example = "1")
           @PathVariable
           Integer itemId) {
-    deleteAcademicItemUseCase.deleteAcademicItem(itemId);
+    deleteAcademicItemWithImagesUseCase.deleteAcademicItem(itemId);
     return ResponseEntity.noContent().build();
   }
 }

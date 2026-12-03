@@ -21,11 +21,13 @@ public interface AcademicItemInConverter {
 
   @Mapping(target = "itemId", ignore = true)
   @Mapping(target = "publishedAt", ignore = true)
+  @Mapping(target = "images", ignore = true)
   AcademicItem toDomainInsert(InsertAcademicItemDTO insertAcademicItemDTO);
 
   @Mapping(target = "itemId", ignore = true)
   @Mapping(target = "studentId", ignore = true)
   @Mapping(target = "publishedAt", ignore = true)
+  @Mapping(target = "images", ignore = true)
   AcademicItem toDomainUpdate(UpdateAcademicItemDTO updateAcademicItemDTO);
 
   public default PageableModel toPageableModel(Pageable pageable) {

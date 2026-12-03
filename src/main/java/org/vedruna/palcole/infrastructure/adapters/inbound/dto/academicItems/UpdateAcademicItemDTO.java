@@ -56,12 +56,4 @@ public class UpdateAcademicItemDTO {
       description = "El estado solo puede cambiarse mediante el flujo de reserva y compra",
       accessMode = Schema.AccessMode.READ_ONLY)
   SaleStatus saleStatus;
-
-  @Schema(
-      description = "Nueva URL de la imagen del artículo (máximo 150 caracteres)",
-      example = "https://cdn.palcole.es/items/matematicas-2bach-v2.jpg",
-      requiredMode = Schema.RequiredMode.REQUIRED)
-  @NotBlank(message = "El campo no puede estar vacio")
-  @Size(max = 150, message = "El texto no puede superar los 150 caracteres")
-  String imageUrl;
 }

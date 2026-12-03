@@ -5,9 +5,11 @@ import org.mapstruct.Mapping;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.vedruna.palcole.domain.model.AcademicItem;
+import org.vedruna.palcole.domain.model.AcademicItemImage;
 import org.vedruna.palcole.domain.modelutils.PageModel;
 import org.vedruna.palcole.domain.modelutils.PageableModel;
 import org.vedruna.palcole.infrastructure.adapters.outbound.storage.entity.AcademicItemEntity;
+import org.vedruna.palcole.infrastructure.adapters.outbound.storage.entity.AcademicItemImageEntity;
 import org.vedruna.palcole.infrastructure.adapters.util.PageableUtils;
 
 @Mapper(componentModel = "spring")
@@ -17,10 +19,14 @@ public interface AcademicItemOutConverter {
   @Mapping(source = "category.categoryId", target = "categoryId")
   AcademicItem toDomain(AcademicItemEntity academicItemEntity);
 
+  @Mapping(source = "academicItem.itemId", target = "itemId")
+  AcademicItemImage toDomain(AcademicItemImageEntity academicItemImageEntity);
+
   @Mapping(target = "student", ignore = true)
   @Mapping(target = "category", ignore = true)
   @Mapping(target = "conversations", ignore = true)
   @Mapping(target = "favoritedBy", ignore = true)
+  @Mapping(target = "images", ignore = true)
   AcademicItemEntity toEntity(AcademicItem academicItem);
 
   /** Convierte el modelo de paginación del dominio al objeto Pageable de Spring Data. */

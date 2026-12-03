@@ -2,6 +2,8 @@ package org.vedruna.palcole.domain.model;
 
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Objects;
 import org.vedruna.palcole.domain.model.enums.ItemCondition;
 import org.vedruna.palcole.domain.model.enums.ListingType;
@@ -18,7 +20,7 @@ public class AcademicItem {
   private ListingType listingType = ListingType.VENTA;
   private SaleStatus saleStatus = SaleStatus.DISPONIBLE;
   private LocalDateTime publishedAt = LocalDateTime.now();
-  private String imageUrl;
+  private List<AcademicItemImage> images = new ArrayList<>();
 
   public AcademicItem() {}
 
@@ -102,12 +104,12 @@ public class AcademicItem {
     this.publishedAt = publishedAt;
   }
 
-  public String getImageUrl() {
-    return imageUrl;
+  public List<AcademicItemImage> getImages() {
+    return images;
   }
 
-  public void setImageUrl(String imageUrl) {
-    this.imageUrl = imageUrl;
+  public void setImages(List<AcademicItemImage> images) {
+    this.images = images == null ? new ArrayList<>() : new ArrayList<>(images);
   }
 
   @Override
@@ -125,7 +127,7 @@ public class AcademicItem {
         && Objects.equals(listingType, that.listingType)
         && Objects.equals(saleStatus, that.saleStatus)
         && Objects.equals(publishedAt, that.publishedAt)
-        && Objects.equals(imageUrl, that.imageUrl);
+        && Objects.equals(images, that.images);
   }
 
   @Override
@@ -141,6 +143,6 @@ public class AcademicItem {
         listingType,
         saleStatus,
         publishedAt,
-        imageUrl);
+        images);
   }
 }

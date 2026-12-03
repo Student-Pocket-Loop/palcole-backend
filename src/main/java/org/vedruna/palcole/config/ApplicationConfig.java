@@ -18,6 +18,13 @@ import org.vedruna.palcole.application.User.NewUserUseCaseImpl;
 import org.vedruna.palcole.application.User.SelectAllUsersUseCaseImpl;
 import org.vedruna.palcole.application.User.SelectUserByIdUseCaseImpl;
 import org.vedruna.palcole.application.User.UpdateUserUseCaseImpl;
+import org.vedruna.palcole.application.academicItemImages.DeleteAcademicItemImageUseCaseImpl;
+import org.vedruna.palcole.application.academicItemImages.DeleteAcademicItemWithImagesUseCaseImpl;
+import org.vedruna.palcole.application.academicItemImages.NewAcademicItemImageUseCaseImpl;
+import org.vedruna.palcole.application.academicItemImages.NewAcademicItemWithImagesUseCaseImpl;
+import org.vedruna.palcole.application.academicItemImages.SelectAcademicItemImageByIdUseCaseImpl;
+import org.vedruna.palcole.application.academicItemImages.SelectAllAcademicItemImagesUseCaseImpl;
+import org.vedruna.palcole.application.academicItemImages.UpdateAcademicItemImageUseCaseImpl;
 import org.vedruna.palcole.application.academicItems.DeleteAcademicItemUseCaseImpl;
 import org.vedruna.palcole.application.academicItems.NewAcademicItemUseCaseImpl;
 import org.vedruna.palcole.application.academicItems.SelectAcademicItemByIdUseCaseImpl;
@@ -57,6 +64,13 @@ import org.vedruna.palcole.application.role.NewRoleUseCaseImpl;
 import org.vedruna.palcole.application.role.SelectAllRolesUseCaseImpl;
 import org.vedruna.palcole.application.role.SelectRoleByIdUseCaseImpl;
 import org.vedruna.palcole.application.role.UpdateRoleUseCaseImpl;
+import org.vedruna.palcole.domain.ports.inbound.academicItemImages.DeleteAcademicItemImageUseCase;
+import org.vedruna.palcole.domain.ports.inbound.academicItemImages.DeleteAcademicItemWithImagesUseCase;
+import org.vedruna.palcole.domain.ports.inbound.academicItemImages.NewAcademicItemImageUseCase;
+import org.vedruna.palcole.domain.ports.inbound.academicItemImages.NewAcademicItemWithImagesUseCase;
+import org.vedruna.palcole.domain.ports.inbound.academicItemImages.SelectAcademicItemImageByIdUseCase;
+import org.vedruna.palcole.domain.ports.inbound.academicItemImages.SelectAllAcademicItemImagesUseCase;
+import org.vedruna.palcole.domain.ports.inbound.academicItemImages.UpdateAcademicItemImageUseCase;
 import org.vedruna.palcole.domain.ports.inbound.academicItems.DeleteAcademicItemUseCase;
 import org.vedruna.palcole.domain.ports.inbound.academicItems.NewAcademicItemUseCase;
 import org.vedruna.palcole.domain.ports.inbound.academicItems.SelectAcademicItemByIdUseCase;
@@ -102,6 +116,7 @@ import org.vedruna.palcole.domain.ports.inbound.user.NewUserUseCase;
 import org.vedruna.palcole.domain.ports.inbound.user.SelectAllUsersUseCase;
 import org.vedruna.palcole.domain.ports.inbound.user.SelectUserByIdUseCase;
 import org.vedruna.palcole.domain.ports.inbound.user.UpdateUserUseCase;
+import org.vedruna.palcole.domain.ports.outbound.AcademicItemImageStorage;
 import org.vedruna.palcole.domain.ports.outbound.AcademicItemStorage;
 import org.vedruna.palcole.domain.ports.outbound.CategoryStorage;
 import org.vedruna.palcole.domain.ports.outbound.ConversationStorage;
@@ -311,6 +326,45 @@ public class ApplicationConfig {
   }
 
   @Bean
+  NewAcademicItemWithImagesUseCase getNewAcademicItemWithImagesUseCase(
+      NewAcademicItemUseCase newAcademicItemUseCase,
+      NewAcademicItemImageUseCase newAcademicItemImageUseCase,
+      DeleteAcademicItemUseCase deleteAcademicItemUseCase) {
+    return new NewAcademicItemWithImagesUseCaseImpl(
+        newAcademicItemUseCase, newAcademicItemImageUseCase, deleteAcademicItemUseCase);
+  }
+
+  @Bean
+  NewAcademicItemImageUseCase getNewAcademicItemImageUseCase(
+      AcademicItemImageStorage academicItemImageStorage) {
+    return new NewAcademicItemImageUseCaseImpl(academicItemImageStorage);
+  }
+
+  @Bean
+  SelectAllAcademicItemImagesUseCase getSelectAllAcademicItemImagesUseCase(
+      AcademicItemImageStorage academicItemImageStorage) {
+    return new SelectAllAcademicItemImagesUseCaseImpl(academicItemImageStorage);
+  }
+
+  @Bean
+  SelectAcademicItemImageByIdUseCase getSelectAcademicItemImageByIdUseCase(
+      AcademicItemImageStorage academicItemImageStorage) {
+    return new SelectAcademicItemImageByIdUseCaseImpl(academicItemImageStorage);
+  }
+
+  @Bean
+  UpdateAcademicItemImageUseCase getUpdateAcademicItemImageUseCase(
+      AcademicItemImageStorage academicItemImageStorage) {
+    return new UpdateAcademicItemImageUseCaseImpl(academicItemImageStorage);
+  }
+
+  @Bean
+  DeleteAcademicItemImageUseCase getDeleteAcademicItemImageUseCase(
+      AcademicItemImageStorage academicItemImageStorage) {
+    return new DeleteAcademicItemImageUseCaseImpl(academicItemImageStorage);
+  }
+
+  @Bean
   SelectAllAcademicItemsUseCase getSelectAllAcademicItemsUseCase(
       AcademicItemStorage academicItemStorage) {
     return new SelectAllAcademicItemsUseCaseImpl(academicItemStorage);
@@ -330,6 +384,15 @@ public class ApplicationConfig {
   @Bean
   DeleteAcademicItemUseCase getDeleteAcademicItemUseCase(AcademicItemStorage academicItemStorage) {
     return new DeleteAcademicItemUseCaseImpl(academicItemStorage);
+  }
+
+  @Bean
+  DeleteAcademicItemWithImagesUseCase getDeleteAcademicItemWithImagesUseCase(
+      SelectAllAcademicItemImagesUseCase selectAllAcademicItemImagesUseCase,
+      DeleteAcademicItemUseCase deleteAcademicItemUseCase,
+      AcademicItemImageStorage academicItemImageStorage) {
+    return new DeleteAcademicItemWithImagesUseCaseImpl(
+        selectAllAcademicItemImagesUseCase, deleteAcademicItemUseCase, academicItemImageStorage);
   }
 
   @Bean

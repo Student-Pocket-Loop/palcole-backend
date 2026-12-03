@@ -11,6 +11,7 @@ import jakarta.persistence.JoinColumn;
 import jakarta.persistence.ManyToMany;
 import jakarta.persistence.ManyToOne;
 import jakarta.persistence.OneToMany;
+import jakarta.persistence.OrderBy;
 import jakarta.persistence.Table;
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
@@ -82,8 +83,12 @@ public class AcademicItemEntity {
   @Column(name = "published_at")
   LocalDateTime publishedAt;
 
-  @Column(name = "image_url", nullable = false, length = 150)
-  String imageUrl;
+  @OneToMany(mappedBy = "academicItem")
+  @OrderBy("position ASC")
+  @OnDelete(action = OnDeleteAction.CASCADE)
+  @ToString.Exclude
+  @EqualsAndHashCode.Exclude
+  List<AcademicItemImageEntity> images;
 
   // La FK conversations.item_id es ON DELETE CASCADE: lo hace la base de datos
   @OneToMany(mappedBy = "item")

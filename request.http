@@ -295,8 +295,7 @@ Authorization: Bearer {{loginAdmin.response.body.$.access_token}}
     "description": "Apenas usado",
     "price": 12.50,
     "itemCondition": "COMO_NUEVO",
-    "listingType": "VENTA",
-    "imageUrl": "https://ejemplo.com/libro.jpg"
+    "listingType": "VENTA"
 }
 
 ### ACADEMIC ITEMS (cualquier usuario autenticado) - PUT
@@ -309,9 +308,69 @@ Authorization: Bearer {{loginAdmin.response.body.$.access_token}}
     "title": "Libro de Programación",
     "description": "Apenas usado",
     "price": 10.00,
-    "itemCondition": "COMO_NUEVO",
-    "imageUrl": "https://ejemplo.com/libro.jpg"
+    "itemCondition": "COMO_NUEVO"
 }
+
+### ACADEMIC ITEMS - CREATE AN ITEM FOR IMAGE CRUD TEST
+# Ejecuta primero LOGIN ADMIN. Devuelve itemId para las siguientes peticiones.
+# @name createImageCrudItem
+POST {{baseUrl}}/academic-items/
+Content-Type: application/json
+Authorization: Bearer {{loginAdmin.response.body.$.access_token}}
+
+{
+    "studentId": 1,
+    "categoryId": 1,
+    "title": "Artículo temporal para probar imágenes",
+    "description": "Anuncio de prueba para añadir, consultar, reemplazar y borrar imágenes.",
+    "price": 1.00,
+    "itemCondition": "NUEVO",
+    "listingType": "VENTA"
+}
+
+# En las siguientes peticiones, usa una imagen JPEG/PNG/WebP local de menos de 10 MB.
+# Puedes usar este PNG de prueba o cambiarlo por una foto real.
+
+### ACADEMIC ITEM IMAGES - ADD (CREATE)
+# @name addImageToCrudItem
+POST {{baseUrl}}/academic-items/{{createImageCrudItem.response.body.$.itemId}}/images
+Authorization: Bearer {{loginAdmin.response.body.$.access_token}}
+Content-Type: multipart/form-data; boundary=PalcoleImageBoundary
+
+--PalcoleImageBoundary
+Content-Disposition: form-data; name="images"; filename="test-image.png"
+Content-Type: image/png
+
+< ./src/test/resources/test-image.png
+--PalcoleImageBoundary--
+
+### ACADEMIC ITEM IMAGES - GET ALL
+GET {{baseUrl}}/academic-items/{{createImageCrudItem.response.body.$.itemId}}/images
+Authorization: Bearer {{loginAdmin.response.body.$.access_token}}
+
+### ACADEMIC ITEM IMAGES - GET BY ID
+GET {{baseUrl}}/academic-items/{{createImageCrudItem.response.body.$.itemId}}/images/{{addImageToCrudItem.response.body.$[0].imageId}}
+Authorization: Bearer {{loginAdmin.response.body.$.access_token}}
+
+### ACADEMIC ITEM IMAGES - UPDATE (REPLACE)
+PUT {{baseUrl}}/academic-items/{{createImageCrudItem.response.body.$.itemId}}/images/{{addImageToCrudItem.response.body.$[0].imageId}}
+Authorization: Bearer {{loginAdmin.response.body.$.access_token}}
+Content-Type: multipart/form-data; boundary=PalcoleReplaceImageBoundary
+
+--PalcoleReplaceImageBoundary
+Content-Disposition: form-data; name="image"; filename="replacement.png"
+Content-Type: image/png
+
+< ./src/test/resources/test-image.png
+--PalcoleReplaceImageBoundary--
+
+### ACADEMIC ITEM IMAGES - DELETE
+DELETE {{baseUrl}}/academic-items/{{createImageCrudItem.response.body.$.itemId}}/images/{{addImageToCrudItem.response.body.$[0].imageId}}
+Authorization: Bearer {{loginAdmin.response.body.$.access_token}}
+
+### ACADEMIC ITEMS - GET TEST ITEM AFTER IMAGE CRUD
+GET {{baseUrl}}/academic-items/{{createImageCrudItem.response.body.$.itemId}}
+Authorization: Bearer {{loginAdmin.response.body.$.access_token}}
 
 ### ACADEMIC ITEMS (cualquier usuario autenticado) - DELETE
 DELETE {{baseUrl}}/academic-items/1
