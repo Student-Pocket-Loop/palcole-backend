@@ -12,6 +12,7 @@ SET FOREIGN_KEY_CHECKS = 0;
 TRUNCATE TABLE palcole.users;
 TRUNCATE TABLE palcole.roles;
 TRUNCATE TABLE palcole.promotions;
+TRUNCATE TABLE palcole.denuncias;
 TRUNCATE TABLE palcole.marketplace_transactions;
 TRUNCATE TABLE palcole.messages;
 TRUNCATE TABLE palcole.favorite_promotions;

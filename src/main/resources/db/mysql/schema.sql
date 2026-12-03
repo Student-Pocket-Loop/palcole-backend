@@ -99,6 +99,21 @@ CREATE TABLE IF NOT EXISTS reviews (
     FOREIGN KEY (reviewee_id) REFERENCES users (user_id) ON DELETE RESTRICT
 );
 
+CREATE TABLE IF NOT EXISTS denuncias (
+    denuncia_id INT AUTO_INCREMENT PRIMARY KEY,
+    denunciante_id INT NOT NULL,
+    articulo_id INT NOT NULL,
+    motivo VARCHAR(40) NOT NULL,
+    descripcion TEXT NULL,
+    estado VARCHAR(20) NOT NULL DEFAULT 'PENDIENTE',
+    nota_administrador TEXT NULL,
+    fecha_creacion DATETIME NOT NULL,
+    fecha_actualizacion DATETIME NOT NULL,
+    CONSTRAINT uk_denuncias_denunciante_articulo UNIQUE (denunciante_id, articulo_id),
+    FOREIGN KEY (denunciante_id) REFERENCES users (user_id) ON DELETE CASCADE,
+    FOREIGN KEY (articulo_id) REFERENCES academic_items (item_id) ON DELETE CASCADE
+);
+
 -- --------------------------------------------------------
 -- 7. FAVORITES (Saved promotions or items)
 -- --------------------------------------------------------

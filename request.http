@@ -432,6 +432,76 @@ Authorization: Bearer {{loginAdmin.response.body.$.access_token}}
 DELETE {{baseUrl}}/favorite-items/1/1
 Authorization: Bearer {{loginAdmin.response.body.$.access_token}}
 
+# =====================================================================
+#  DENUNCIAS DE ARTICULOS ACADEMICOS
+#  Ejecuta primero LOGIN USER MANUEL y LOGIN ADMIN JOAQUIN.
+#  El articulo 2 pertenece a Lucia; Manuel puede denunciarlo.
+# =====================================================================
+
+### DENUNCIAS - CREAR (USER; esperado: 201)
+# @name crearDenuncia
+POST {{baseUrl}}/denuncias
+Content-Type: application/json
+Authorization: Bearer {{loginUser.response.body.$.access_token}}
+
+{
+    "articuloId": 2,
+    "motivo": "SPAM",
+    "descripcion": "El anuncio incluye contenido no deseado."
+}
+
+### DENUNCIAS - INTENTAR DUPLICAR (USER; esperado: 409)
+POST {{baseUrl}}/denuncias
+Content-Type: application/json
+Authorization: Bearer {{loginUser.response.body.$.access_token}}
+
+{
+    "articuloId": 2,
+    "motivo": "SPAM",
+    "descripcion": "Segundo intento para verificar la restriccion de duplicados."
+}
+
+### DENUNCIAS - LISTAR PAGINADAS (ADMIN; esperado: 200)
+GET {{baseUrl}}/denuncias?page=0&size=10&sort=fechaCreacion,desc
+Authorization: Bearer {{loginAdmin.response.body.$.access_token}}
+
+### DENUNCIAS - FILTRAR POR ESTADO PENDIENTE (ADMIN; esperado: 200)
+GET {{baseUrl}}/denuncias?estado=PENDIENTE&page=0&size=10&sort=fechaCreacion,desc
+Authorization: Bearer {{loginAdmin.response.body.$.access_token}}
+
+### DENUNCIAS - VER DETALLE (ADMIN; esperado: 200)
+GET {{baseUrl}}/denuncias/{{crearDenuncia.response.body.$.denunciaId}}
+Authorization: Bearer {{loginAdmin.response.body.$.access_token}}
+
+### DENUNCIAS - MARCAR COMO RESUELTA (ADMIN; esperado: 200)
+PATCH {{baseUrl}}/denuncias/{{crearDenuncia.response.body.$.denunciaId}}/estado
+Content-Type: application/json
+Authorization: Bearer {{loginAdmin.response.body.$.access_token}}
+
+{
+    "estado": "RESUELTA",
+    "notaAdministrador": "Denuncia revisada y resuelta durante la prueba."
+}
+
+### DENUNCIAS - FILTRAR POR ESTADO RESUELTA (ADMIN; esperado: 200)
+GET {{baseUrl}}/denuncias?estado=RESUELTA&page=0&size=10&sort=fechaCreacion,desc
+Authorization: Bearer {{loginAdmin.response.body.$.access_token}}
+
+### DENUNCIAS - CONSULTA SIN PERMISOS (USER; esperado: 403)
+GET {{baseUrl}}/denuncias
+Authorization: Bearer {{loginUser.response.body.$.access_token}}
+
+### DENUNCIAS - MOTIVO INVALIDO (USER; esperado: 400)
+POST {{baseUrl}}/denuncias
+Content-Type: application/json
+Authorization: Bearer {{loginUser.response.body.$.access_token}}
+
+{
+    "articuloId": 2,
+    "motivo": "MOTIVO_INEXISTENTE",
+    "descripcion": "Prueba de validacion."
+}
+
 ### SWAGGER
 http://localhost:8080/swagger-ui/index.html
 Authorization: Bearer {{loginAdmin.response.body.$.access_token}}
