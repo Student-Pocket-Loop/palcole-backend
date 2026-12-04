@@ -6,6 +6,7 @@ import io.swagger.v3.oas.annotations.media.Content;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import io.swagger.v3.oas.annotations.responses.ApiResponses;
 import io.swagger.v3.oas.annotations.security.SecurityRequirement;
+import io.swagger.v3.oas.annotations.security.SecurityRequirements;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 import java.util.ArrayList;
@@ -91,6 +92,7 @@ public class ReviewController {
   @Operation(
       summary = "Consultar valoraciones de un usuario",
       description = "Devuelve las valoraciones recibidas por el usuario indicado.")
+  @SecurityRequirements()
   @GetMapping("/users/{revieweeId}")
   public ResponseEntity<List<ReviewDTO>> getReviewsForUser(
       @Parameter(description = "ID del usuario valorado", example = "1") @PathVariable

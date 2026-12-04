@@ -6,7 +6,7 @@ import org.springframework.web.bind.annotation.RestController;
 import org.vedruna.palcole.controller.MainController;
 import org.vedruna.palcole.controller.dto.MainDto;
 
-@CrossOrigin
+@CrossOrigin(origins = "http://localhost:4321")
 @RestController
 public class MainControllerImpl implements MainController {
 

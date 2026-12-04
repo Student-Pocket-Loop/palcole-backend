@@ -19,9 +19,9 @@ import org.vedruna.palcole.service.AuthService;
  * Controlador REST encargado de manejar todas las peticiones relacionadas con la autenticación y
  * gestión de usuarios (registro, login, obtener usuario actual).
  *
- * <p>Utiliza el path base "/auth" y permite peticiones de cualquier origen (debido a @CrossOrigin).
+ * <p>Utiliza el path base "/auth" y permite peticiones desde el frontend local.
  */
-@CrossOrigin
+@CrossOrigin(origins = "http://localhost:4321")
 @RestController
 @AllArgsConstructor
 public class AuthControllerImpl implements AuthController {

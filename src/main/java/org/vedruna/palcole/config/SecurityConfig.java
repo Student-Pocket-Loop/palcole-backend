@@ -1,5 +1,6 @@
 package org.vedruna.palcole.config;
 
+import java.util.List;
 import lombok.AllArgsConstructor;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
@@ -11,6 +12,9 @@ import org.springframework.security.config.annotation.web.configuration.EnableWe
 import org.springframework.security.config.http.SessionCreationPolicy;
 import org.springframework.security.web.SecurityFilterChain;
 import org.springframework.security.web.authentication.UsernamePasswordAuthenticationFilter;
+import org.springframework.web.cors.CorsConfiguration;
+import org.springframework.web.cors.CorsConfigurationSource;
+import org.springframework.web.cors.UrlBasedCorsConfigurationSource;
 import org.vedruna.palcole.filter.JwtAuthenticationFilter;
 
 /**
@@ -35,6 +39,18 @@ public class SecurityConfig {
    */
   private final AuthenticationProvider authProvider;
 
+  @Bean
+  CorsConfigurationSource corsConfigurationSource() {
+    CorsConfiguration configuration = new CorsConfiguration();
+    configuration.setAllowedOrigins(List.of("http://localhost:4321"));
+    configuration.setAllowedMethods(List.of("GET", "POST", "PUT", "DELETE", "OPTIONS"));
+    configuration.setAllowedHeaders(List.of("*"));
+
+    UrlBasedCorsConfigurationSource source = new UrlBasedCorsConfigurationSource();
+    source.registerCorsConfiguration("/**", configuration);
+    return source;
+  }
+
   /**
    * Define la cadena de filtros de seguridad (SecurityFilterChain) que interceptará todas las
    * peticiones HTTP.
@@ -50,6 +66,7 @@ public class SecurityConfig {
     return http
         // 1. Deshabilita la protección CSRF (necesario para APIs REST sin sesiones)
         .csrf(csrf -> csrf.disable())
+        .cors(cors -> cors.configurationSource(corsConfigurationSource()))
         // 2. Configura las reglas de autorización para las peticiones HTTP
         .authorizeHttpRequests(
             authReq ->
@@ -67,6 +84,9 @@ public class SecurityConfig {
                         "/api/v1/categories/**",
                         "/api/v1/promotions/**")
                     .permitAll() // Catálogo público de artículos, categorías y promociones
+                    .requestMatchers(
+                        HttpMethod.GET, "/api/v1/users/public/*", "/api/v1/reviews/users/*")
+                    .permitAll()
                     .requestMatchers("/error")
                     .permitAll()
                     // Cualquier otra petición requiere autenticación

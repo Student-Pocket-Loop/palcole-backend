@@ -42,7 +42,7 @@ import org.vedruna.palcole.infrastructure.adapters.inbound.dto.messages.UpdateMe
     name = "Messages",
     description = "Gestión de mensajes dentro de las conversaciones entre usuarios")
 @SecurityRequirement(name = "bearerAuth")
-@CrossOrigin
+@CrossOrigin(origins = "http://localhost:4321")
 @AllArgsConstructor
 @Validated
 @PreAuthorize("isAuthenticated()")

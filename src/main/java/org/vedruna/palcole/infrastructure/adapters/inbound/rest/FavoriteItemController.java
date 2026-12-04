@@ -39,7 +39,7 @@ import org.vedruna.palcole.infrastructure.adapters.inbound.dto.favouriteitem.Ins
     name = "Favorite Items",
     description = "Gestión de artículos académicos marcados como favoritos por los usuarios")
 @SecurityRequirement(name = "bearerAuth")
-@CrossOrigin
+@CrossOrigin(origins = "http://localhost:4321")
 @AllArgsConstructor
 @Validated
 @PreAuthorize("isAuthenticated()")
