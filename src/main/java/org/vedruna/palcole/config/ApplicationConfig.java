@@ -16,6 +16,7 @@ import org.vedruna.palcole.application.User.ChangePasswordUseCaseImpl;
 import org.vedruna.palcole.application.User.DeleteUserUseCaseImpl;
 import org.vedruna.palcole.application.User.NewUserUseCaseImpl;
 import org.vedruna.palcole.application.User.SelectAllUsersUseCaseImpl;
+import org.vedruna.palcole.application.User.SelectPublicUserProfileUseCaseImpl;
 import org.vedruna.palcole.application.User.SelectUserByIdUseCaseImpl;
 import org.vedruna.palcole.application.User.UpdateUserUseCaseImpl;
 import org.vedruna.palcole.application.academicItemImages.DeleteAcademicItemImageUseCaseImpl;
@@ -114,6 +115,7 @@ import org.vedruna.palcole.domain.ports.inbound.user.ChangePasswordUseCase;
 import org.vedruna.palcole.domain.ports.inbound.user.DeleteUserUseCase;
 import org.vedruna.palcole.domain.ports.inbound.user.NewUserUseCase;
 import org.vedruna.palcole.domain.ports.inbound.user.SelectAllUsersUseCase;
+import org.vedruna.palcole.domain.ports.inbound.user.SelectPublicUserProfileUseCase;
 import org.vedruna.palcole.domain.ports.inbound.user.SelectUserByIdUseCase;
 import org.vedruna.palcole.domain.ports.inbound.user.UpdateUserUseCase;
 import org.vedruna.palcole.domain.ports.outbound.AcademicItemImageStorage;
@@ -125,6 +127,7 @@ import org.vedruna.palcole.domain.ports.outbound.FavoritePromotionStorage;
 import org.vedruna.palcole.domain.ports.outbound.MarketplaceTransactionStorage;
 import org.vedruna.palcole.domain.ports.outbound.MessageStorage;
 import org.vedruna.palcole.domain.ports.outbound.PromotionStorage;
+import org.vedruna.palcole.domain.ports.outbound.PublicUserProfileStorage;
 import org.vedruna.palcole.domain.ports.outbound.ReviewStorage;
 import org.vedruna.palcole.domain.ports.outbound.RoleStorage;
 import org.vedruna.palcole.domain.ports.outbound.UserStorage;
@@ -258,6 +261,12 @@ public class ApplicationConfig {
   @Bean
   SelectUserByIdUseCase getSelectUserByIdUseCase(UserStorage userStorage) {
     return new SelectUserByIdUseCaseImpl(userStorage);
+  }
+
+  @Bean
+  SelectPublicUserProfileUseCase getSelectPublicUserProfileUseCase(
+      PublicUserProfileStorage publicUserProfileStorage) {
+    return new SelectPublicUserProfileUseCaseImpl(publicUserProfileStorage);
   }
 
   @Bean

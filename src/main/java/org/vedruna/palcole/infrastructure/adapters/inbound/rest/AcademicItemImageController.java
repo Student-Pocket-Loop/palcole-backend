@@ -31,7 +31,7 @@ import org.vedruna.palcole.infrastructure.adapters.inbound.converter.AcademicIte
 import org.vedruna.palcole.infrastructure.adapters.inbound.dto.academicItemImages.AcademicItemImageDTO;
 
 @Tag(name = "Academic Item Images", description = "Gestión de imágenes de artículos académicos")
-@CrossOrigin
+@CrossOrigin(origins = "http://localhost:4321")
 @AllArgsConstructor
 @Validated
 @RestController

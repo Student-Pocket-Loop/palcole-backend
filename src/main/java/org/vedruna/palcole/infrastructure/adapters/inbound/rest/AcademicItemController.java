@@ -50,7 +50,7 @@ import org.vedruna.palcole.infrastructure.adapters.inbound.dto.academicItems.Upd
 @Tag(
     name = "Academic Items",
     description = "Gestión de artículos académicos (libros, material escolar, apuntes, etc.)")
-@CrossOrigin
+@CrossOrigin(origins = "http://localhost:4321")
 @AllArgsConstructor
 @Validated
 @RestController

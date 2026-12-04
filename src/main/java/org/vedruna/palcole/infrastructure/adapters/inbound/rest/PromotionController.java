@@ -42,7 +42,7 @@ import org.vedruna.palcole.infrastructure.adapters.inbound.dto.promotions.Promot
 @Tag(
     name = "Promotions",
     description = "Gestión de promociones y descuentos disponibles en la plataforma")
-@CrossOrigin
+@CrossOrigin(origins = "http://localhost:4321")
 @AllArgsConstructor
 @Validated
 @RestController

@@ -39,7 +39,7 @@ import org.vedruna.palcole.infrastructure.adapters.inbound.dto.conversations.Ins
     name = "Conversations",
     description = "Gestión de conversaciones entre estudiantes sobre artículos académicos")
 @SecurityRequirement(name = "bearerAuth")
-@CrossOrigin
+@CrossOrigin(origins = "http://localhost:4321")
 @AllArgsConstructor
 @Validated
 @PreAuthorize("isAuthenticated()")

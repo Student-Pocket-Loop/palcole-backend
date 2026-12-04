@@ -42,7 +42,7 @@ import org.vedruna.palcole.infrastructure.adapters.inbound.dto.role.RoleDTO;
     description =
         "Gestión de roles y permisos de acceso del sistema (exclusivo para administradores)")
 @SecurityRequirement(name = "bearerAuth")
-@CrossOrigin
+@CrossOrigin(origins = "http://localhost:4321")
 @AllArgsConstructor
 @Validated
 @PreAuthorize("hasRole('ADMIN')")

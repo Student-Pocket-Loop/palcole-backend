@@ -41,7 +41,7 @@ import org.vedruna.palcole.infrastructure.adapters.inbound.dto.categories.Insert
 @Tag(
     name = "Categories",
     description = "Gestión de categorías académicas (libros, electrónica, material escolar, etc.)")
-@CrossOrigin
+@CrossOrigin(origins = "http://localhost:4321")
 @AllArgsConstructor
 @Validated
 @RestController
