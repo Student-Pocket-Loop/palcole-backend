@@ -1,6 +1,7 @@
 target/
-.git/
-.gitignore
-*.zip
-.idea/
-.vscode/
+.git
+.github
+.mvn
+*.http
+*.md
+.env

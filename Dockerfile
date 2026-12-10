@@ -1,26 +1,14 @@
-# syntax=docker/dockerfile:1
-
-# ---------- Etapa 1: compilación con Maven y JDK 25 ----------
-FROM maven:3.10-eclipse-temurin-25 AS build
-
+# Etapa 1: Compilación con Java 25 y Maven
+FROM maven:3.9-eclipse-temurin-25 AS build
 WORKDIR /app
-
 COPY pom.xml .
+RUN mvn dependency:go-offline
 COPY src ./src
+RUN mvn clean package -DskipTests
 
-# El proyecto necesita Java 25 (ver <java.version> del pom).
-RUN mvn -B -q clean package -Dmaven.test.skip=true
-
-# ---------- Etapa 2: ejecución con solo el JRE ----------
-FROM eclipse-temurin:25-jre
-
+# Etapa 2: Ejecución ligera con JRE 25
+FROM eclipse-temurin:25-jre-alpine
 WORKDIR /app
-
-COPY --from=build /app/target/*.jar /app/app.jar
-
-# Usuario sin privilegios (no es necesario que exista en /etc/passwd).
-USER 10001:10001
-
+COPY --from=build /app/target/*.jar app.jar
 EXPOSE 8080
-
-ENTRYPOINT ["java", "-jar", "/app/app.jar"]
+ENTRYPOINT ["java", "-XX:MaxRAMPercentage=75.0", "-jar", "app.jar"]

@@ -1,0 +1,8 @@
+spring:
+  datasource:
+    url: jdbc:mysql://demopalcole.mysql.database.azure.com:3306/palcole?sslMode=REQUIRED&serverTimezone=UTC
+    username: admiraz
+    password: PalCole12345
+
+cloudinary: 
+  url: ${CLOUDINARY_URL}
