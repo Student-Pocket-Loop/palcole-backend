@@ -1,7 +1,8 @@
 package org.vedruna.palcole.config;
 
+import java.util.Arrays;
 import java.util.List;
-import lombok.AllArgsConstructor;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.http.HttpMethod;
@@ -27,7 +28,6 @@ import org.vedruna.palcole.filter.JwtAuthenticationFilter;
 @Configuration
 @EnableWebSecurity
 @EnableMethodSecurity
-@AllArgsConstructor
 public class SecurityConfig {
 
   /** Filtro personalizado para procesar y validar JSON Web Tokens (JWT). */
@@ -39,10 +39,35 @@ public class SecurityConfig {
    */
   private final AuthenticationProvider authProvider;
 
+  /**
+   * Construye la configuración con el filtro JWT y el proveedor de autenticación.
+   *
+   * @param jwtAuthenticationFilter filtro que valida el token de acceso
+   * @param authProvider proveedor de autenticación de usuarios
+   */
+  public SecurityConfig(
+      JwtAuthenticationFilter jwtAuthenticationFilter, AuthenticationProvider authProvider) {
+    this.jwtAuthenticationFilter = jwtAuthenticationFilter;
+    this.authProvider = authProvider;
+  }
+
+  /**
+   * Orígenes autorizados para CORS, separados por comas.
+   *
+   * <p>Se puede configurar con la variable de entorno {@code APP_CORS_ALLOWED_ORIGINS}; si no se
+   * indica, solo se permite el entorno local de Astro.
+   */
+  @Value("${app.cors.allowed-origins:http://localhost:4321}")
+  private String allowedOrigins = "http://localhost:4321";
+
   @Bean
   CorsConfigurationSource corsConfigurationSource() {
     CorsConfiguration configuration = new CorsConfiguration();
-    configuration.setAllowedOrigins(List.of("http://localhost:4321"));
+    configuration.setAllowedOrigins(
+        Arrays.stream(allowedOrigins.split(","))
+            .map(String::trim)
+            .filter(origin -> !origin.isEmpty())
+            .toList());
     configuration.setAllowedMethods(List.of("GET", "POST", "PUT", "DELETE", "OPTIONS"));
     configuration.setAllowedHeaders(List.of("*"));
 
