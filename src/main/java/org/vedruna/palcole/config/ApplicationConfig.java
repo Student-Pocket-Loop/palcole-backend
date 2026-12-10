@@ -30,6 +30,7 @@ import org.vedruna.palcole.application.academicItems.DeleteAcademicItemUseCaseIm
 import org.vedruna.palcole.application.academicItems.NewAcademicItemUseCaseImpl;
 import org.vedruna.palcole.application.academicItems.SelectAcademicItemByIdUseCaseImpl;
 import org.vedruna.palcole.application.academicItems.SelectAllAcademicItemsUseCaseImpl;
+import org.vedruna.palcole.application.academicItems.SelectAvailableAcademicItemsUseCaseImpl;
 import org.vedruna.palcole.application.academicItems.UpdateAcademicItemUseCaseImpl;
 import org.vedruna.palcole.application.categories.DeleteCategoryUseCaseImpl;
 import org.vedruna.palcole.application.categories.NewCategoryUseCaseImpl;
@@ -76,6 +77,7 @@ import org.vedruna.palcole.domain.ports.inbound.academicItems.DeleteAcademicItem
 import org.vedruna.palcole.domain.ports.inbound.academicItems.NewAcademicItemUseCase;
 import org.vedruna.palcole.domain.ports.inbound.academicItems.SelectAcademicItemByIdUseCase;
 import org.vedruna.palcole.domain.ports.inbound.academicItems.SelectAllAcademicItemsUseCase;
+import org.vedruna.palcole.domain.ports.inbound.academicItems.SelectAvailableAcademicItemsUseCase;
 import org.vedruna.palcole.domain.ports.inbound.academicItems.UpdateAcademicItemUseCase;
 import org.vedruna.palcole.domain.ports.inbound.categories.DeleteCategoryUseCase;
 import org.vedruna.palcole.domain.ports.inbound.categories.NewCategoryUseCase;
@@ -377,6 +379,12 @@ public class ApplicationConfig {
   SelectAllAcademicItemsUseCase getSelectAllAcademicItemsUseCase(
       AcademicItemStorage academicItemStorage) {
     return new SelectAllAcademicItemsUseCaseImpl(academicItemStorage);
+  }
+
+  @Bean
+  SelectAvailableAcademicItemsUseCase getSelectAvailableAcademicItemsUseCase(
+      AcademicItemStorage academicItemStorage) {
+    return new SelectAvailableAcademicItemsUseCaseImpl(academicItemStorage);
   }
 
   @Bean

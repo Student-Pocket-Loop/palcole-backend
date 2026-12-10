@@ -43,12 +43,14 @@ import org.vedruna.palcole.domain.ports.inbound.academicItemImages.NewAcademicIt
 import org.vedruna.palcole.domain.ports.inbound.academicItems.NewAcademicItemUseCase;
 import org.vedruna.palcole.domain.ports.inbound.academicItems.SelectAcademicItemByIdUseCase;
 import org.vedruna.palcole.domain.ports.inbound.academicItems.SelectAllAcademicItemsUseCase;
+import org.vedruna.palcole.domain.ports.inbound.academicItems.SelectAvailableAcademicItemsUseCase;
 import org.vedruna.palcole.domain.ports.inbound.academicItems.UpdateAcademicItemUseCase;
 import org.vedruna.palcole.infrastructure.adapters.inbound.converter.AcademicItemImageUploadConverter;
 import org.vedruna.palcole.infrastructure.adapters.inbound.converter.AcademicItemInConverter;
 import org.vedruna.palcole.infrastructure.adapters.inbound.dto.academicItems.AcademicItemDTO;
 import org.vedruna.palcole.infrastructure.adapters.inbound.dto.academicItems.InsertAcademicItemDTO;
 import org.vedruna.palcole.infrastructure.adapters.inbound.dto.academicItems.UpdateAcademicItemDTO;
+import org.vedruna.palcole.persistance.model.UserEntity;
 
 @ExtendWith(MockitoExtension.class)
 class AcademicItemControllerTest {
@@ -60,6 +62,8 @@ class AcademicItemControllerTest {
   @Mock private DeleteAcademicItemWithImagesUseCase deleteAcademicItemWithImagesUseCase;
 
   @Mock private SelectAllAcademicItemsUseCase selectAllAcademicItemsUseCase;
+
+  @Mock private SelectAvailableAcademicItemsUseCase selectAvailableAcademicItemsUseCase;
 
   @Mock private SelectAcademicItemByIdUseCase selectAcademicItemByIdUseCase;
 
@@ -216,6 +220,95 @@ class AcademicItemControllerTest {
 
     assertEquals("Propiedad de ordenación inválida", ex.getMessage());
     verify(academicItemInConverter, never()).toAcademicItemsPage(any(), any());
+  }
+
+  @Test
+  @DisplayName("Test controlador getExpecificAcademicItems Ok (usuario autenticado)")
+  void getExpecificAcademicItemsAuthenticatedOkTest() {
+
+    // INPUT
+    Pageable pageableInput = PageRequest.of(0, 10);
+    AcademicItemSearchCriteria searchCriteria = new AcademicItemSearchCriteria();
+    UserEntity currentUser = new UserEntity();
+    currentUser.setUserId(7);
+
+    // ESPERADO
+    List<AcademicItemDTO> lista = List.of(crearAcademicItemDTO(2, "Libro de Matemáticas"));
+    Page<AcademicItemDTO> pageEsperado = new PageImpl<>(lista, PageRequest.of(0, 10), 1);
+
+    // MOCKS
+    PageableModel pageableModelMock = new PageableModel(0, 10, "UNSORTED");
+    PageModel<AcademicItem> pageModelMock =
+        new PageModel<>(List.of(crearAcademicItem(2, "Libro de Matemáticas")), 1, 1, 1, 10, 0);
+
+    when(academicItemInConverter.toPageableModel(pageableInput)).thenReturn(pageableModelMock);
+    when(selectAvailableAcademicItemsUseCase.selectAvailableAcademicItems(
+            pageableModelMock, searchCriteria, 7))
+        .thenReturn(pageModelMock);
+    when(academicItemInConverter.toAcademicItemsPage(pageModelMock, pageableModelMock))
+        .thenReturn(pageEsperado);
+
+    // EJECUCIÓN
+    ResponseEntity<Page<AcademicItemDTO>> res =
+        academicItemController.getExpecificAcademicItems(
+            pageableInput, searchCriteria, currentUser);
+
+    // VALIDACIONES
+    assertAll(
+        () -> {
+          assertNotNull(res);
+          assertEquals(HttpStatus.OK, res.getStatusCode());
+          assertEquals(pageEsperado, res.getBody());
+        });
+    verify(selectAvailableAcademicItemsUseCase)
+        .selectAvailableAcademicItems(pageableModelMock, searchCriteria, 7);
+  }
+
+  @Test
+  @DisplayName("Test controlador getExpecificAcademicItems Ok (visitante)")
+  void getExpecificAcademicItemsAnonymousOkTest() {
+
+    // INPUT
+    Pageable pageableInput = PageRequest.of(0, 10);
+    AcademicItemSearchCriteria searchCriteria = new AcademicItemSearchCriteria();
+
+    // ESPERADO
+    Page<AcademicItemDTO> pageEsperado =
+        new PageImpl<>(
+            List.of(
+                crearAcademicItemDTO(1, "Calculadora"),
+                crearAcademicItemDTO(2, "Libro de Matemáticas")),
+            PageRequest.of(0, 10),
+            2);
+
+    // MOCKS
+    PageableModel pageableModelMock = new PageableModel(0, 10, "UNSORTED");
+    PageModel<AcademicItem> pageModelMock =
+        new PageModel<>(
+            List.of(
+                crearAcademicItem(1, "Calculadora"), crearAcademicItem(2, "Libro de Matemáticas")),
+            2,
+            1,
+            2,
+            10,
+            0);
+
+    when(academicItemInConverter.toPageableModel(pageableInput)).thenReturn(pageableModelMock);
+    when(selectAvailableAcademicItemsUseCase.selectAvailableAcademicItems(
+            pageableModelMock, searchCriteria, null))
+        .thenReturn(pageModelMock);
+    when(academicItemInConverter.toAcademicItemsPage(pageModelMock, pageableModelMock))
+        .thenReturn(pageEsperado);
+
+    // EJECUCIÓN
+    ResponseEntity<Page<AcademicItemDTO>> res =
+        academicItemController.getExpecificAcademicItems(pageableInput, searchCriteria, null);
+
+    // VALIDACIONES
+    assertEquals(HttpStatus.OK, res.getStatusCode());
+    assertEquals(pageEsperado, res.getBody());
+    verify(selectAvailableAcademicItemsUseCase)
+        .selectAvailableAcademicItems(pageableModelMock, searchCriteria, null);
   }
 
   @Test

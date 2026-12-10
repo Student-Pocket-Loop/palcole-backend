@@ -10,6 +10,11 @@ public interface AcademicItemStorage {
   PageModel<AcademicItem> selectAllAcademicItems(
       PageableModel pageableModel, AcademicItemSearchCriteria searchCriteria);
 
+  PageModel<AcademicItem> selectAvailableAcademicItems(
+      PageableModel pageableModel,
+      AcademicItemSearchCriteria searchCriteria,
+      Integer excludedStudentId);
+
   AcademicItem findAcademicItemById(Integer itemId);
 
   AcademicItem updateAcademicItem(Integer itemId, AcademicItem newAcademicItem);

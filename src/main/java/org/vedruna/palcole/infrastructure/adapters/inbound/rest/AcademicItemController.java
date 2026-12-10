@@ -20,6 +20,7 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.CrossOrigin;
 import org.springframework.web.bind.annotation.DeleteMapping;
@@ -40,12 +41,14 @@ import org.vedruna.palcole.domain.ports.inbound.academicItemImages.NewAcademicIt
 import org.vedruna.palcole.domain.ports.inbound.academicItems.NewAcademicItemUseCase;
 import org.vedruna.palcole.domain.ports.inbound.academicItems.SelectAcademicItemByIdUseCase;
 import org.vedruna.palcole.domain.ports.inbound.academicItems.SelectAllAcademicItemsUseCase;
+import org.vedruna.palcole.domain.ports.inbound.academicItems.SelectAvailableAcademicItemsUseCase;
 import org.vedruna.palcole.domain.ports.inbound.academicItems.UpdateAcademicItemUseCase;
 import org.vedruna.palcole.infrastructure.adapters.inbound.converter.AcademicItemImageUploadConverter;
 import org.vedruna.palcole.infrastructure.adapters.inbound.converter.AcademicItemInConverter;
 import org.vedruna.palcole.infrastructure.adapters.inbound.dto.academicItems.AcademicItemDTO;
 import org.vedruna.palcole.infrastructure.adapters.inbound.dto.academicItems.InsertAcademicItemDTO;
 import org.vedruna.palcole.infrastructure.adapters.inbound.dto.academicItems.UpdateAcademicItemDTO;
+import org.vedruna.palcole.persistance.model.UserEntity;
 
 @Tag(
     name = "Academic Items",
@@ -61,6 +64,7 @@ public class AcademicItemController {
   private final NewAcademicItemWithImagesUseCase newAcademicItemWithImagesUseCase;
   private final DeleteAcademicItemWithImagesUseCase deleteAcademicItemWithImagesUseCase;
   private final SelectAllAcademicItemsUseCase selectAllAcademicItemsUseCase;
+  private final SelectAvailableAcademicItemsUseCase selectAvailableAcademicItemsUseCase;
   private final SelectAcademicItemByIdUseCase selectAcademicItemByIdUseCase;
   private final UpdateAcademicItemUseCase updateAcademicItemUseCase;
   private final AcademicItemInConverter academicItemInConverter;
@@ -89,6 +93,36 @@ public class AcademicItemController {
     return ResponseEntity.ok(
         academicItemInConverter.toAcademicItemsPage(
             selectAllAcademicItemsUseCase.selectAllAcademicItems(pageableModel, searchCriteria),
+            pageableModel));
+  }
+
+  @Operation(
+      summary = "Explorar artículos académicos disponibles (paginado)",
+      description =
+          "Devuelve una página con los artículos académicos disponibles en el catálogo. Solo se incluyen artículos con saleStatus = DISPONIBLE; los estados RESERVADO y ENTREGADO se excluyen siempre. Si la petición incluye un JWT válido, también se excluyen los artículos publicados por el usuario autenticado. Los visitantes no autenticados obtienen todo el catálogo disponible. Permite paginación, ordenación y filtros opcionales por precio y categoría; el parámetro saleStatus se ignora porque este endpoint fuerza DISPONIBLE.")
+  @ApiResponses(
+      value = {
+        @ApiResponse(
+            responseCode = "200",
+            description =
+                "Lista paginada de artículos disponibles recuperada correctamente. El contenido depende del usuario autenticado, por lo que cada usuario puede recibir una página distinta."),
+        @ApiResponse(
+            responseCode = "400",
+            description = "Parámetros de paginación u ordenación inválidos",
+            content = @Content)
+      })
+  @SecurityRequirements()
+  @GetMapping("/explore")
+  public ResponseEntity<Page<AcademicItemDTO>> getExpecificAcademicItems(
+      @ParameterObject Pageable pageable,
+      @ParameterObject AcademicItemSearchCriteria searchCriteria,
+      @Parameter(hidden = true) @AuthenticationPrincipal UserEntity currentUser) {
+    PageableModel pageableModel = academicItemInConverter.toPageableModel(pageable);
+    Integer currentUserId = currentUser != null ? currentUser.getUserId() : null;
+    return ResponseEntity.ok(
+        academicItemInConverter.toAcademicItemsPage(
+            selectAvailableAcademicItemsUseCase.selectAvailableAcademicItems(
+                pageableModel, searchCriteria, currentUserId),
             pageableModel));
   }
 
