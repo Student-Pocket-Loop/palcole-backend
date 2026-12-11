@@ -14,6 +14,10 @@ import lombok.Data;
 import lombok.EqualsAndHashCode;
 import lombok.ToString;
 
+/**
+ * Entidad JPA que representa una imagen asociada a un artículo académico en la tabla {@code
+ * academic_item_images}.
+ */
 @Data
 @Entity
 @Table(

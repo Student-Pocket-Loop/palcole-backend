@@ -22,13 +22,28 @@ import org.vedruna.palcole.domain.model.enums.ListingType;
 import org.vedruna.palcole.domain.model.enums.SaleStatus;
 import org.vedruna.palcole.domain.ports.outbound.AcademicItemStorage;
 
+/**
+ * Tests unitarios de {@link NewAcademicItemUseCaseImpl}.
+ *
+ * <p>Cubren la creación de artículos académicos en la capa de aplicación, incluyendo la aplicación
+ * de valores por defecto, con un mock de {@link AcademicItemStorage}.
+ */
 @ExtendWith(MockitoExtension.class)
 class NewAcademicItemUseCaseImplTest {
 
+  /** Mock del puerto de salida de persistencia de artículos académicos. */
   @Mock private AcademicItemStorage academicItemStorage;
 
+  /** Caso de uso bajo prueba, con el mock anterior inyectado. */
   @InjectMocks private NewAcademicItemUseCaseImpl newAcademicItemUseCaseImpl;
 
+  /**
+   * Crea un artículo académico de prueba con los valores indicados.
+   *
+   * @param itemId identificador del artículo (nulo si aún no está persistido)
+   * @param title título del artículo
+   * @return artículo con estudiante y categoría 1, precio 10.00 y estado disponible
+   */
   private AcademicItem crearAcademicItem(Integer itemId, String title) {
     AcademicItem o = new AcademicItem();
     o.setItemId(itemId);
@@ -44,6 +59,12 @@ class NewAcademicItemUseCaseImplTest {
     return o;
   }
 
+  /**
+   * Verifica que el artículo se crea correctamente.
+   *
+   * <p>Entrada: artículo sin id "Calculadora". El mock devuelve el artículo persistido con id 3; se
+   * comprueba que el resultado coincide y tiene fecha de publicación.
+   */
   @Test
   @DisplayName("Test caso de uso newAcademicItem Ok")
   void newAcademicItemOkTest() {
@@ -73,6 +94,13 @@ class NewAcademicItemUseCaseImplTest {
     verify(academicItemStorage).insertAcademicItem(newAcademicItemInput);
   }
 
+  /**
+   * Verifica el caso de error por conflicto de integridad al insertar.
+   *
+   * <p>Entrada: artículo sin id "Calculadora". El mock lanza {@link
+   * DataIntegrityViolationException} con el mensaje "Conflicto con los datos existentes", que se
+   * propaga y se verifica como no nulo.
+   */
   @Test
   @DisplayName("Test caso de uso newAcademicItem Ko")
   void newAcademicItemKoTest() {
@@ -94,6 +122,12 @@ class NewAcademicItemUseCaseImplTest {
     verify(academicItemStorage).insertAcademicItem(newAcademicItemInput);
   }
 
+  /**
+   * Verifica que se aplican los valores por defecto antes de persistir.
+   *
+   * <p>Entrada: artículo con precio y tipo de publicación nulos, estado ENTREGADO y fecha de
+   * publicación nula. Se espera precio cero, tipo VENTA, estado DISPONIBLE y fecha asignada.
+   */
   @Test
   @DisplayName("Test caso de uso newAcademicItem aplica valores por defecto")
   void newAcademicItemDefaultsTest() {

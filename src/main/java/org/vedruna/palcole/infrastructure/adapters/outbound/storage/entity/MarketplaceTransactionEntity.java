@@ -19,6 +19,10 @@ import lombok.ToString;
 import org.vedruna.palcole.domain.model.enums.MarketplaceTransactionStatus;
 import org.vedruna.palcole.persistance.model.UserEntity;
 
+/**
+ * Entidad JPA que representa una transacción del marketplace en la tabla {@code
+ * marketplace_transactions}.
+ */
 @Data
 @Entity
 @Table(name = "marketplace_transactions")

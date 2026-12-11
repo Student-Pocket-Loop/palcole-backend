@@ -25,6 +25,10 @@ import org.vedruna.palcole.service.impl.JwtServiceImpl;
  * JSON Web Token (JWT) de ACCESO en la cabecera Authorization. Si el Access Token es válido,
  * establece la autenticación en el SecurityContext, incluyendo las authorities (roles) cargadas
  * dinámicamente desde la base de datos.
+ *
+ * <p>Al extender {@link OncePerRequestFilter} se garantiza que la validación se ejecute una sola
+ * vez por petición. Si el token falta o es inválido, el filtro no autentica y deja que la cadena de
+ * seguridad decida si el recurso es público o requiere autenticación.
  */
 @Component
 @AllArgsConstructor
@@ -43,9 +47,16 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
   /**
    * Lógica principal del filtro que se ejecuta en cada solicitud.
    *
+   * <p>Extrae el token de la cabecera {@code Authorization}, obtiene el username de su subject,
+   * carga el usuario y, si el token es válido, registra la autenticación con sus roles en el
+   * contexto de seguridad. Los errores de token o de usuario se registran en el log y la petición
+   * continúa sin autenticación.
+   *
    * @param request La solicitud HTTP entrante.
    * @param response La respuesta HTTP saliente.
    * @param filterChain La cadena de filtros para invocar al siguiente filtro.
+   * @throws ServletException si se produce un error en el procesamiento del filtro.
+   * @throws IOException si se produce un error de entrada/salida al continuar la cadena.
    */
   @Override
   protected void doFilterInternal(
@@ -117,6 +128,9 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
 
   /**
    * Método auxiliar para extraer el token JWT de la cabecera 'Authorization'.
+   *
+   * <p>Se espera el formato {@code Authorization: Bearer <token>}. Si la cabecera no existe, está
+   * vacía o no usa el prefijo Bearer, se devuelve {@code null}.
    *
    * @param request La solicitud HTTP.
    * @return El token JWT sin el prefijo "Bearer ", o null si no se encuentra.

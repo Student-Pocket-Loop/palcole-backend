@@ -16,13 +16,27 @@ import org.mockito.junit.jupiter.MockitoExtension;
 import org.vedruna.palcole.domain.exception.favoriteItems.FavoriteItemNotFoundException;
 import org.vedruna.palcole.domain.ports.outbound.FavoriteItemStorage;
 
+/**
+ * Tests unitarios de {@link DeleteFavoriteItemUseCaseImpl}.
+ *
+ * <p>Cubren el borrado de artículos favoritos en la capa de aplicación, usando un mock del puerto
+ * de salida {@link FavoriteItemStorage}.
+ */
 @ExtendWith(MockitoExtension.class)
 class DeleteFavoriteItemUseCaseImplTest {
 
+  /** Mock del puerto de salida de persistencia de artículos favoritos. */
   @Mock private FavoriteItemStorage favoriteItemStorage;
 
+  /** Caso de uso bajo prueba, con el mock anterior inyectado. */
   @InjectMocks private DeleteFavoriteItemUseCaseImpl deleteFavoriteItemUseCaseImpl;
 
+  /**
+   * Verifica que el borrado se completa sin excepciones cuando el favorito existe.
+   *
+   * <p>Entrada: usuario 1 y artículo 10. El mock no lanza error y se comprueba que se invoca una
+   * única vez con la clave indicada.
+   */
   @Test
   @DisplayName("Test caso de uso deleteFavoriteItem Ok")
   void deleteFavoriteItemOkTest() {
@@ -40,6 +54,12 @@ class DeleteFavoriteItemUseCaseImplTest {
     verify(favoriteItemStorage).deleteFavoriteItem(userIdInput, itemIdInput);
   }
 
+  /**
+   * Verifica el caso de error cuando el favorito a borrar no existe.
+   *
+   * <p>Entrada: usuario 99 y artículo 98. El mock lanza {@link FavoriteItemNotFoundException} y se
+   * comprueba el mensaje "No se encuentra el favorito de artículo con userId: 99 e itemId: 98".
+   */
   @Test
   @DisplayName("Test caso de uso deleteFavoriteItem Ko")
   void deleteFavoriteItemKoTest() {

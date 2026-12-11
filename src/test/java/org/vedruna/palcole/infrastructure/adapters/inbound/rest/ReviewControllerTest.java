@@ -28,6 +28,7 @@ import org.vedruna.palcole.infrastructure.adapters.inbound.dto.reviews.CreateRev
 import org.vedruna.palcole.infrastructure.adapters.inbound.dto.reviews.ReviewDTO;
 import org.vedruna.palcole.persistance.model.UserEntity;
 
+/** Tests unitarios de {@link ReviewController}, controlador REST para reseñas. */
 @ExtendWith(MockitoExtension.class)
 class ReviewControllerTest {
 
@@ -44,12 +45,25 @@ class ReviewControllerTest {
 
   @InjectMocks private ReviewController reviewController;
 
+  /**
+   * Crea una entidad de usuario con el identificador indicado.
+   *
+   * @param userId identificador del usuario
+   * @return entidad de usuario para pruebas
+   */
   private UserEntity createUser(Integer userId) {
     UserEntity user = new UserEntity();
     user.setUserId(userId);
     return user;
   }
 
+  /**
+   * Crea un modelo de dominio de reseña para pruebas.
+   *
+   * @param reviewId identificador de la reseña
+   * @param rating puntuación de la reseña
+   * @return reseña de dominio configurada
+   */
   private Review createReview(Integer reviewId, Integer rating) {
     Review review = new Review();
     review.setReviewId(reviewId);
@@ -62,6 +76,13 @@ class ReviewControllerTest {
     return review;
   }
 
+  /**
+   * Crea un DTO de reseña para pruebas.
+   *
+   * @param reviewId identificador de la reseña
+   * @param rating puntuación de la reseña
+   * @return DTO de reseña configurado
+   */
   private ReviewDTO createDto(Integer reviewId, Integer rating) {
     ReviewDTO dto = new ReviewDTO();
     dto.setReviewId(reviewId);
@@ -74,6 +95,7 @@ class ReviewControllerTest {
     return dto;
   }
 
+  /** Comprueba que {@code getAllReviews} devuelve los resultados paginados. */
   @Test
   void getAllReviewsReturnsPaginatedResults() {
     var pageable = PageRequest.of(0, 10);
@@ -92,6 +114,10 @@ class ReviewControllerTest {
     verify(reviewUseCase).selectAllReviews(pageableModel);
   }
 
+  /**
+   * Comprueba que {@code createReview} utiliza al usuario autenticado como autor y devuelve HTTP
+   * 201.
+   */
   @Test
   void createReviewUsesAuthenticatedReviewerAndReturnsCreated() {
     CreateReviewDTO input = new CreateReviewDTO();
@@ -112,6 +138,7 @@ class ReviewControllerTest {
     verify(reviewUseCase).createReview(TRANSACTION_ID, 5, "Buena experiencia", REVIEWER_ID);
   }
 
+  /** Comprueba que {@code createReview} propaga los errores del caso de uso. */
   @Test
   void createReviewPropagatesUseCaseErrors() {
     CreateReviewDTO input = new CreateReviewDTO();
@@ -129,6 +156,7 @@ class ReviewControllerTest {
     assertEquals("Pedido pendiente", exception.getMessage());
   }
 
+  /** Comprueba que {@code getReviewsForUser} convierte las reseñas y gestiona listas vacías. */
   @Test
   void getReviewsForUserConvertsReviewsAndHandlesEmptyResults() {
     Review first = createReview(REVIEW_ID, 5);
@@ -149,6 +177,7 @@ class ReviewControllerTest {
     assertEquals(List.of(), reviewController.getReviewsForUser(OTHER_USER_ID).getBody());
   }
 
+  /** Comprueba que {@code getReviewById} devuelve la reseña solicitada. */
   @Test
   void getReviewByIdReturnsReview() {
     Review review = createReview(REVIEW_ID, 5);
@@ -163,6 +192,7 @@ class ReviewControllerTest {
     verify(reviewUseCase).findReviewById(REVIEW_ID);
   }
 
+  /** Comprueba que {@code getReviewById} propaga la excepción cuando la reseña no existe. */
   @Test
   void getReviewByIdPropagatesNotFound() {
     when(reviewUseCase.findReviewById(REVIEW_ID))
@@ -174,6 +204,7 @@ class ReviewControllerTest {
     assertEquals("Valoración no encontrada", exception.getMessage());
   }
 
+  /** Comprueba que {@code deleteReview} elimina la reseña y devuelve HTTP 204. */
   @Test
   void deleteReviewReturnsNoContent() {
     doNothing().when(reviewUseCase).deleteReview(REVIEW_ID);
@@ -184,6 +215,7 @@ class ReviewControllerTest {
     verify(reviewUseCase).deleteReview(REVIEW_ID);
   }
 
+  /** Comprueba que {@code deleteReview} propaga los fallos del caso de uso. */
   @Test
   void deleteReviewPropagatesFailures() {
     doThrow(new IllegalStateException("Valoración no encontrada"))

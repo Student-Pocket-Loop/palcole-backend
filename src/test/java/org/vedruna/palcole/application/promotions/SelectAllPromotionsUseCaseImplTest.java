@@ -22,13 +22,28 @@ import org.vedruna.palcole.domain.modelutils.PageableModel;
 import org.vedruna.palcole.domain.modelutils.PromotionSearchCriteria;
 import org.vedruna.palcole.domain.ports.outbound.PromotionStorage;
 
+/**
+ * Tests unitarios de {@link SelectAllPromotionsUseCaseImpl}.
+ *
+ * <p>Cubren el listado paginado de promociones con criterios de búsqueda, usando un mock del puerto
+ * de salida {@link PromotionStorage}.
+ */
 @ExtendWith(MockitoExtension.class)
 class SelectAllPromotionsUseCaseImplTest {
 
+  /** Mock del puerto de salida de persistencia de promociones. */
   @Mock private PromotionStorage promotionStorage;
 
+  /** Caso de uso bajo prueba, con el mock anterior inyectado. */
   @InjectMocks private SelectAllPromotionsUseCaseImpl selectAllPromotionsUseCaseImpl;
 
+  /**
+   * Crea una promoción de prueba con los valores indicados.
+   *
+   * @param promotionId identificador de la promoción
+   * @param title título de la promoción
+   * @return promoción con precio original 20.00, descuento del 25 % y código VUELTA25
+   */
   private Promotion crearPromotion(Integer promotionId, String title) {
     Promotion o = new Promotion();
     o.setPromotionId(promotionId);
@@ -44,6 +59,12 @@ class SelectAllPromotionsUseCaseImplTest {
     return o;
   }
 
+  /**
+   * Verifica que se devuelve la página de promociones según los criterios de búsqueda.
+   *
+   * <p>Entrada: página 0 de 10 elementos sin orden y criterios vacíos. El mock devuelve dos
+   * promociones y se validan tamaño, total de elementos e igualdad con la esperada.
+   */
   @Test
   @DisplayName("Test caso de uso selectAllPromotions Ok")
   void selectAllPromotionsOkTest() {
@@ -76,6 +97,12 @@ class SelectAllPromotionsUseCaseImplTest {
     verify(promotionStorage).selectAllPromotions(pageableInput, searchCriteria);
   }
 
+  /**
+   * Verifica el caso de error ante una propiedad de ordenación no válida.
+   *
+   * <p>Entrada: orden "inexistente: ASC". El mock lanza {@link IllegalArgumentException} con el
+   * mensaje "Propiedad de ordenación inválida", que se propaga al llamador.
+   */
   @Test
   @DisplayName("Test caso de uso selectAllPromotions Ko")
   void selectAllPromotionsKoTest() {

@@ -39,6 +39,7 @@ import org.vedruna.palcole.infrastructure.adapters.inbound.converter.RoleInConve
 import org.vedruna.palcole.infrastructure.adapters.inbound.dto.role.InsertRoleDTO;
 import org.vedruna.palcole.infrastructure.adapters.inbound.dto.role.RoleDTO;
 
+/** Tests unitarios de {@link RoleController}, controlador REST para roles. */
 @ExtendWith(MockitoExtension.class)
 class RoleControllerTest {
 
@@ -56,6 +57,13 @@ class RoleControllerTest {
 
   @InjectMocks private RoleController roleController;
 
+  /**
+   * Crea un rol de dominio para pruebas.
+   *
+   * @param roleId identificador del rol
+   * @param name nombre del rol
+   * @return rol de dominio configurado
+   */
   private Role crearRole(Integer roleId, String name) {
     Role role = new Role();
     role.setRoleId(roleId);
@@ -63,6 +71,13 @@ class RoleControllerTest {
     return role;
   }
 
+  /**
+   * Crea un DTO de rol para pruebas.
+   *
+   * @param roleId identificador del rol
+   * @param name nombre del rol
+   * @return DTO de rol configurado
+   */
   private RoleDTO crearRoleDTO(Integer roleId, String name) {
     RoleDTO dto = new RoleDTO();
     dto.setRoleId(roleId);
@@ -70,12 +85,19 @@ class RoleControllerTest {
     return dto;
   }
 
+  /**
+   * Crea un DTO de alta de rol para pruebas.
+   *
+   * @param name nombre del rol
+   * @return DTO de inserción configurado
+   */
   private InsertRoleDTO crearInsertRoleDTO(String name) {
     InsertRoleDTO dto = new InsertRoleDTO();
     dto.setName(name);
     return dto;
   }
 
+  /** Comprueba que {@code getAll} devuelve la página de roles correctamente. */
   @Test
   @DisplayName("Test controlador getAll Ok")
   void getAllOkTest() {
@@ -125,6 +147,7 @@ class RoleControllerTest {
         });
   }
 
+  /** Comprueba que {@code getAll} propaga la excepción ante una ordenación inválida. */
   @Test
   @DisplayName("Test controlador getAll Ko")
   void getAllKoTest() {
@@ -148,6 +171,7 @@ class RoleControllerTest {
     verify(roleInConverter, never()).toRolesPage(any(), any());
   }
 
+  /** Comprueba que {@code insertIntoRole} crea un rol y devuelve HTTP 201. */
   @Test
   @DisplayName("Test controlador insertIntoRole Ok")
   void insertIntoRoleOkTest() {
@@ -182,6 +206,7 @@ class RoleControllerTest {
         });
   }
 
+  /** Comprueba que {@code insertIntoRole} propaga la excepción cuando falla la creación. */
   @Test
   @DisplayName("Test controlador insertIntoRole Ko")
   void insertIntoRoleKoTest() {
@@ -205,6 +230,7 @@ class RoleControllerTest {
     verify(roleInConverter, never()).toDto(any(Role.class));
   }
 
+  /** Comprueba que {@code getRoleById} devuelve el rol solicitado cuando existe. */
   @Test
   @DisplayName("Test controlador getRoleById Ok")
   void getRoleByIdOkTest() {
@@ -236,6 +262,7 @@ class RoleControllerTest {
         });
   }
 
+  /** Comprueba que {@code getRoleById} propaga la excepción cuando el rol no existe. */
   @Test
   @DisplayName("Test controlador getRoleById Ko")
   void getRoleByIdKoTest() {
@@ -255,6 +282,7 @@ class RoleControllerTest {
     verify(roleInConverter, never()).toDto(any(Role.class));
   }
 
+  /** Comprueba que {@code updateRole} actualiza el rol y devuelve el DTO resultante. */
   @Test
   @DisplayName("Test controlador updateRole Ok")
   void updateRoleOkTest() {
@@ -290,6 +318,7 @@ class RoleControllerTest {
         });
   }
 
+  /** Comprueba que {@code updateRole} propaga la excepción cuando falla la actualización. */
   @Test
   @DisplayName("Test controlador updateRole Ko")
   void updateRoleKoTest() {
@@ -315,6 +344,7 @@ class RoleControllerTest {
     verify(roleInConverter, never()).toDto(any(Role.class));
   }
 
+  /** Comprueba que {@code deleteRole} elimina el rol y devuelve HTTP 204. */
   @Test
   @DisplayName("Test controlador deleteRole Ok")
   void deleteRoleOkTest() {
@@ -342,6 +372,7 @@ class RoleControllerTest {
     verify(deleteRoleUseCase).deleteRole(roleIdInput);
   }
 
+  /** Comprueba que {@code deleteRole} propaga la excepción cuando el rol no existe. */
   @Test
   @DisplayName("Test controlador deleteRole Ko")
   void deleteRoleKoTest() {

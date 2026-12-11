@@ -139,10 +139,12 @@ import org.vedruna.palcole.persistance.repository.UserRepository;
 
 /**
  * Clase de configuración principal para definir los Beans relacionados con la seguridad de la
- * aplicación (Spring Security).
+ * aplicación (Spring Security) y con los casos de uso de la arquitectura hexagonal.
  *
  * <p>Es responsable de configurar el gestor de autenticación, el proveedor de autenticación, el
- * servicio de detalles de usuario y el codificador de contraseñas.
+ * servicio de detalles de usuario y el codificador de contraseñas. Además, actúa como punto de
+ * ensamblaje entre los puertos de entrada (casos de uso) y sus implementaciones, inyectando los
+ * puertos de salida (storages) correspondientes.
  */
 @Configuration
 @ConfigurationPropertiesScan
@@ -222,127 +224,292 @@ public class ApplicationConfig {
     return new BCryptPasswordEncoder();
   }
 
+  /**
+   * Define el bean del caso de uso {@link NewRoleUseCase}, encargado de crear nuevos roles.
+   *
+   * @param roleStorage almacén de persistencia de roles utilizado por el caso de uso.
+   * @return implementación de {@link NewRoleUseCase}.
+   */
   @Bean
   NewRoleUseCase getNewRoleUseCase(RoleStorage roleStorage) {
     return new NewRoleUseCaseImpl(roleStorage);
   }
 
+  /**
+   * Define el bean del caso de uso {@link SelectAllRolesUseCase}, encargado de listar los roles.
+   *
+   * @param roleStorage almacén de persistencia de roles utilizado por el caso de uso.
+   * @return implementación de {@link SelectAllRolesUseCase}.
+   */
   @Bean
   SelectAllRolesUseCase getSelectAllRolesUseCase(RoleStorage roleStorage) {
     return new SelectAllRolesUseCaseImpl(roleStorage);
   }
 
+  /**
+   * Define el bean del caso de uso {@link DeleteRoleUseCase}, encargado de eliminar roles.
+   *
+   * @param roleStorage almacén de persistencia de roles utilizado por el caso de uso.
+   * @return implementación de {@link DeleteRoleUseCase}.
+   */
   @Bean
   DeleteRoleUseCase getDeleteRoleUseCase(RoleStorage roleStorage) {
     return new DeleteRoleUseCaseImpl(roleStorage);
   }
 
+  /**
+   * Define el bean del caso de uso {@link SelectRoleByIdUseCase}, encargado de buscar un rol.
+   *
+   * @param roleStorage almacén de persistencia de roles utilizado por el caso de uso.
+   * @return implementación de {@link SelectRoleByIdUseCase}.
+   */
   @Bean
   SelectRoleByIdUseCase getSelectRoleByIdUseCase(RoleStorage roleStorage) {
     return new SelectRoleByIdUseCaseImpl(roleStorage);
   }
 
+  /**
+   * Define el bean del caso de uso {@link UpdateRoleUseCase}, encargado de actualizar roles.
+   *
+   * @param roleStorage almacén de persistencia de roles utilizado por el caso de uso.
+   * @return implementación de {@link UpdateRoleUseCase}.
+   */
   @Bean
   UpdateRoleUseCase getUpdateRoleUseCase(RoleStorage roleStorage) {
     return new UpdateRoleUseCaseImpl(roleStorage);
   }
 
+  /**
+   * Define el bean del caso de uso {@link NewUserUseCase}, encargado de crear usuarios.
+   *
+   * @param userStorage almacén de persistencia de usuarios utilizado por el caso de uso.
+   * @return implementación de {@link NewUserUseCase}.
+   */
   @Bean
   NewUserUseCase getNewUserUseCase(UserStorage userStorage) {
     return new NewUserUseCaseImpl(userStorage);
   }
 
+  /**
+   * Define el bean del caso de uso {@link SelectAllUsersUseCase}, encargado de listar usuarios.
+   *
+   * @param userStorage almacén de persistencia de usuarios utilizado por el caso de uso.
+   * @return implementación de {@link SelectAllUsersUseCase}.
+   */
   @Bean
   SelectAllUsersUseCase getSelectAllUsersUseCase(UserStorage userStorage) {
     return new SelectAllUsersUseCaseImpl(userStorage);
   }
 
+  /**
+   * Define el bean del caso de uso {@link DeleteUserUseCase}, encargado de eliminar usuarios.
+   *
+   * @param userStorage almacén de persistencia de usuarios utilizado por el caso de uso.
+   * @return implementación de {@link DeleteUserUseCase}.
+   */
   @Bean
   DeleteUserUseCase getDeleteUserUseCase(UserStorage userStorage) {
     return new DeleteUserUseCaseImpl(userStorage);
   }
 
+  /**
+   * Define el bean del caso de uso {@link SelectUserByIdUseCase}, encargado de buscar un usuario.
+   *
+   * @param userStorage almacén de persistencia de usuarios utilizado por el caso de uso.
+   * @return implementación de {@link SelectUserByIdUseCase}.
+   */
   @Bean
   SelectUserByIdUseCase getSelectUserByIdUseCase(UserStorage userStorage) {
     return new SelectUserByIdUseCaseImpl(userStorage);
   }
 
+  /**
+   * Define el bean del caso de uso {@link SelectPublicUserProfileUseCase}, encargado de consultar
+   * el perfil público de un usuario.
+   *
+   * @param publicUserProfileStorage almacén de perfiles públicos utilizado por el caso de uso.
+   * @return implementación de {@link SelectPublicUserProfileUseCase}.
+   */
   @Bean
   SelectPublicUserProfileUseCase getSelectPublicUserProfileUseCase(
       PublicUserProfileStorage publicUserProfileStorage) {
     return new SelectPublicUserProfileUseCaseImpl(publicUserProfileStorage);
   }
 
+  /**
+   * Define el bean del caso de uso {@link UpdateUserUseCase}, encargado de que un usuario actualice
+   * su propio perfil.
+   *
+   * @param userStorage almacén de persistencia de usuarios utilizado por el caso de uso.
+   * @return implementación de {@link UpdateUserUseCase}.
+   */
   @Bean
   UpdateUserUseCase getUpdateUserUseCase(UserStorage userStorage) {
     return new UpdateUserUseCaseImpl(userStorage);
   }
 
+  /**
+   * Define el bean del caso de uso {@link AdminUpdateUserUseCase}, encargado de la actualización
+   * administrativa de usuarios (rol, estado de la cuenta, etc.).
+   *
+   * @param userStorage almacén de persistencia de usuarios utilizado por el caso de uso.
+   * @return implementación de {@link AdminUpdateUserUseCase}.
+   */
   @Bean
   AdminUpdateUserUseCase getAdminUpdateUserUseCase(UserStorage userStorage) {
     return new AdminUpdateUserUseCaseImpl(userStorage);
   }
 
+  /**
+   * Define el bean del caso de uso {@link ChangePasswordUseCase}, encargado de cambiar la
+   * contraseña de un usuario.
+   *
+   * @param userStorage almacén de persistencia de usuarios utilizado por el caso de uso.
+   * @return implementación de {@link ChangePasswordUseCase}.
+   */
   @Bean
   ChangePasswordUseCase getChangePasswordUseCase(UserStorage userStorage) {
     return new ChangePasswordUseCaseImpl(userStorage);
   }
 
+  /**
+   * Define el bean del caso de uso {@link NewCategoryUseCase}, encargado de crear categorías.
+   *
+   * @param categoryStorage almacén de persistencia de categorías utilizado por el caso de uso.
+   * @return implementación de {@link NewCategoryUseCase}.
+   */
   @Bean
   NewCategoryUseCase getNewCategoryUseCase(CategoryStorage categoryStorage) {
     return new NewCategoryUseCaseImpl(categoryStorage);
   }
 
+  /**
+   * Define el bean del caso de uso {@link SelectAllCategoriesUseCase}, encargado de listar
+   * categorías.
+   *
+   * @param categoryStorage almacén de persistencia de categorías utilizado por el caso de uso.
+   * @return implementación de {@link SelectAllCategoriesUseCase}.
+   */
   @Bean
   SelectAllCategoriesUseCase getSelectAllCategoriesUseCase(CategoryStorage categoryStorage) {
     return new SelectAllCategoriesUseCaseImpl(categoryStorage);
   }
 
+  /**
+   * Define el bean del caso de uso {@link SelectCategoryByIdUseCase}, encargado de buscar una
+   * categoría por identificador.
+   *
+   * @param categoryStorage almacén de persistencia de categorías utilizado por el caso de uso.
+   * @return implementación de {@link SelectCategoryByIdUseCase}.
+   */
   @Bean
   SelectCategoryByIdUseCase getSelectCategoryByIdUseCase(CategoryStorage categoryStorage) {
     return new SelectCategoryByIdUseCaseImpl(categoryStorage);
   }
 
+  /**
+   * Define el bean del caso de uso {@link UpdateCategoryUseCase}, encargado de actualizar
+   * categorías.
+   *
+   * @param categoryStorage almacén de persistencia de categorías utilizado por el caso de uso.
+   * @return implementación de {@link UpdateCategoryUseCase}.
+   */
   @Bean
   UpdateCategoryUseCase getUpdateCategoryUseCase(CategoryStorage categoryStorage) {
     return new UpdateCategoryUseCaseImpl(categoryStorage);
   }
 
+  /**
+   * Define el bean del caso de uso {@link DeleteCategoryUseCase}, encargado de eliminar categorías.
+   *
+   * @param categoryStorage almacén de persistencia de categorías utilizado por el caso de uso.
+   * @return implementación de {@link DeleteCategoryUseCase}.
+   */
   @Bean
   DeleteCategoryUseCase getDeleteCategoryUseCase(CategoryStorage categoryStorage) {
     return new DeleteCategoryUseCaseImpl(categoryStorage);
   }
 
+  /**
+   * Define el bean del caso de uso {@link NewPromotionUseCase}, encargado de crear promociones.
+   *
+   * @param promotionStorage almacén de persistencia de promociones utilizado por el caso de uso.
+   * @return implementación de {@link NewPromotionUseCase}.
+   */
   @Bean
   NewPromotionUseCase getNewPromotionUseCase(PromotionStorage promotionStorage) {
     return new NewPromotionUseCaseImpl(promotionStorage);
   }
 
+  /**
+   * Define el bean del caso de uso {@link SelectAllPromotionsUseCase}, encargado de listar
+   * promociones.
+   *
+   * @param promotionStorage almacén de persistencia de promociones utilizado por el caso de uso.
+   * @return implementación de {@link SelectAllPromotionsUseCase}.
+   */
   @Bean
   SelectAllPromotionsUseCase getSelectAllPromotionsUseCase(PromotionStorage promotionStorage) {
     return new SelectAllPromotionsUseCaseImpl(promotionStorage);
   }
 
+  /**
+   * Define el bean del caso de uso {@link SelectPromotionByIdUseCase}, encargado de buscar una
+   * promoción por identificador.
+   *
+   * @param promotionStorage almacén de persistencia de promociones utilizado por el caso de uso.
+   * @return implementación de {@link SelectPromotionByIdUseCase}.
+   */
   @Bean
   SelectPromotionByIdUseCase getSelectPromotionByIdUseCase(PromotionStorage promotionStorage) {
     return new SelectPromotionByIdUseCaseImpl(promotionStorage);
   }
 
+  /**
+   * Define el bean del caso de uso {@link UpdatePromotionUseCase}, encargado de actualizar
+   * promociones.
+   *
+   * @param promotionStorage almacén de persistencia de promociones utilizado por el caso de uso.
+   * @return implementación de {@link UpdatePromotionUseCase}.
+   */
   @Bean
   UpdatePromotionUseCase getUpdatePromotionUseCase(PromotionStorage promotionStorage) {
     return new UpdatePromotionUseCaseImpl(promotionStorage);
   }
 
+  /**
+   * Define el bean del caso de uso {@link DeletePromotionUseCase}, encargado de eliminar
+   * promociones.
+   *
+   * @param promotionStorage almacén de persistencia de promociones utilizado por el caso de uso.
+   * @return implementación de {@link DeletePromotionUseCase}.
+   */
   @Bean
   DeletePromotionUseCase getDeletePromotionUseCase(PromotionStorage promotionStorage) {
     return new DeletePromotionUseCaseImpl(promotionStorage);
   }
 
+  /**
+   * Define el bean del caso de uso {@link NewAcademicItemUseCase}, encargado de crear artículos
+   * académicos.
+   *
+   * @param academicItemStorage almacén de persistencia de artículos utilizado por el caso de uso.
+   * @return implementación de {@link NewAcademicItemUseCase}.
+   */
   @Bean
   NewAcademicItemUseCase getNewAcademicItemUseCase(AcademicItemStorage academicItemStorage) {
     return new NewAcademicItemUseCaseImpl(academicItemStorage);
   }
 
+  /**
+   * Define el bean del caso de uso {@link NewAcademicItemWithImagesUseCase}, que orquesta la
+   * creación de un artículo junto con sus imágenes, deshaciendo la operación si falla algún paso.
+   *
+   * @param newAcademicItemUseCase caso de uso para crear el artículo.
+   * @param newAcademicItemImageUseCase caso de uso para crear cada imagen.
+   * @param deleteAcademicItemUseCase caso de uso utilizado para compensar un fallo parcial.
+   * @return implementación de {@link NewAcademicItemWithImagesUseCase}.
+   */
   @Bean
   NewAcademicItemWithImagesUseCase getNewAcademicItemWithImagesUseCase(
       NewAcademicItemUseCase newAcademicItemUseCase,
@@ -352,64 +519,148 @@ public class ApplicationConfig {
         newAcademicItemUseCase, newAcademicItemImageUseCase, deleteAcademicItemUseCase);
   }
 
+  /**
+   * Define el bean del caso de uso {@link NewAcademicItemImageUseCase}, encargado de añadir
+   * imágenes a un artículo académico.
+   *
+   * @param academicItemImageStorage almacén de persistencia de imágenes utilizado por el caso de
+   *     uso.
+   * @return implementación de {@link NewAcademicItemImageUseCase}.
+   */
   @Bean
   NewAcademicItemImageUseCase getNewAcademicItemImageUseCase(
       AcademicItemImageStorage academicItemImageStorage) {
     return new NewAcademicItemImageUseCaseImpl(academicItemImageStorage);
   }
 
+  /**
+   * Define el bean del caso de uso {@link SelectAllAcademicItemImagesUseCase}, encargado de listar
+   * las imágenes de artículos.
+   *
+   * @param academicItemImageStorage almacén de persistencia de imágenes utilizado por el caso de
+   *     uso.
+   * @return implementación de {@link SelectAllAcademicItemImagesUseCase}.
+   */
   @Bean
   SelectAllAcademicItemImagesUseCase getSelectAllAcademicItemImagesUseCase(
       AcademicItemImageStorage academicItemImageStorage) {
     return new SelectAllAcademicItemImagesUseCaseImpl(academicItemImageStorage);
   }
 
+  /**
+   * Define el bean del caso de uso {@link SelectAcademicItemImageByIdUseCase}, encargado de buscar
+   * una imagen por identificador.
+   *
+   * @param academicItemImageStorage almacén de persistencia de imágenes utilizado por el caso de
+   *     uso.
+   * @return implementación de {@link SelectAcademicItemImageByIdUseCase}.
+   */
   @Bean
   SelectAcademicItemImageByIdUseCase getSelectAcademicItemImageByIdUseCase(
       AcademicItemImageStorage academicItemImageStorage) {
     return new SelectAcademicItemImageByIdUseCaseImpl(academicItemImageStorage);
   }
 
+  /**
+   * Define el bean del caso de uso {@link UpdateAcademicItemImageUseCase}, encargado de actualizar
+   * imágenes de artículos.
+   *
+   * @param academicItemImageStorage almacén de persistencia de imágenes utilizado por el caso de
+   *     uso.
+   * @return implementación de {@link UpdateAcademicItemImageUseCase}.
+   */
   @Bean
   UpdateAcademicItemImageUseCase getUpdateAcademicItemImageUseCase(
       AcademicItemImageStorage academicItemImageStorage) {
     return new UpdateAcademicItemImageUseCaseImpl(academicItemImageStorage);
   }
 
+  /**
+   * Define el bean del caso de uso {@link DeleteAcademicItemImageUseCase}, encargado de eliminar
+   * imágenes de artículos.
+   *
+   * @param academicItemImageStorage almacén de persistencia de imágenes utilizado por el caso de
+   *     uso.
+   * @return implementación de {@link DeleteAcademicItemImageUseCase}.
+   */
   @Bean
   DeleteAcademicItemImageUseCase getDeleteAcademicItemImageUseCase(
       AcademicItemImageStorage academicItemImageStorage) {
     return new DeleteAcademicItemImageUseCaseImpl(academicItemImageStorage);
   }
 
+  /**
+   * Define el bean del caso de uso {@link SelectAllAcademicItemsUseCase}, encargado de listar todos
+   * los artículos académicos.
+   *
+   * @param academicItemStorage almacén de persistencia de artículos utilizado por el caso de uso.
+   * @return implementación de {@link SelectAllAcademicItemsUseCase}.
+   */
   @Bean
   SelectAllAcademicItemsUseCase getSelectAllAcademicItemsUseCase(
       AcademicItemStorage academicItemStorage) {
     return new SelectAllAcademicItemsUseCaseImpl(academicItemStorage);
   }
 
+  /**
+   * Define el bean del caso de uso {@link SelectAvailableAcademicItemsUseCase}, encargado de listar
+   * los artículos disponibles para su compra o intercambio.
+   *
+   * @param academicItemStorage almacén de persistencia de artículos utilizado por el caso de uso.
+   * @return implementación de {@link SelectAvailableAcademicItemsUseCase}.
+   */
   @Bean
   SelectAvailableAcademicItemsUseCase getSelectAvailableAcademicItemsUseCase(
       AcademicItemStorage academicItemStorage) {
     return new SelectAvailableAcademicItemsUseCaseImpl(academicItemStorage);
   }
 
+  /**
+   * Define el bean del caso de uso {@link SelectAcademicItemByIdUseCase}, encargado de buscar un
+   * artículo académico por identificador.
+   *
+   * @param academicItemStorage almacén de persistencia de artículos utilizado por el caso de uso.
+   * @return implementación de {@link SelectAcademicItemByIdUseCase}.
+   */
   @Bean
   SelectAcademicItemByIdUseCase getSelectAcademicItemByIdUseCase(
       AcademicItemStorage academicItemStorage) {
     return new SelectAcademicItemByIdUseCaseImpl(academicItemStorage);
   }
 
+  /**
+   * Define el bean del caso de uso {@link UpdateAcademicItemUseCase}, encargado de actualizar
+   * artículos académicos.
+   *
+   * @param academicItemStorage almacén de persistencia de artículos utilizado por el caso de uso.
+   * @return implementación de {@link UpdateAcademicItemUseCase}.
+   */
   @Bean
   UpdateAcademicItemUseCase getUpdateAcademicItemUseCase(AcademicItemStorage academicItemStorage) {
     return new UpdateAcademicItemUseCaseImpl(academicItemStorage);
   }
 
+  /**
+   * Define el bean del caso de uso {@link DeleteAcademicItemUseCase}, encargado de eliminar
+   * artículos académicos.
+   *
+   * @param academicItemStorage almacén de persistencia de artículos utilizado por el caso de uso.
+   * @return implementación de {@link DeleteAcademicItemUseCase}.
+   */
   @Bean
   DeleteAcademicItemUseCase getDeleteAcademicItemUseCase(AcademicItemStorage academicItemStorage) {
     return new DeleteAcademicItemUseCaseImpl(academicItemStorage);
   }
 
+  /**
+   * Define el bean del caso de uso {@link DeleteAcademicItemWithImagesUseCase}, que orquesta el
+   * borrado de un artículo junto con todas sus imágenes asociadas.
+   *
+   * @param selectAllAcademicItemImagesUseCase caso de uso para recuperar las imágenes del artículo.
+   * @param deleteAcademicItemUseCase caso de uso para eliminar el artículo.
+   * @param academicItemImageStorage almacén utilizado para borrar las imágenes.
+   * @return implementación de {@link DeleteAcademicItemWithImagesUseCase}.
+   */
   @Bean
   DeleteAcademicItemWithImagesUseCase getDeleteAcademicItemWithImagesUseCase(
       SelectAllAcademicItemImagesUseCase selectAllAcademicItemImagesUseCase,
@@ -419,105 +670,236 @@ public class ApplicationConfig {
         selectAllAcademicItemImagesUseCase, deleteAcademicItemUseCase, academicItemImageStorage);
   }
 
+  /**
+   * Define el bean del caso de uso {@link MarketplaceTransactionUseCase}, encargado de gestionar
+   * las transacciones del marketplace.
+   *
+   * @param marketplaceTransactionStorage almacén de transacciones utilizado por el caso de uso.
+   * @return implementación de {@link MarketplaceTransactionUseCase}.
+   */
   @Bean
   MarketplaceTransactionUseCase getMarketplaceTransactionUseCase(
       MarketplaceTransactionStorage marketplaceTransactionStorage) {
     return new MarketplaceTransactionUseCaseImpl(marketplaceTransactionStorage);
   }
 
+  /**
+   * Define el bean del caso de uso {@link ReviewUseCase}, encargado de gestionar las reseñas entre
+   * usuarios.
+   *
+   * @param reviewStorage almacén de reseñas utilizado por el caso de uso.
+   * @return implementación de {@link ReviewUseCase}.
+   */
   @Bean
   ReviewUseCase getReviewUseCase(ReviewStorage reviewStorage) {
     return new ReviewUseCaseImpl(reviewStorage);
   }
 
+  /**
+   * Define el bean del caso de uso {@link NewFavoritePromotionUseCase}, encargado de marcar una
+   * promoción como favorita.
+   *
+   * @param favoritePromotionStorage almacén de promociones favoritas utilizado por el caso de uso.
+   * @return implementación de {@link NewFavoritePromotionUseCase}.
+   */
   @Bean
   NewFavoritePromotionUseCase getNewFavoritePromotionUseCase(
       FavoritePromotionStorage favoritePromotionStorage) {
     return new NewFavoritePromotionUseCaseImpl(favoritePromotionStorage);
   }
 
+  /**
+   * Define el bean del caso de uso {@link SelectAllFavoritePromotionsUseCase}, encargado de listar
+   * las promociones favoritas.
+   *
+   * @param favoritePromotionStorage almacén de promociones favoritas utilizado por el caso de uso.
+   * @return implementación de {@link SelectAllFavoritePromotionsUseCase}.
+   */
   @Bean
   SelectAllFavoritePromotionsUseCase getSelectAllFavoritePromotionsUseCase(
       FavoritePromotionStorage favoritePromotionStorage) {
     return new SelectAllFavoritePromotionsUseCaseImpl(favoritePromotionStorage);
   }
 
+  /**
+   * Define el bean del caso de uso {@link SelectFavoritePromotionByIdUseCase}, encargado de buscar
+   * una promoción favorita por identificador.
+   *
+   * @param favoritePromotionStorage almacén de promociones favoritas utilizado por el caso de uso.
+   * @return implementación de {@link SelectFavoritePromotionByIdUseCase}.
+   */
   @Bean
   SelectFavoritePromotionByIdUseCase getSelectFavoritePromotionByIdUseCase(
       FavoritePromotionStorage favoritePromotionStorage) {
     return new SelectFavoritePromotionByIdUseCaseImpl(favoritePromotionStorage);
   }
 
+  /**
+   * Define el bean del caso de uso {@link DeleteFavoritePromotionUseCase}, encargado de quitar una
+   * promoción de favoritos.
+   *
+   * @param favoritePromotionStorage almacén de promociones favoritas utilizado por el caso de uso.
+   * @return implementación de {@link DeleteFavoritePromotionUseCase}.
+   */
   @Bean
   DeleteFavoritePromotionUseCase getDeleteFavoritePromotionUseCase(
       FavoritePromotionStorage favoritePromotionStorage) {
     return new DeleteFavoritePromotionUseCaseImpl(favoritePromotionStorage);
   }
 
+  /**
+   * Define el bean del caso de uso {@link NewConversationUseCase}, encargado de iniciar
+   * conversaciones entre usuarios.
+   *
+   * @param conversationStorage almacén de conversaciones utilizado por el caso de uso.
+   * @return implementación de {@link NewConversationUseCase}.
+   */
   @Bean
   NewConversationUseCase getNewConversationUseCase(ConversationStorage conversationStorage) {
     return new NewConversationUseCaseImpl(conversationStorage);
   }
 
+  /**
+   * Define el bean del caso de uso {@link SelectAllConversationsUseCase}, encargado de listar las
+   * conversaciones.
+   *
+   * @param conversationStorage almacén de conversaciones utilizado por el caso de uso.
+   * @return implementación de {@link SelectAllConversationsUseCase}.
+   */
   @Bean
   SelectAllConversationsUseCase getSelectAllConversationsUseCase(
       ConversationStorage conversationStorage) {
     return new SelectAllConversationsUseCaseImpl(conversationStorage);
   }
 
+  /**
+   * Define el bean del caso de uso {@link SelectConversationByIdUseCase}, encargado de buscar una
+   * conversación por identificador.
+   *
+   * @param conversationStorage almacén de conversaciones utilizado por el caso de uso.
+   * @return implementación de {@link SelectConversationByIdUseCase}.
+   */
   @Bean
   SelectConversationByIdUseCase getSelectConversationByIdUseCase(
       ConversationStorage conversationStorage) {
     return new SelectConversationByIdUseCaseImpl(conversationStorage);
   }
 
+  /**
+   * Define el bean del caso de uso {@link DeleteConversationUseCase}, encargado de eliminar
+   * conversaciones.
+   *
+   * @param conversationStorage almacén de conversaciones utilizado por el caso de uso.
+   * @return implementación de {@link DeleteConversationUseCase}.
+   */
   @Bean
   DeleteConversationUseCase getDeleteConversationUseCase(ConversationStorage conversationStorage) {
     return new DeleteConversationUseCaseImpl(conversationStorage);
   }
 
+  /**
+   * Define el bean del caso de uso {@link NewMessageUseCase}, encargado de enviar mensajes dentro
+   * de una conversación.
+   *
+   * @param messageStorage almacén de mensajes utilizado por el caso de uso.
+   * @return implementación de {@link NewMessageUseCase}.
+   */
   @Bean
   NewMessageUseCase getNewMessageUseCase(MessageStorage messageStorage) {
     return new NewMessageUseCaseImpl(messageStorage);
   }
 
+  /**
+   * Define el bean del caso de uso {@link SelectAllMessagesUseCase}, encargado de listar mensajes.
+   *
+   * @param messageStorage almacén de mensajes utilizado por el caso de uso.
+   * @return implementación de {@link SelectAllMessagesUseCase}.
+   */
   @Bean
   SelectAllMessagesUseCase getSelectAllMessagesUseCase(MessageStorage messageStorage) {
     return new SelectAllMessagesUseCaseImpl(messageStorage);
   }
 
+  /**
+   * Define el bean del caso de uso {@link SelectMessageByIdUseCase}, encargado de buscar un mensaje
+   * por identificador.
+   *
+   * @param messageStorage almacén de mensajes utilizado por el caso de uso.
+   * @return implementación de {@link SelectMessageByIdUseCase}.
+   */
   @Bean
   SelectMessageByIdUseCase getSelectMessageByIdUseCase(MessageStorage messageStorage) {
     return new SelectMessageByIdUseCaseImpl(messageStorage);
   }
 
+  /**
+   * Define el bean del caso de uso {@link UpdateMessageUseCase}, encargado de actualizar el
+   * contenido de un mensaje.
+   *
+   * @param messageStorage almacén de mensajes utilizado por el caso de uso.
+   * @return implementación de {@link UpdateMessageUseCase}.
+   */
   @Bean
   UpdateMessageUseCase getUpdateMessageUseCase(MessageStorage messageStorage) {
     return new UpdateMessageUseCaseImpl(messageStorage);
   }
 
+  /**
+   * Define el bean del caso de uso {@link DeleteMessageUseCase}, encargado de eliminar mensajes.
+   *
+   * @param messageStorage almacén de mensajes utilizado por el caso de uso.
+   * @return implementación de {@link DeleteMessageUseCase}.
+   */
   @Bean
   DeleteMessageUseCase getDeleteMessageUseCase(MessageStorage messageStorage) {
     return new DeleteMessageUseCaseImpl(messageStorage);
   }
 
+  /**
+   * Define el bean del caso de uso {@link NewFavoriteItemUseCase}, encargado de marcar un artículo
+   * como favorito.
+   *
+   * @param favoriteItemStorage almacén de artículos favoritos utilizado por el caso de uso.
+   * @return implementación de {@link NewFavoriteItemUseCase}.
+   */
   @Bean
   NewFavoriteItemUseCase getNewFavoriteItemUseCase(FavoriteItemStorage favoriteItemStorage) {
     return new NewFavoriteItemUseCaseImpl(favoriteItemStorage);
   }
 
+  /**
+   * Define el bean del caso de uso {@link SelectAllFavoriteItemsUseCase}, encargado de listar los
+   * artículos favoritos.
+   *
+   * @param favoriteItemStorage almacén de artículos favoritos utilizado por el caso de uso.
+   * @return implementación de {@link SelectAllFavoriteItemsUseCase}.
+   */
   @Bean
   SelectAllFavoriteItemsUseCase getSelectAllFavoriteItemsUseCase(
       FavoriteItemStorage favoriteItemStorage) {
     return new SelectAllFavoriteItemsUseCaseImpl(favoriteItemStorage);
   }
 
+  /**
+   * Define el bean del caso de uso {@link SelectFavoriteItemByIdUseCase}, encargado de buscar un
+   * artículo favorito por identificador.
+   *
+   * @param favoriteItemStorage almacén de artículos favoritos utilizado por el caso de uso.
+   * @return implementación de {@link SelectFavoriteItemByIdUseCase}.
+   */
   @Bean
   SelectFavoriteItemByIdUseCase getSelectFavoriteItemByIdUseCase(
       FavoriteItemStorage favoriteItemStorage) {
     return new SelectFavoriteItemByIdUseCaseImpl(favoriteItemStorage);
   }
 
+  /**
+   * Define el bean del caso de uso {@link DeleteFavoriteItemUseCase}, encargado de quitar un
+   * artículo de favoritos.
+   *
+   * @param favoriteItemStorage almacén de artículos favoritos utilizado por el caso de uso.
+   * @return implementación de {@link DeleteFavoriteItemUseCase}.
+   */
   @Bean
   DeleteFavoriteItemUseCase getDeleteFavoriteItemUseCase(FavoriteItemStorage favoriteItemStorage) {
     return new DeleteFavoriteItemUseCaseImpl(favoriteItemStorage);

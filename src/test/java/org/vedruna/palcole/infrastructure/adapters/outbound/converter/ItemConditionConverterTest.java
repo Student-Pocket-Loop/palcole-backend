@@ -10,10 +10,15 @@ import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.vedruna.palcole.domain.model.enums.ItemCondition;
 
+/**
+ * Tests unitarios de {@link ItemConditionConverter}, conversor JPA para el estado de conservación
+ * del artículo.
+ */
 class ItemConditionConverterTest {
 
   private final ItemConditionConverter itemConditionConverter = new ItemConditionConverter();
 
+  /** Comprueba que {@code convertToDatabaseColumn} convierte los valores del enumerado a texto. */
   @Test
   @DisplayName("Test converter convertToDatabaseColumn Ok")
   void convertToDatabaseColumnOkTest() {
@@ -35,6 +40,9 @@ class ItemConditionConverterTest {
         });
   }
 
+  /**
+   * Comprueba que {@code convertToDatabaseColumn} devuelve {@code null} cuando el valor es nulo.
+   */
   @Test
   @DisplayName("Test converter convertToDatabaseColumn Null")
   void convertToDatabaseColumnNullTest() {
@@ -49,6 +57,9 @@ class ItemConditionConverterTest {
     assertNull(res);
   }
 
+  /**
+   * Comprueba que {@code convertToEntityAttribute} convierte valores de texto válidos al enumerado.
+   */
   @Test
   @DisplayName("Test converter convertToEntityAttribute Ok")
   void convertToEntityAttributeOkTest() {
@@ -70,6 +81,9 @@ class ItemConditionConverterTest {
         });
   }
 
+  /**
+   * Comprueba que {@code convertToEntityAttribute} devuelve {@code null} cuando el texto es nulo.
+   */
   @Test
   @DisplayName("Test converter convertToEntityAttribute Null")
   void convertToEntityAttributeNullTest() {
@@ -84,6 +98,7 @@ class ItemConditionConverterTest {
     assertNull(res);
   }
 
+  /** Comprueba que {@code convertToEntityAttribute} lanza excepción ante un valor desconocido. */
   @Test
   @DisplayName("Test converter convertToEntityAttribute Ko")
   void convertToEntityAttributeKoTest() {

@@ -21,13 +21,28 @@ import org.vedruna.palcole.domain.exception.promotions.PromotionNotFoundExceptio
 import org.vedruna.palcole.domain.model.Promotion;
 import org.vedruna.palcole.domain.ports.outbound.PromotionStorage;
 
+/**
+ * Tests unitarios de {@link UpdatePromotionUseCaseImpl}.
+ *
+ * <p>Cubren la actualización de promociones en la capa de aplicación, incluidas las validaciones de
+ * fechas y precios, con un mock de {@link PromotionStorage}.
+ */
 @ExtendWith(MockitoExtension.class)
 class UpdatePromotionUseCaseImplTest {
 
+  /** Mock del puerto de salida de persistencia de promociones. */
   @Mock private PromotionStorage promotionStorage;
 
+  /** Caso de uso bajo prueba, con el mock anterior inyectado. */
   @InjectMocks private UpdatePromotionUseCaseImpl updatePromotionUseCaseImpl;
 
+  /**
+   * Crea una promoción de prueba con los valores indicados.
+   *
+   * @param promotionId identificador de la promoción (nulo si aún no está persistida)
+   * @param title título de la promoción
+   * @return promoción con precio original 20.00, descuento del 25 % y código VUELTA25
+   */
   private Promotion crearPromotion(Integer promotionId, String title) {
     Promotion o = new Promotion();
     o.setPromotionId(promotionId);
@@ -43,6 +58,12 @@ class UpdatePromotionUseCaseImplTest {
     return o;
   }
 
+  /**
+   * Verifica que la promoción existente se actualiza correctamente.
+   *
+   * <p>Entrada: id 1 y datos con título "Descuento actualizado". El mock devuelve la promoción
+   * actualizada y se comprueba que el resultado coincide con la esperada.
+   */
   @Test
   @DisplayName("Test caso de uso updatePromotion Ok")
   void updatePromotionOkTest() {
@@ -72,6 +93,12 @@ class UpdatePromotionUseCaseImplTest {
     verify(promotionStorage).updatePromotion(promotionIdInput, newPromotionInput);
   }
 
+  /**
+   * Verifica el caso de error cuando la promoción a actualizar no existe.
+   *
+   * <p>Entrada: id 99. El mock lanza {@link PromotionNotFoundException} y se comprueba que el
+   * mensaje es "No se encuentra la promoción con id: 99".
+   */
   @Test
   @DisplayName("Test caso de uso updatePromotion Ko")
   void updatePromotionKoTest() {
@@ -94,6 +121,13 @@ class UpdatePromotionUseCaseImplTest {
     verify(promotionStorage).updatePromotion(promotionIdInput, newPromotionInput);
   }
 
+  /**
+   * Verifica el rechazo cuando la fecha de fin es anterior a la de inicio.
+   *
+   * <p>Entrada: id 1 y promoción con fecha de fin 01/08/2026. Se espera {@link
+   * IllegalArgumentException} con el mensaje "La fecha de fin no puede ser anterior a la fecha de
+   * inicio" y que no se invoque a la actualización en el puerto.
+   */
   @Test
   @DisplayName("Test caso de uso updatePromotion Ko (fecha de fin anterior a la de inicio)")
   void updatePromotionKoFechasTest() {
@@ -113,6 +147,12 @@ class UpdatePromotionUseCaseImplTest {
     verify(promotionStorage, never()).updatePromotion(any(), any(Promotion.class));
   }
 
+  /**
+   * Verifica el rechazo cuando el precio con descuento supera al precio original.
+   *
+   * <p>Entrada: id 1 y promoción con precio con descuento 25.00. Se espera {@link
+   * IllegalArgumentException} y que no se invoque a la actualización en el puerto.
+   */
   @Test
   @DisplayName("Test caso de uso updatePromotion Ko (precio con descuento mayor al original)")
   void updatePromotionKoPrecioTest() {

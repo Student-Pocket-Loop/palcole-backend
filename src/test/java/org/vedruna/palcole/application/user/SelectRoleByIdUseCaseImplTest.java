@@ -19,13 +19,27 @@ import org.vedruna.palcole.domain.exception.users.UserNotFoundException;
 import org.vedruna.palcole.domain.model.User;
 import org.vedruna.palcole.domain.ports.outbound.UserStorage;
 
+/**
+ * Tests unitarios de {@link SelectUserByIdUseCaseImpl}.
+ *
+ * <p>Cubren la consulta de un usuario por identificador en la capa de aplicación, usando un mock
+ * del puerto de salida {@link UserStorage}.
+ */
 @ExtendWith(MockitoExtension.class)
 class SelectUserByIdUseCaseImplTest {
 
+  /** Mock del puerto de salida de persistencia de usuarios. */
   @Mock private UserStorage userStorage;
 
+  /** Caso de uso bajo prueba, con el mock anterior inyectado. */
   @InjectMocks private SelectUserByIdUseCaseImpl selectUserByIdUseCaseImpl;
 
+  /**
+   * Verifica que se devuelve el usuario existente con sus datos principales.
+   *
+   * <p>Entrada: id 1. El mock devuelve el usuario "admin"; se comprueban id, nombre y correo del
+   * resultado.
+   */
   @Test
   @DisplayName("Test caso de uso selectUserById Ok")
   void selectUserByIdOkTest() {
@@ -61,6 +75,12 @@ class SelectUserByIdUseCaseImplTest {
     verify(userStorage).findUserById(userIdInput);
   }
 
+  /**
+   * Verifica el caso de error cuando el usuario no existe.
+   *
+   * <p>Entrada: id 99. El mock lanza {@link UserNotFoundException} y se comprueba que el mensaje es
+   * "No se encuentra el usuario con id: 99".
+   */
   @Test
   @DisplayName("Test caso de uso selectUserById Ko")
   void selectUserByIdKoTest() {

@@ -12,6 +12,10 @@ import lombok.Data;
 import lombok.EqualsAndHashCode;
 import lombok.ToString;
 
+/**
+ * Entidad JPA que representa una categoría de artículos y promociones en la tabla {@code
+ * categories}.
+ */
 @Data
 @Entity
 @Table(name = "categories")

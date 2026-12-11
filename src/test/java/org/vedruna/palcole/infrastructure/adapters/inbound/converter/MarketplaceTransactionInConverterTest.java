@@ -19,6 +19,10 @@ import org.vedruna.palcole.domain.modelutils.PageModel;
 import org.vedruna.palcole.domain.modelutils.PageableModel;
 import org.vedruna.palcole.infrastructure.adapters.inbound.dto.marketplace.MarketplaceTransactionDTO;
 
+/**
+ * Tests unitarios de {@link MarketplaceTransactionInConverter}, conversor de entrada para
+ * transacciones del mercado.
+ */
 class MarketplaceTransactionInConverterTest {
 
   private static final LocalDateTime CREATED_AT = LocalDateTime.of(2026, 12, 1, 10, 0);
@@ -26,6 +30,12 @@ class MarketplaceTransactionInConverterTest {
   private final MarketplaceTransactionInConverter converter =
       Mappers.getMapper(MarketplaceTransactionInConverter.class);
 
+  /**
+   * Crea un modelo de dominio de transacción para pruebas.
+   *
+   * @param transactionId identificador de la transacción
+   * @return transacción de dominio configurada
+   */
   private MarketplaceTransaction createTransaction(Integer transactionId) {
     MarketplaceTransaction transaction = new MarketplaceTransaction();
     transaction.setTransactionId(transactionId);
@@ -38,6 +48,12 @@ class MarketplaceTransactionInConverterTest {
     return transaction;
   }
 
+  /**
+   * Crea un DTO de transacción para pruebas.
+   *
+   * @param transactionId identificador de la transacción
+   * @return DTO de transacción configurado
+   */
   private MarketplaceTransactionDTO createDto(Integer transactionId) {
     MarketplaceTransactionDTO dto = new MarketplaceTransactionDTO();
     dto.setTransactionId(transactionId);
@@ -50,18 +66,21 @@ class MarketplaceTransactionInConverterTest {
     return dto;
   }
 
+  /** Comprueba que {@code toDto} mapea todos los campos de la transacción. */
   @Test
   @DisplayName("Convierte una transacción a DTO")
   void toDtoMapsAllFields() {
     assertEquals(createDto(1), converter.toDto(createTransaction(1)));
   }
 
+  /** Comprueba que {@code toDto} devuelve {@code null} cuando la transacción es nula. */
   @Test
   @DisplayName("Devuelve nulo si la transacción es nula")
   void toDtoNullReturnsNull() {
     assertNull(converter.toDto(null));
   }
 
+  /** Comprueba que {@code toPageableModel} convierte los parámetros de paginación y ordenación. */
   @Test
   @DisplayName("Convierte los parámetros de paginación y ordenación")
   void toPageableModelMapsPageAndSort() {
@@ -73,6 +92,10 @@ class MarketplaceTransactionInConverterTest {
     assertEquals("createdAt: DESC", pageableModel.getSort());
   }
 
+  /**
+   * Comprueba que {@code toMarketplaceTransactionsPage} mapea el contenido y conserva la
+   * ordenación.
+   */
   @Test
   @DisplayName("Convierte una página de transacciones y conserva la ordenación")
   void toMarketplaceTransactionsPageMapsContent() {
@@ -91,6 +114,10 @@ class MarketplaceTransactionInConverterTest {
     assertEquals(Sort.by("transactionId").descending(), page.getSort());
   }
 
+  /**
+   * Comprueba que {@code toMarketplaceTransactionsPage} gestiona correctamente una página vacía sin
+   * {@code PageableModel}.
+   */
   @Test
   @DisplayName("Convierte una página vacía sin PageableModel")
   void toMarketplaceTransactionsPageHandlesEmptyPageAndNullPageable() {

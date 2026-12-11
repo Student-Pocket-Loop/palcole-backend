@@ -18,13 +18,28 @@ import org.springframework.dao.DataIntegrityViolationException;
 import org.vedruna.palcole.domain.model.Conversation;
 import org.vedruna.palcole.domain.ports.outbound.ConversationStorage;
 
+/**
+ * Tests unitarios de {@link NewConversationUseCaseImpl}.
+ *
+ * <p>Cubren la creación de conversaciones en la capa de aplicación, simulando el puerto de salida
+ * {@link ConversationStorage} con Mockito.
+ */
 @ExtendWith(MockitoExtension.class)
 class NewConversationUseCaseImplTest {
 
+  /** Mock del puerto de salida de persistencia de conversaciones. */
   @Mock private ConversationStorage conversationStorage;
 
+  /** Caso de uso bajo prueba, con el mock anterior inyectado. */
   @InjectMocks private NewConversationUseCaseImpl newConversationUseCaseImpl;
 
+  /**
+   * Crea una conversación de prueba con los valores indicados.
+   *
+   * @param conversationId identificador de la conversación (nulo si aún no está persistida)
+   * @param itemId identificador del artículo asociado
+   * @return conversación con comprador fijo y fecha de inicio 01/09/2026 10:00
+   */
   private Conversation crearConversation(Integer conversationId, Integer itemId) {
     Conversation o = new Conversation();
     o.setConversationId(conversationId);
@@ -34,6 +49,12 @@ class NewConversationUseCaseImplTest {
     return o;
   }
 
+  /**
+   * Verifica que la conversación se crea correctamente.
+   *
+   * <p>Entrada: conversación sin id para el artículo 10. El mock devuelve la conversación
+   * persistida con id 3; se comprueba que el resultado coincide y tiene fecha de inicio.
+   */
   @Test
   @DisplayName("Test caso de uso newConversation Ok")
   void newConversationOkTest() {
@@ -63,6 +84,13 @@ class NewConversationUseCaseImplTest {
     verify(conversationStorage).insertConversation(newConversationInput);
   }
 
+  /**
+   * Verifica el caso de error por conflicto de integridad al insertar.
+   *
+   * <p>Entrada: conversación sin id para el artículo 10. El mock lanza {@link
+   * DataIntegrityViolationException} con el mensaje "Conflicto con los datos existentes", que se
+   * propaga y se verifica como no nulo.
+   */
   @Test
   @DisplayName("Test caso de uso newConversation Ko")
   void newConversationKoTest() {

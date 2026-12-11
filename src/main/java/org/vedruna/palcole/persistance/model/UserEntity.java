@@ -115,6 +115,12 @@ public class UserEntity implements UserDetails {
   @EqualsAndHashCode.Exclude
   Set<PromotionEntity> favoritePromotions;
 
+  /**
+   * Obtiene las autoridades concedidas al usuario a partir de su rol asignado.
+   *
+   * @return colección de autoridades de Spring Security con el prefijo {@code ROLE_}, o una lista
+   *     vacía si el usuario no tiene rol asignado.
+   */
   @Override
   public Collection<? extends GrantedAuthority> getAuthorities() {
     // Si el rol es nulo (aunque esto debería ser prevenido por la lógica de negocio/BD)

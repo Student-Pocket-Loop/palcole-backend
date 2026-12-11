@@ -19,6 +19,10 @@ import org.hibernate.annotations.OnDelete;
 import org.hibernate.annotations.OnDeleteAction;
 import org.vedruna.palcole.persistance.model.UserEntity;
 
+/**
+ * Entidad JPA que representa una conversación sobre un artículo académico en la tabla {@code
+ * conversations}.
+ */
 @Data
 @Entity
 @Table(name = "conversations")

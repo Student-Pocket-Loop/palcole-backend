@@ -39,6 +39,7 @@ import org.vedruna.palcole.persistance.model.UserEntity;
 import org.vedruna.palcole.persistance.repository.RoleRepository;
 import org.vedruna.palcole.persistance.repository.UserRepository;
 
+/** Tests unitarios de {@link UserStorageImpl}, adaptador de persistencia de usuarios. */
 @ExtendWith(MockitoExtension.class)
 class UserStorageImplTest {
 
@@ -52,6 +53,16 @@ class UserStorageImplTest {
 
   @InjectMocks private UserStorageImpl userStorageImpl;
 
+  /**
+   * Crea un usuario de dominio para pruebas.
+   *
+   * @param userId identificador del usuario
+   * @param username nombre de usuario
+   * @param email correo electrónico
+   * @param roleId identificador del rol
+   * @param roleName nombre del rol
+   * @return usuario de dominio configurado
+   */
   private User crearUser(
       Integer userId, String username, String email, String password, Integer rolesRoleId) {
     User user = new User();
@@ -69,6 +80,16 @@ class UserStorageImplTest {
     return user;
   }
 
+  /**
+   * Crea una entidad de persistencia de usuario para pruebas.
+   *
+   * @param userId identificador del usuario
+   * @param username nombre de usuario
+   * @param email correo electrónico
+   * @param roleId identificador del rol
+   * @param roleName nombre del rol
+   * @return entidad de usuario configurada
+   */
   private UserEntity crearUserEntity(
       Integer userId, String username, String email, String password, RoleEntity roleEntity) {
     UserEntity entity = new UserEntity();
@@ -85,6 +106,13 @@ class UserStorageImplTest {
     return entity;
   }
 
+  /**
+   * Crea una entidad de rol para pruebas.
+   *
+   * @param roleId identificador del rol
+   * @param name nombre del rol
+   * @return entidad de rol configurada
+   */
   private RoleEntity crearRoleEntity(Integer roleId, String name) {
     RoleEntity roleEntity = new RoleEntity();
     roleEntity.setUserId(roleId);
@@ -92,6 +120,7 @@ class UserStorageImplTest {
     return roleEntity;
   }
 
+  /** Comprueba que {@code selectAllUsers} devuelve la página de usuarios del repositorio. */
   @Test
   @DisplayName("Test storage selectAllUsers Ok")
   void selectAllUsersOkTest() {
@@ -151,6 +180,7 @@ class UserStorageImplTest {
         });
   }
 
+  /** Comprueba que {@code selectAllUsers} propaga la excepción si la ordenación es inválida. */
   @Test
   @DisplayName("Test storage selectAllUsers Ko")
   void selectAllUsersKoTest() {
@@ -175,6 +205,7 @@ class UserStorageImplTest {
     verify(userOutConverter, never()).toUserPageModel(any());
   }
 
+  /** Comprueba que {@code findUserById} devuelve el usuario cuando existe. */
   @Test
   @DisplayName("Test storage findUserById Ok")
   void findUserByIdOkTest() {
@@ -205,6 +236,7 @@ class UserStorageImplTest {
         });
   }
 
+  /** Comprueba que {@code findUserById} lanza excepción cuando el usuario no existe. */
   @Test
   @DisplayName("Test storage findUserById Ko")
   void findUserByIdKoTest() {
@@ -221,6 +253,10 @@ class UserStorageImplTest {
     verify(userOutConverter, never()).toDomain(any(UserEntity.class));
   }
 
+  /**
+   * Comprueba que {@code updateUser} actualiza únicamente los datos de perfil cuando el usuario
+   * existe.
+   */
   @Test
   @DisplayName("Test storage updateUser Ok (solo perfil)")
   void updateUserOkTest() {
@@ -260,6 +296,10 @@ class UserStorageImplTest {
         });
   }
 
+  /**
+   * Comprueba que {@code updateUser} conserva la contraseña actual cuando no se proporciona una
+   * nueva.
+   */
   @Test
   @DisplayName("Test storage updateUser conserva la contraseña si no se envía")
   void updateUserKeepsPasswordWhenNotProvidedTest() {
@@ -284,6 +324,7 @@ class UserStorageImplTest {
     verify(passwordEncoder, never()).encode(anyString());
   }
 
+  /** Comprueba que {@code updateUser} lanza excepción cuando el usuario no existe. */
   @Test
   @DisplayName("Test storage updateUser Ko UserNotFound")
   void updateUserKoUserNotFoundTest() {
@@ -305,6 +346,7 @@ class UserStorageImplTest {
     verify(userOutConverter, never()).toDomain(any(UserEntity.class));
   }
 
+  /** Comprueba que {@code updateUserAsAdmin} actualiza usuario y rol correctamente. */
   @Test
   @DisplayName("Test storage updateUserAsAdmin Ok")
   void updateUserAsAdminOkTest() {
@@ -344,6 +386,7 @@ class UserStorageImplTest {
         });
   }
 
+  /** Comprueba que {@code updateUserAsAdmin} lanza excepción cuando el rol indicado no existe. */
   @Test
   @DisplayName("Test storage updateUserAsAdmin Ko RoleNotFound")
   void updateUserAsAdminKoRoleNotFoundTest() {
@@ -371,6 +414,9 @@ class UserStorageImplTest {
     verify(userRepository, never()).save(any(UserEntity.class));
   }
 
+  /**
+   * Comprueba que {@code updateUserAsAdmin} impide degradar al último administrador del sistema.
+   */
   @Test
   @DisplayName("Test storage updateUserAsAdmin Ko último administrador")
   void updateUserAsAdminKoLastAdminTest() {
@@ -397,6 +443,7 @@ class UserStorageImplTest {
     verify(userRepository, never()).save(any(UserEntity.class));
   }
 
+  /** Comprueba que {@code insertUser} persiste y devuelve el nuevo usuario. */
   @Test
   @DisplayName("Test storage insertUser Ok")
   void insertUserOkTest() {
@@ -434,6 +481,7 @@ class UserStorageImplTest {
         });
   }
 
+  /** Comprueba que {@code insertUser} propaga la excepción ante un conflicto de integridad. */
   @Test
   @DisplayName("Test storage insertUser Ko")
   void insertUserKoTest() {
@@ -458,6 +506,7 @@ class UserStorageImplTest {
     verify(userOutConverter, never()).toDomain(any(UserEntity.class));
   }
 
+  /** Comprueba que {@code deleteUser} elimina el usuario cuando existe. */
   @Test
   @DisplayName("Test storage deleteUser Ok")
   void deleteUserOkTest() {
@@ -481,6 +530,7 @@ class UserStorageImplTest {
     verify(userRepository).delete(userEntityMock);
   }
 
+  /** Comprueba que {@code deleteUser} lanza excepción cuando el usuario no existe. */
   @Test
   @DisplayName("Test storage deleteUser Ko UserNotFound")
   void deleteUserKoTest() {
@@ -497,6 +547,7 @@ class UserStorageImplTest {
     verify(userRepository, never()).delete(any(UserEntity.class));
   }
 
+  /** Comprueba que {@code deleteUser} impide eliminar al último administrador del sistema. */
   @Test
   @DisplayName("Test storage deleteUser Ko último administrador")
   void deleteUserKoLastAdminTest() {
@@ -518,6 +569,7 @@ class UserStorageImplTest {
     verify(userRepository, never()).delete(any(UserEntity.class));
   }
 
+  /** Comprueba que {@code changePassword} actualiza la contraseña cuando la actual es válida. */
   @Test
   @DisplayName("Test storage changePassword Ok")
   void changePasswordOkTest() {
@@ -554,6 +606,7 @@ class UserStorageImplTest {
         });
   }
 
+  /** Comprueba que {@code changePassword} lanza excepción cuando el usuario no existe. */
   @Test
   @DisplayName("Test storage changePassword Ko UserNotFoundException")
   void changePasswordKoUserNotFoundTest() {
@@ -581,6 +634,9 @@ class UserStorageImplTest {
         });
   }
 
+  /**
+   * Comprueba que {@code changePassword} lanza excepción cuando la contraseña actual no coincide.
+   */
   @Test
   @DisplayName("Test storage changePassword Ko InvalidCurrentPasswordException")
   void changePasswordKoInvalidCurrentPasswordTest() {

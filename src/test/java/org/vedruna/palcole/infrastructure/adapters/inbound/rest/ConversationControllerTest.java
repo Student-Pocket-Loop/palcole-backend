@@ -39,6 +39,7 @@ import org.vedruna.palcole.infrastructure.adapters.inbound.converter.Conversatio
 import org.vedruna.palcole.infrastructure.adapters.inbound.dto.conversations.ConversationDTO;
 import org.vedruna.palcole.infrastructure.adapters.inbound.dto.conversations.InsertConversationDTO;
 
+/** Tests unitarios de {@link ConversationController}, controlador REST para conversaciones. */
 @ExtendWith(MockitoExtension.class)
 class ConversationControllerTest {
 
@@ -54,6 +55,13 @@ class ConversationControllerTest {
 
   @InjectMocks private ConversationController conversationController;
 
+  /**
+   * Crea una conversación de dominio para pruebas.
+   *
+   * @param conversationId identificador de la conversación
+   * @param itemId identificador del artículo asociado
+   * @return conversación de dominio configurada
+   */
   private Conversation crearConversation(Integer conversationId, Integer itemId) {
     Conversation o = new Conversation();
     o.setConversationId(conversationId);
@@ -63,6 +71,13 @@ class ConversationControllerTest {
     return o;
   }
 
+  /**
+   * Crea un DTO de conversación para pruebas.
+   *
+   * @param conversationId identificador de la conversación
+   * @param itemId identificador del artículo asociado
+   * @return DTO de conversación configurado
+   */
   private ConversationDTO crearConversationDTO(Integer conversationId, Integer itemId) {
     ConversationDTO o = new ConversationDTO();
     o.setConversationId(conversationId);
@@ -72,6 +87,12 @@ class ConversationControllerTest {
     return o;
   }
 
+  /**
+   * Crea un DTO de alta de conversación para pruebas.
+   *
+   * @param itemId identificador del artículo asociado
+   * @return DTO de inserción configurado
+   */
   private InsertConversationDTO crearInsertConversationDTO(Integer itemId) {
     InsertConversationDTO o = new InsertConversationDTO();
     o.setItemId(itemId);
@@ -79,6 +100,7 @@ class ConversationControllerTest {
     return o;
   }
 
+  /** Comprueba que {@code getAll} devuelve la página de conversaciones correctamente. */
   @Test
   @DisplayName("Test controlador getAll Ok")
   void getAllOkTest() {
@@ -134,6 +156,7 @@ class ConversationControllerTest {
         });
   }
 
+  /** Comprueba que {@code getAll} propaga la excepción ante una ordenación inválida. */
   @Test
   @DisplayName("Test controlador getAll Ko")
   void getAllKoTest() {
@@ -158,6 +181,7 @@ class ConversationControllerTest {
     verify(conversationInConverter, never()).toConversationsPage(any(), any());
   }
 
+  /** Comprueba que {@code insertIntoConversation} crea una conversación y devuelve HTTP 201. */
   @Test
   @DisplayName("Test controlador insertIntoConversation Ok")
   void insertIntoConversationOkTest() {
@@ -196,6 +220,7 @@ class ConversationControllerTest {
         });
   }
 
+  /** Comprueba que {@code insertIntoConversation} propaga la excepción cuando falla la creación. */
   @Test
   @DisplayName("Test controlador insertIntoConversation Ko")
   void insertIntoConversationKoTest() {
@@ -221,6 +246,9 @@ class ConversationControllerTest {
     verify(conversationInConverter, never()).toDto(any(Conversation.class));
   }
 
+  /**
+   * Comprueba que {@code getConversationById} devuelve la conversación solicitada cuando existe.
+   */
   @Test
   @DisplayName("Test controlador getConversationById Ok")
   void getConversationByIdOkTest() {
@@ -254,6 +282,10 @@ class ConversationControllerTest {
         });
   }
 
+  /**
+   * Comprueba que {@code getConversationById} propaga la excepción cuando la conversación no
+   * existe.
+   */
   @Test
   @DisplayName("Test controlador getConversationById Ko")
   void getConversationByIdKoTest() {
@@ -275,6 +307,7 @@ class ConversationControllerTest {
     verify(conversationInConverter, never()).toDto(any(Conversation.class));
   }
 
+  /** Comprueba que {@code deleteConversation} elimina la conversación y devuelve HTTP 204. */
   @Test
   @DisplayName("Test controlador deleteConversation Ok")
   void deleteConversationOkTest() {
@@ -302,6 +335,9 @@ class ConversationControllerTest {
     verify(deleteConversationUseCase).deleteConversation(conversationIdInput);
   }
 
+  /**
+   * Comprueba que {@code deleteConversation} propaga la excepción cuando la conversación no existe.
+   */
   @Test
   @DisplayName("Test controlador deleteConversation Ko")
   void deleteConversationKoTest() {

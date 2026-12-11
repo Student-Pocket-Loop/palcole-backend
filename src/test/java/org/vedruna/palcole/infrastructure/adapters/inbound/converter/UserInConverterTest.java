@@ -23,10 +23,19 @@ import org.vedruna.palcole.infrastructure.adapters.inbound.dto.user.InsertUserDT
 import org.vedruna.palcole.infrastructure.adapters.inbound.dto.user.UpdateOwnProfileDTO;
 import org.vedruna.palcole.infrastructure.adapters.inbound.dto.user.UserDTO;
 
+/** Tests unitarios de {@link UserInConverter}, conversor de entrada para usuarios. */
 class UserInConverterTest {
 
   private final UserInConverter converter = Mappers.getMapper(UserInConverter.class);
 
+  /**
+   * Crea un usuario de dominio para pruebas.
+   *
+   * @param userId identificador del usuario
+   * @param username nombre de usuario
+   * @param fechaFija fecha fija de creación
+   * @return usuario de dominio configurado
+   */
   private User crearUser(Integer userId, String username, LocalDateTime fechaFija) {
     User user = new User();
     user.setUserId(userId);
@@ -38,6 +47,14 @@ class UserInConverterTest {
     return user;
   }
 
+  /**
+   * Crea un DTO de usuario para pruebas.
+   *
+   * @param userId identificador del usuario
+   * @param username nombre de usuario
+   * @param fechaFija fecha fija de creación
+   * @return DTO de usuario configurado
+   */
   private UserDTO crearUserDTO(Integer userId, String username, LocalDateTime fechaFija) {
     UserDTO dto = new UserDTO();
     dto.setUserId(userId);
@@ -52,6 +69,7 @@ class UserInConverterTest {
     return dto;
   }
 
+  /** Comprueba que {@code toDomain} convierte un DTO de usuario a modelo de dominio. */
   @Test
   @DisplayName("Test converter inbound toDomain Ok")
   void toDomainOkTest() {
@@ -75,6 +93,7 @@ class UserInConverterTest {
         });
   }
 
+  /** Comprueba que {@code toDomain} convierte un DTO de alta de usuario a modelo de dominio. */
   @Test
   @DisplayName("Test converter inbound toDomainInsert Ok")
   void toDomainInsertOkTest() {
@@ -102,6 +121,9 @@ class UserInConverterTest {
         });
   }
 
+  /**
+   * Comprueba que {@code toDomainOwnProfile} convierte un DTO de actualización del propio perfil.
+   */
   @Test
   @DisplayName("Test converter inbound toDomainOwnProfile Ok")
   void toDomainOwnProfileOkTest() {
@@ -127,6 +149,10 @@ class UserInConverterTest {
         });
   }
 
+  /**
+   * Comprueba que {@code toDomainAdminUpdate} convierte un DTO de actualización administrativa de
+   * usuario.
+   */
   @Test
   @DisplayName("Test converter inbound toDomainAdminUpdate Ok")
   void toDomainAdminUpdateOkTest() {
@@ -159,6 +185,7 @@ class UserInConverterTest {
         });
   }
 
+  /** Comprueba que {@code toDto} convierte un usuario de dominio a DTO. */
   @Test
   @DisplayName("Test converter inbound toDto Ok")
   void toDtoOkTest() {
@@ -182,6 +209,7 @@ class UserInConverterTest {
         });
   }
 
+  /** Comprueba que {@code toPageableModel} convierte una paginación sin ordenación. */
   @Test
   @DisplayName("Test converter inbound toPageableModel Ok (sin ordenar)")
   void toPageableModelUnsortedOkTest() {
@@ -201,6 +229,7 @@ class UserInConverterTest {
         });
   }
 
+  /** Comprueba que {@code toPageableModel} convierte una paginación con ordenación. */
   @Test
   @DisplayName("Test converter inbound toPageableModel Ok (ordenado)")
   void toPageableModelSortedOkTest() {
@@ -220,6 +249,7 @@ class UserInConverterTest {
         });
   }
 
+  /** Comprueba que {@code toUsersPage} convierte una página sin ordenación. */
   @Test
   @DisplayName("Test converter inbound toUsersPage Ok (sin ordenar)")
   void toUsersPageUnsortedOkTest() {
@@ -257,6 +287,7 @@ class UserInConverterTest {
         });
   }
 
+  /** Comprueba que {@code toUsersPage} convierte una página con orden ascendente. */
   @Test
   @DisplayName("Test converter inbound toUsersPage Ok (orden ascendente)")
   void toUsersPageAscOkTest() {
@@ -287,6 +318,7 @@ class UserInConverterTest {
         });
   }
 
+  /** Comprueba que {@code toUsersPage} convierte una página con orden descendente. */
   @Test
   @DisplayName("Test converter inbound toUsersPage Ok (orden descendente)")
   void toUsersPageDescOkTest() {

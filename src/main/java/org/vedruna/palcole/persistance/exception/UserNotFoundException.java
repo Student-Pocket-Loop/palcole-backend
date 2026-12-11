@@ -20,6 +20,12 @@ public class UserNotFoundException extends NoSuchElementException {
     super("User not found");
   }
 
+  /**
+   * Constructor que crea la excepción con un mensaje descriptivo indicando el identificador del
+   * usuario no encontrado.
+   *
+   * @param userId identificador del usuario buscado.
+   */
   public UserNotFoundException(Integer userId) {
     super("No se encuentra el usuario con id: " + userId);
   }

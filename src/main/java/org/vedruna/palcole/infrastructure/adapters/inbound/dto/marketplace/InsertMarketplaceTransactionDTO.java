@@ -4,6 +4,7 @@ import io.swagger.v3.oas.annotations.media.Schema;
 import jakarta.validation.constraints.NotNull;
 import lombok.Data;
 
+/** DTO de entrada para que un administrador cree una reserva en el marketplace. */
 @Schema(description = "Datos para que ADMIN cree una reserva de marketplace")
 @Data
 public class InsertMarketplaceTransactionDTO {

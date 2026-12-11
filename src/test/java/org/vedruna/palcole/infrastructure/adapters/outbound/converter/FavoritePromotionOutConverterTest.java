@@ -20,11 +20,22 @@ import org.vedruna.palcole.domain.modelutils.PageModel;
 import org.vedruna.palcole.domain.modelutils.PageableModel;
 import org.vedruna.palcole.infrastructure.adapters.outbound.storage.entity.FavoritePromotionEntity;
 
+/**
+ * Tests unitarios de {@link FavoritePromotionOutConverter}, conversor de salida para promociones
+ * favoritas.
+ */
 class FavoritePromotionOutConverterTest {
 
   private final FavoritePromotionOutConverter favoritePromotionOutConverter =
       Mappers.getMapper(FavoritePromotionOutConverter.class);
 
+  /**
+   * Crea una promoción favorita de dominio para pruebas.
+   *
+   * @param userId identificador del usuario
+   * @param promotionId identificador de la promoción
+   * @return favorito de dominio configurado
+   */
   private FavoritePromotion crearFavoritePromotion(Integer userId, Integer promotionId) {
     FavoritePromotion o = new FavoritePromotion();
     o.setUserId(userId);
@@ -32,6 +43,13 @@ class FavoritePromotionOutConverterTest {
     return o;
   }
 
+  /**
+   * Crea una entidad de persistencia de promoción favorita para pruebas.
+   *
+   * @param userId identificador del usuario
+   * @param promotionId identificador de la promoción
+   * @return entidad de favorito configurada
+   */
   private FavoritePromotionEntity crearFavoritePromotionEntity(
       Integer userId, Integer promotionId) {
     FavoritePromotionEntity o = new FavoritePromotionEntity();
@@ -40,6 +58,7 @@ class FavoritePromotionOutConverterTest {
     return o;
   }
 
+  /** Comprueba que {@code toDomain} convierte correctamente una entidad de favorito a dominio. */
   @Test
   @DisplayName("Test converter toDomain Ok")
   void toDomainOkTest() {
@@ -61,6 +80,7 @@ class FavoritePromotionOutConverterTest {
         });
   }
 
+  /** Comprueba que {@code toDomain} devuelve {@code null} cuando la entidad es nula. */
   @Test
   @DisplayName("Test converter toDomain Null")
   void toDomainNullTest() {
@@ -75,6 +95,10 @@ class FavoritePromotionOutConverterTest {
     assertNull(res);
   }
 
+  /**
+   * Comprueba que {@code toEntity} convierte correctamente una promoción favorita de dominio a
+   * entidad.
+   */
   @Test
   @DisplayName("Test converter toEntity Ok")
   void toEntityOkTest() {
@@ -96,6 +120,7 @@ class FavoritePromotionOutConverterTest {
         });
   }
 
+  /** Comprueba que {@code toEntity} devuelve {@code null} cuando el modelo de dominio es nulo. */
   @Test
   @DisplayName("Test converter toEntity Null")
   void toEntityNullTest() {
@@ -110,6 +135,7 @@ class FavoritePromotionOutConverterTest {
     assertNull(res);
   }
 
+  /** Comprueba que {@code toPageable} convierte una paginación sin ordenación. */
   @Test
   @DisplayName("Test converter toPageable Unsorted Ok")
   void toPageableUnsortedOkTest() {
@@ -131,6 +157,7 @@ class FavoritePromotionOutConverterTest {
         });
   }
 
+  /** Comprueba que {@code toPageable} convierte una paginación con ordenación ascendente. */
   @Test
   @DisplayName("Test converter toPageable Sorted ASC Ok")
   void toPageableSortedAscOkTest() {
@@ -152,6 +179,7 @@ class FavoritePromotionOutConverterTest {
         });
   }
 
+  /** Comprueba que {@code toPageable} convierte una paginación con ordenación descendente. */
   @Test
   @DisplayName("Test converter toPageable Sorted DESC Ok")
   void toPageableSortedDescOkTest() {
@@ -173,6 +201,7 @@ class FavoritePromotionOutConverterTest {
         });
   }
 
+  /** Comprueba que {@code toPageable} devuelve {@code null} cuando la entrada es nula. */
   @Test
   @DisplayName("Test converter toPageable Ko")
   void toPageableKoTest() {
@@ -185,6 +214,10 @@ class FavoritePromotionOutConverterTest {
     assertEquals(PageRequest.of(0, 10, Sort.by("FORMATO_INVALIDO").ascending()), res);
   }
 
+  /**
+   * Comprueba que {@code toFavoritePromotionPageModel} convierte una página de entidades a página
+   * de dominio.
+   */
   @Test
   @DisplayName("Test converter toFavoritePromotionPageModel Ok")
   void toFavoritePromotionPageModelOkTest() {
@@ -215,6 +248,10 @@ class FavoritePromotionOutConverterTest {
         });
   }
 
+  /**
+   * Comprueba que {@code toFavoritePromotionPageModel} devuelve {@code null} cuando la página es
+   * nula.
+   */
   @Test
   @DisplayName("Test converter toFavoritePromotionPageModel Ko")
   void toFavoritePromotionPageModelKoTest() {

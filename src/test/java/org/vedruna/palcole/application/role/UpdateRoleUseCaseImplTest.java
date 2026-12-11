@@ -17,13 +17,28 @@ import org.vedruna.palcole.domain.exception.roles.RoleNotFoundException;
 import org.vedruna.palcole.domain.model.Role;
 import org.vedruna.palcole.domain.ports.outbound.RoleStorage;
 
+/**
+ * Tests unitarios de {@link UpdateRoleUseCaseImpl}.
+ *
+ * <p>Cubren la actualización de roles en la capa de aplicación, usando un mock del puerto de salida
+ * {@link RoleStorage}.
+ */
 @ExtendWith(MockitoExtension.class)
 class UpdateRoleUseCaseImplTest {
 
+  /** Mock del puerto de salida de persistencia de roles. */
   @Mock private RoleStorage roleStorage;
 
+  /** Caso de uso bajo prueba, con el mock anterior inyectado. */
   @InjectMocks private UpdateRoleUseCaseImpl updateRoleUseCaseImpl;
 
+  /**
+   * Crea un objeto {@link Role} de prueba con los datos indicados.
+   *
+   * @param roleId identificador del rol
+   * @param name nombre del rol
+   * @return instancia de {@link Role} construida
+   */
   private Role crearRole(Integer roleId, String name) {
     Role role = new Role();
     role.setRoleId(roleId);
@@ -31,6 +46,11 @@ class UpdateRoleUseCaseImplTest {
     return role;
   }
 
+  /**
+   * Verifica que la actualización de un rol existente devuelve el rol actualizado.
+   *
+   * <p>Entrada: id 1 y rol con nombre "TEACHER".
+   */
   @Test
   @DisplayName("Test caso de uso updateRole Ok")
   void updateRoleOkTest() {
@@ -59,6 +79,11 @@ class UpdateRoleUseCaseImplTest {
     verify(roleStorage).updateRole(roleIdInput, newRoleInput);
   }
 
+  /**
+   * Verifica el caso de error cuando el rol a actualizar no existe.
+   *
+   * <p>Entrada: id 99. El mock lanza {@link RoleNotFoundException} con el mensaje esperado.
+   */
   @Test
   @DisplayName("Test caso de uso updateRole Ko")
   void updateRoleKoTest() {

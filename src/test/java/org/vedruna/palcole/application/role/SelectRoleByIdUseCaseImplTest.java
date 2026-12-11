@@ -17,13 +17,26 @@ import org.vedruna.palcole.domain.exception.roles.RoleNotFoundException;
 import org.vedruna.palcole.domain.model.Role;
 import org.vedruna.palcole.domain.ports.outbound.RoleStorage;
 
+/**
+ * Tests unitarios de {@link SelectRoleByIdUseCaseImpl}.
+ *
+ * <p>Cubren la búsqueda de un rol por su identificador en la capa de aplicación, usando un mock del
+ * puerto de salida {@link RoleStorage}.
+ */
 @ExtendWith(MockitoExtension.class)
 class SelectRoleByIdUseCaseImplTest {
 
+  /** Mock del puerto de salida de persistencia de roles. */
   @Mock private RoleStorage roleStorage;
 
+  /** Caso de uso bajo prueba, con el mock anterior inyectado. */
   @InjectMocks private SelectRoleByIdUseCaseImpl selectRoleByIdUseCaseImpl;
 
+  /**
+   * Verifica que la búsqueda por identificador devuelve el rol esperado cuando existe.
+   *
+   * <p>Entrada: id 1. Se espera el rol "ADMIN".
+   */
   @Test
   @DisplayName("Test caso de uso selectRoleById Ok")
   void selectRoleByIdOkTest() {
@@ -52,6 +65,11 @@ class SelectRoleByIdUseCaseImplTest {
     verify(roleStorage).findRoleById(roleIdInput);
   }
 
+  /**
+   * Verifica el caso de error cuando el rol buscado no existe.
+   *
+   * <p>Entrada: id 99. El mock lanza {@link RoleNotFoundException} con el mensaje esperado.
+   */
   @Test
   @DisplayName("Test caso de uso selectRoleById Ko")
   void selectRoleByIdKoTest() {

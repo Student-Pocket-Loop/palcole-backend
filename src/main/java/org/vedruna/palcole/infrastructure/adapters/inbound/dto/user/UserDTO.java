@@ -5,6 +5,7 @@ import io.swagger.v3.oas.annotations.media.Schema;
 import java.time.LocalDateTime;
 import lombok.Data;
 
+/** DTO de salida con la representación completa de una cuenta de usuario en el sistema. */
 @Schema(description = "Representación completa de una cuenta de usuario en el sistema")
 @Data
 public class UserDTO {

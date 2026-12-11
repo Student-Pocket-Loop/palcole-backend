@@ -25,11 +25,32 @@ import org.vedruna.palcole.controller.dto.authdto.RefreshRequestDto;
 import org.vedruna.palcole.controller.dto.authdto.RegisterRequestDto;
 import org.vedruna.palcole.persistance.model.UserEntity;
 
+/**
+ * Puerto de entrada HTTP para la autenticación y la gestión de la sesión del usuario.
+ *
+ * <p>Define los endpoints de registro, inicio de sesión, consulta del perfil autenticado y
+ * renovación del Access Token mediante Refresh Token. La implementación REST se encuentra en {@code
+ * AuthControllerImpl}; las anotaciones de OpenAPI describen los contratos y ejemplos de cada
+ * operación.
+ */
 @Tag(name = "Auth", description = "Endpoints de autenticación y autorización")
 @Validated
 @RequestMapping("/api/v1/auth")
 public interface AuthController {
 
+  /**
+   * Registra una nueva cuenta de usuario con rol por defecto.
+   *
+   * <p>Es un endpoint público (no requiere token). Devuelve los datos públicos del usuario creado y
+   * el estado HTTP 201 Created.
+   *
+   * @param request datos de registro validados (username, password y email).
+   * @return respuesta con el DTO del usuario registrado.
+   * @throws org.vedruna.palcole.domain.exception.ResourceAlreadyExistsException si el username o el
+   *     email ya existen.
+   * @throws jakarta.validation.ConstraintViolationException si los datos no cumplen las
+   *     restricciones de validación.
+   */
   @Operation(
       summary = "Registrar un nuevo usuario",
       description = "Crea una nueva cuenta de usuario en el sistema y devuelve sus datos básicos.")
@@ -98,6 +119,20 @@ public interface AuthController {
           @Valid
           RegisterRequestDto request);
 
+  /**
+   * Autentica al usuario y emite un par de tokens JWT (Access Token y Refresh Token).
+   *
+   * <p>Es un endpoint público. Si las credenciales son correctas se reinicia el contador de
+   * intentos fallidos de login; en caso contrario se incrementa y, al superar el máximo, la cuenta
+   * queda bloqueada temporalmente.
+   *
+   * @param request credenciales validades de acceso (username y password).
+   * @return respuesta con el Access Token, el Refresh Token y su tiempo de expiración.
+   * @throws org.springframework.security.core.AuthenticationException si las credenciales son
+   *     incorrectas o la cuenta no está disponible.
+   * @throws org.vedruna.palcole.domain.exception.users.TooManyLoginAttemptsException si se ha
+   *     superado el número máximo de intentos fallidos.
+   */
   @Operation(
       summary = "Iniciar sesión",
       description =
@@ -178,6 +213,15 @@ public interface AuthController {
           @Valid
           LoginRequestDto request);
 
+  /**
+   * Obtiene el perfil del usuario actualmente autenticado a partir de su token JWT.
+   *
+   * <p>Requiere la cabecera {@code Authorization: Bearer <token>} con un Access Token válido. El
+   * usuario autenticado se inyecta con {@code @AuthenticationPrincipal}.
+   *
+   * @param userLogueado entidad del usuario autenticado inyectada por Spring Security.
+   * @return DTO con la información pública del usuario autenticado.
+   */
   @Operation(
       summary = "Obtener perfil del usuario actual",
       description = "Devuelve la información del usuario autenticado extraída de su token JWT.")
@@ -237,6 +281,18 @@ public interface AuthController {
   @GetMapping(value = "/me")
   UserDto me(@Parameter(hidden = true) @AuthenticationPrincipal UserEntity userLogueado);
 
+  /**
+   * Renueva el Access Token utilizando un Refresh Token válido y activo.
+   *
+   * <p>Es un endpoint público respecto al Access Token, pero exige un Refresh Token firmado con la
+   * clave de refresco. Si es válido se emite un nuevo Access Token manteniendo el mismo Refresh
+   * Token (sin rotación).
+   *
+   * @param request cuerpo con el Refresh Token a canjear.
+   * @return respuesta con el nuevo Access Token y la información de expiración.
+   * @throws IllegalArgumentException si el Refresh Token es inválido, ha expirado o no pertenece al
+   *     usuario.
+   */
   @Operation(
       summary = "Refrescar token de acceso",
       description = "Genera un nuevo Access Token válido utilizando un Refresh Token activo.")

@@ -14,14 +14,36 @@ import org.vedruna.palcole.infrastructure.adapters.outbound.storage.repository.A
 import org.vedruna.palcole.persistance.model.UserEntity;
 import org.vedruna.palcole.persistance.repository.UserRepository;
 
+/**
+ * Adaptador de salida del perfil público de usuario. Implementa el puerto {@link
+ * PublicUserProfileStorage} combinando datos del usuario y sus artículos académicos publicados.
+ *
+ * <p>Expone únicamente información pública: identificador, nombre, centro educativo y artículos
+ * activos (todos los que no estén en estado {@link SaleStatus#ENTREGADO}).
+ */
 @Component
 @AllArgsConstructor
 public class PublicUserProfileStorageImpl implements PublicUserProfileStorage {
 
+  /** Repositorio JPA de usuarios. */
   private final UserRepository userRepository;
+
+  /** Repositorio JPA de artículos académicos. */
   private final AcademicItemRepository academicItemRepository;
+
+  /** Conversor entre entidades de artículo académico y modelos de dominio. */
   private final AcademicItemOutConverter academicItemOutConverter;
 
+  /**
+   * Construye el perfil público de un usuario.
+   *
+   * <p>Recupera el usuario y sus artículos no entregados, ordenados por fecha de publicación
+   * descendente, y los convierte al modelo de dominio. La operación es de solo lectura.
+   *
+   * @param userId identificador del usuario
+   * @return el perfil público con el nombre, centro educativo y artículos activos del usuario
+   * @throws UserNotFoundException si el usuario no existe
+   */
   @Override
   @Transactional(readOnly = true)
   public PublicUserProfile findPublicUserProfile(Integer userId) {

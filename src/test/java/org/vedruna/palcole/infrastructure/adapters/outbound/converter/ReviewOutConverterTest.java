@@ -19,12 +19,18 @@ import org.vedruna.palcole.infrastructure.adapters.outbound.storage.entity.Marke
 import org.vedruna.palcole.infrastructure.adapters.outbound.storage.entity.ReviewEntity;
 import org.vedruna.palcole.persistance.model.UserEntity;
 
+/** Tests unitarios de {@link ReviewOutConverter}, conversor de salida para reseñas. */
 class ReviewOutConverterTest {
 
   private static final LocalDateTime CREATED_AT = LocalDateTime.of(2026, 12, 1, 10, 0);
 
   private final ReviewOutConverter converter = Mappers.getMapper(ReviewOutConverter.class);
 
+  /**
+   * Crea una entidad de reseña con todas sus relaciones configuradas para pruebas.
+   *
+   * @return entidad de reseña configurada
+   */
   private ReviewEntity createEntity() {
     MarketplaceTransactionEntity transaction = new MarketplaceTransactionEntity();
     transaction.setTransactionId(2);
@@ -45,6 +51,7 @@ class ReviewOutConverterTest {
     return entity;
   }
 
+  /** Comprueba que {@code toDomain} mapea todos los campos y relaciones de la reseña. */
   @Test
   void toDomainMapsAllFieldsAndRelations() {
     Review expected = new Review();
@@ -60,6 +67,7 @@ class ReviewOutConverterTest {
     assertEquals(expected, converter.toDomain(createEntity()));
   }
 
+  /** Comprueba que {@code toDomain} maneja correctamente relaciones ausentes como nulas. */
   @Test
   void toDomainHandlesMissingRelations() {
     ReviewEntity entity = createEntity();
@@ -74,11 +82,13 @@ class ReviewOutConverterTest {
     assertNull(review.getRevieweeId());
   }
 
+  /** Comprueba que {@code toDomain} devuelve {@code null} cuando la entidad es nula. */
   @Test
   void toDomainReturnsNullForNullEntity() {
     assertNull(converter.toDomain(null));
   }
 
+  /** Comprueba que {@code toPageable} convierte el modelo de paginación a paginación de Spring. */
   @Test
   void toPageableMapsPageableModel() {
     PageableModel pageableModel = new PageableModel(1, 5, "createdAt: DESC");
@@ -88,11 +98,13 @@ class ReviewOutConverterTest {
         converter.toPageable(pageableModel));
   }
 
+  /** Comprueba que {@code toPageable} aplica valores por defecto cuando el modelo es nulo. */
   @Test
   void toPageableUsesDefaultsForNullModel() {
     assertEquals(PageRequest.of(0, 20), converter.toPageable(null));
   }
 
+  /** Comprueba que {@code toReviewPageModel} mapea las entidades y los metadatos de paginación. */
   @Test
   void toReviewPageModelMapsEntitiesAndPageMetadata() {
     Pageable pageable = PageRequest.of(1, 5);
@@ -108,6 +120,7 @@ class ReviewOutConverterTest {
     assertEquals(1, pageModel.getContent().get(0).getReviewId());
   }
 
+  /** Comprueba que {@code toReviewPageModel} gestiona correctamente una página vacía. */
   @Test
   void toReviewPageModelHandlesEmptyPage() {
     Page<ReviewEntity> input = new PageImpl<>(List.of(), PageRequest.of(0, 10), 0);

@@ -38,6 +38,13 @@ import org.vedruna.palcole.infrastructure.adapters.outbound.storage.repository.C
 import org.vedruna.palcole.persistance.model.UserEntity;
 import org.vedruna.palcole.persistance.repository.UserRepository;
 
+/**
+ * Tests unitarios de {@link ConversationStorageImpl}, adaptador de persistencia de conversaciones.
+ *
+ * <p>Se simulan con Mockito {@link ConversationRepository}, {@link ConversationOutConverter},
+ * {@link AcademicItemRepository} y {@link UserRepository} para verificar la paginación, la
+ * resolución de las referencias a artículo y comprador, y la traducción de errores.
+ */
 @ExtendWith(MockitoExtension.class)
 class ConversationStorageImplTest {
 
@@ -51,6 +58,14 @@ class ConversationStorageImplTest {
 
   @InjectMocks private ConversationStorageImpl conversationStorageImpl;
 
+  /**
+   * Crea una conversación de dominio con id, artículo, comprador fijo ({@code 2}) y fecha de inicio
+   * conocida.
+   *
+   * @param conversationId identificador de la conversación; {@code null} para un alta
+   * @param itemId identificador del artículo asociado
+   * @return conversación de dominio para las pruebas
+   */
   private Conversation crearConversation(Integer conversationId, Integer itemId) {
     Conversation o = new Conversation();
     o.setConversationId(conversationId);
@@ -60,6 +75,13 @@ class ConversationStorageImplTest {
     return o;
   }
 
+  /**
+   * Crea una entidad de conversación con referencias mínimas a artículo y comprador.
+   *
+   * @param conversationId identificador de la entidad; {@code null} antes de persistir
+   * @param itemId identificador del artículo referenciado
+   * @return entidad de conversación para las pruebas
+   */
   private ConversationEntity crearConversationEntity(Integer conversationId, Integer itemId) {
     ConversationEntity o = new ConversationEntity();
     o.setConversationId(conversationId);
@@ -73,6 +95,12 @@ class ConversationStorageImplTest {
     return o;
   }
 
+  /**
+   * Comprueba que {@code selectAllConversations} devuelve la página convertida al dominio.
+   *
+   * <p>Entrada: paginación {@code (0, 10, "UNSORTED")}. Resultado esperado: {@link PageModel} con
+   * las dos conversaciones simuladas y sus metadatos de paginación.
+   */
   @Test
   @DisplayName("Test storage selectAllConversations Ok")
   void selectAllConversationsOkTest() {
@@ -114,6 +142,13 @@ class ConversationStorageImplTest {
         });
   }
 
+  /**
+   * Verifica que un orden inválido se propaga sin convertir la página.
+   *
+   * <p>Entrada: paginación con {@code "INVALID_SORT"}; el repositorio lanza {@link
+   * IllegalArgumentException}. Resultado esperado: la excepción con el mensaje {@code "Propiedad de
+   * ordenación inválida"} y sin llamada a {@code toConversationPageModel}.
+   */
   @Test
   @DisplayName("Test storage selectAllConversations Ko")
   void selectAllConversationsKoTest() {
@@ -138,6 +173,11 @@ class ConversationStorageImplTest {
     verify(conversationOutConverter, never()).toConversationPageModel(any());
   }
 
+  /**
+   * Comprueba que {@code findConversationById} convierte la entidad localizada al dominio.
+   *
+   * <p>Entrada: id {@code 1}. Resultado esperado: conversación de dominio con id 1 y artículo 10.
+   */
   @Test
   @DisplayName("Test storage findConversationById Ok")
   void findConversationByIdOkTest() {
@@ -167,6 +207,12 @@ class ConversationStorageImplTest {
         });
   }
 
+  /**
+   * Verifica el error al buscar una conversación inexistente.
+   *
+   * <p>Entrada: id {@code 99}. Resultado esperado: {@link ConversationNotFoundException} con el
+   * mensaje {@code "No se encuentra la conversación con id: 99"} y sin conversión.
+   */
   @Test
   @DisplayName("Test storage findConversationById Ko")
   void findConversationByIdKoTest() {
@@ -187,6 +233,12 @@ class ConversationStorageImplTest {
     verify(conversationOutConverter, never()).toDomain(any(ConversationEntity.class));
   }
 
+  /**
+   * Comprueba que {@code insertConversation} resuelve artículo y comprador, guarda y convierte.
+   *
+   * <p>Entrada: conversación sin id sobre el artículo 10 y el comprador 2. Resultado esperado:
+   * conversación con id {@code 3}, y la entidad persistida con las referencias resueltas.
+   */
   @Test
   @DisplayName("Test storage insertConversation Ok")
   void insertConversationOkTest() {
@@ -226,6 +278,13 @@ class ConversationStorageImplTest {
         });
   }
 
+  /**
+   * Verifica que un conflicto de integridad al guardar la conversación se propaga.
+   *
+   * <p>Entrada: conversación válida; {@code save} lanza {@link DataIntegrityViolationException}.
+   * Resultado esperado: la excepción con el mensaje {@code "Conflicto con los datos existentes"} y
+   * sin conversión a dominio.
+   */
   @Test
   @DisplayName("Test storage insertConversation Ko")
   void insertConversationKoTest() {
@@ -255,6 +314,12 @@ class ConversationStorageImplTest {
     verify(conversationOutConverter, never()).toDomain(any(ConversationEntity.class));
   }
 
+  /**
+   * Verifica que no se guarda la conversación si el artículo no existe.
+   *
+   * <p>Entrada: conversación sobre el artículo 10, ausente en el repositorio. Resultado esperado:
+   * {@link AcademicItemNotFoundException} y ninguna llamada a {@code save}.
+   */
   @Test
   @DisplayName("Test storage insertConversation Ko (item inexistente)")
   void insertConversationKoItemNotFoundTest() {
@@ -279,6 +344,12 @@ class ConversationStorageImplTest {
     verify(conversationRepository, never()).save(any(ConversationEntity.class));
   }
 
+  /**
+   * Verifica que no se guarda la conversación si el comprador no existe.
+   *
+   * <p>Entrada: artículo 10 existente y comprador 2 ausente. Resultado esperado: {@link
+   * UserNotFoundException} y ninguna llamada a {@code save}.
+   */
   @Test
   @DisplayName("Test storage insertConversation Ko (buyer inexistente)")
   void insertConversationKoBuyerNotFoundTest() {
@@ -305,6 +376,12 @@ class ConversationStorageImplTest {
     verify(conversationRepository, never()).save(any(ConversationEntity.class));
   }
 
+  /**
+   * Comprueba que {@code deleteConversation} elimina la conversación existente.
+   *
+   * <p>Entrada: id {@code 1}. Resultado esperado: se verifican {@code existsById} y {@code
+   * deleteById} con ese identificador.
+   */
   @Test
   @DisplayName("Test storage deleteConversation Ok")
   void deleteConversationOkTest() {
@@ -324,6 +401,12 @@ class ConversationStorageImplTest {
     verify(conversationRepository).deleteById(conversationIdInput);
   }
 
+  /**
+   * Verifica que eliminar una conversación inexistente lanza la excepción de dominio.
+   *
+   * <p>Entrada: id {@code 99}. Resultado esperado: {@link ConversationNotFoundException} con el
+   * mensaje {@code "No se encuentra la conversación con id: 99"} y sin borrado.
+   */
   @Test
   @DisplayName("Test storage deleteConversation Ko")
   void deleteConversationKoTest() {

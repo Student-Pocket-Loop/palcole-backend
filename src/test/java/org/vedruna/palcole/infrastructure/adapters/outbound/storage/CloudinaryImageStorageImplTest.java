@@ -23,6 +23,10 @@ import org.mockito.junit.jupiter.MockitoExtension;
 import org.vedruna.palcole.domain.model.AcademicItemImage;
 import org.vedruna.palcole.domain.model.AcademicItemImageUpload;
 
+/**
+ * Tests unitarios de {@link CloudinaryImageStorageImpl}, adaptador de almacenamiento de imágenes en
+ * Cloudinary.
+ */
 @ExtendWith(MockitoExtension.class)
 class CloudinaryImageStorageImplTest {
 
@@ -31,6 +35,12 @@ class CloudinaryImageStorageImplTest {
   @Mock private Cloudinary cloudinary;
   @Mock private Uploader uploader;
 
+  /**
+   * Comprueba que la subida devuelve las referencias de Cloudinary y utiliza la carpeta del
+   * artículo.
+   *
+   * @throws IOException si se produce un error de entrada/salida simulado
+   */
   @Test
   void uploadReturnsCloudinaryReferencesAndUsesItemFolder() throws IOException {
     AcademicItemImageUpload upload = new AcademicItemImageUpload(new byte[] {1, 2, 3}, "image/png");
@@ -53,6 +63,11 @@ class CloudinaryImageStorageImplTest {
     UUID.fromString((String) optionsCaptor.getValue().get("public_id"));
   }
 
+  /**
+   * Comprueba que la subida rechaza una respuesta de Cloudinary sin {@code public_id}.
+   *
+   * @throws IOException si se produce un error de entrada/salida simulado
+   */
   @Test
   void uploadRejectsResponseMissingPublicId() throws IOException {
     when(uploader.upload(any(), anyMap()))
@@ -69,6 +84,11 @@ class CloudinaryImageStorageImplTest {
         "Cloudinary no devolvió la referencia completa de la imagen", exception.getMessage());
   }
 
+  /**
+   * Comprueba que la subida rechaza una respuesta de Cloudinary sin {@code secure_url}.
+   *
+   * @throws IOException si se produce un error de entrada/salida simulado
+   */
   @Test
   void uploadRejectsResponseMissingSecureUrl() throws IOException {
     when(uploader.upload(any(), anyMap())).thenReturn(Map.of("public_id", "image-id"));
@@ -78,6 +98,12 @@ class CloudinaryImageStorageImplTest {
         () -> createStorage().upload(42, new AcademicItemImageUpload(new byte[] {1}, "image/png")));
   }
 
+  /**
+   * Comprueba que la subida encapsula los fallos de entrada/salida de Cloudinary en una excepción
+   * de estado ilegal.
+   *
+   * @throws IOException si se produce un error de entrada/salida simulado
+   */
   @Test
   void uploadWrapsCloudinaryIoFailure() throws IOException {
     IOException cloudinaryFailure = new IOException("upload failed");
@@ -94,6 +120,11 @@ class CloudinaryImageStorageImplTest {
     assertEquals(cloudinaryFailure, exception.getCause());
   }
 
+  /**
+   * Comprueba que la eliminación acepta tanto respuestas exitosas como imágenes ya inexistentes.
+   *
+   * @throws IOException si se produce un error de entrada/salida simulado
+   */
   @Test
   void deleteAcceptsSuccessfulAndAlreadyMissingImages() throws IOException {
     when(uploader.destroy(eq("image-id"), anyMap()))
@@ -107,6 +138,11 @@ class CloudinaryImageStorageImplTest {
     verify(uploader, times(2)).destroy(eq("image-id"), anyMap());
   }
 
+  /**
+   * Comprueba que la eliminación rechaza un resultado de Cloudinary no confirmado.
+   *
+   * @throws IOException si se produce un error de entrada/salida simulado
+   */
   @Test
   void deleteRejectsUnconfirmedCloudinaryResult() throws IOException {
     when(uploader.destroy(eq("image-id"), anyMap())).thenReturn(Map.of("result", "error"));
@@ -117,6 +153,11 @@ class CloudinaryImageStorageImplTest {
     assertEquals("Cloudinary no confirmó la eliminación de la imagen", exception.getMessage());
   }
 
+  /**
+   * Comprueba que la eliminación encapsula los fallos de entrada/salida de Cloudinary.
+   *
+   * @throws IOException si se produce un error de entrada/salida simulado
+   */
   @Test
   void deleteWrapsCloudinaryIoFailure() throws IOException {
     IOException cloudinaryFailure = new IOException("delete failed");
@@ -129,6 +170,7 @@ class CloudinaryImageStorageImplTest {
     assertEquals(cloudinaryFailure, exception.getCause());
   }
 
+  /** Comprueba que tanto la subida como la eliminación exigen una URL de Cloudinary configurada. */
   @Test
   void uploadAndDeleteRequireConfiguredUrl() {
     CloudinaryImageStorageImpl storage = new CloudinaryImageStorageImpl("", ignored -> cloudinary);
@@ -141,6 +183,11 @@ class CloudinaryImageStorageImplTest {
     verify(cloudinary, never()).uploader();
   }
 
+  /**
+   * Crea una instancia de {@link CloudinaryImageStorageImpl} configurada con el mock de Cloudinary.
+   *
+   * @return instancia de almacenamiento lista para pruebas
+   */
   private CloudinaryImageStorageImpl createStorage() {
     when(cloudinary.uploader()).thenReturn(uploader);
     return new CloudinaryImageStorageImpl(

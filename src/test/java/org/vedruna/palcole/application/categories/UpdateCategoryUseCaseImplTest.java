@@ -17,13 +17,28 @@ import org.vedruna.palcole.domain.exception.categories.CategoryNotFoundException
 import org.vedruna.palcole.domain.model.Category;
 import org.vedruna.palcole.domain.ports.outbound.CategoryStorage;
 
+/**
+ * Tests unitarios de {@link UpdateCategoryUseCaseImpl}.
+ *
+ * <p>Cubren la actualización de categorías en la capa de aplicación, usando un mock del puerto de
+ * salida {@link CategoryStorage}.
+ */
 @ExtendWith(MockitoExtension.class)
 class UpdateCategoryUseCaseImplTest {
 
+  /** Mock del puerto de salida de persistencia de categorías. */
   @Mock private CategoryStorage categoryStorage;
 
+  /** Caso de uso bajo prueba, con el mock anterior inyectado. */
   @InjectMocks private UpdateCategoryUseCaseImpl updateCategoryUseCaseImpl;
 
+  /**
+   * Crea una categoría de prueba con los valores indicados.
+   *
+   * @param categoryId identificador de la categoría (nulo si aún no está persistida)
+   * @param name nombre de la categoría
+   * @return categoría con los datos proporcionados
+   */
   private Category crearCategory(Integer categoryId, String name) {
     Category o = new Category();
     o.setCategoryId(categoryId);
@@ -31,6 +46,12 @@ class UpdateCategoryUseCaseImplTest {
     return o;
   }
 
+  /**
+   * Verifica que la categoría existente se actualiza correctamente.
+   *
+   * <p>Entrada: id 1 y datos con nombre "Material escolar". El mock devuelve la categoría
+   * actualizada y se comprueba que el resultado coincide con la esperada.
+   */
   @Test
   @DisplayName("Test caso de uso updateCategory Ok")
   void updateCategoryOkTest() {
@@ -60,6 +81,12 @@ class UpdateCategoryUseCaseImplTest {
     verify(categoryStorage).updateCategory(categoryIdInput, newCategoryInput);
   }
 
+  /**
+   * Verifica el caso de error cuando la categoría a actualizar no existe.
+   *
+   * <p>Entrada: id 99. El mock lanza {@link CategoryNotFoundException} y se comprueba que el
+   * mensaje es "No se encuentra la categoría con id: 99".
+   */
   @Test
   @DisplayName("Test caso de uso updateCategory Ko")
   void updateCategoryKoTest() {

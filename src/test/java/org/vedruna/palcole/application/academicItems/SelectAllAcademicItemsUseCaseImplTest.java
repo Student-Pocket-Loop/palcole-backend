@@ -25,13 +25,28 @@ import org.vedruna.palcole.domain.modelutils.PageModel;
 import org.vedruna.palcole.domain.modelutils.PageableModel;
 import org.vedruna.palcole.domain.ports.outbound.AcademicItemStorage;
 
+/**
+ * Tests unitarios de {@link SelectAllAcademicItemsUseCaseImpl}.
+ *
+ * <p>Cubren el listado paginado de artículos académicos, con criterios de búsqueda, usando un mock
+ * del puerto de salida {@link AcademicItemStorage}.
+ */
 @ExtendWith(MockitoExtension.class)
 class SelectAllAcademicItemsUseCaseImplTest {
 
+  /** Mock del puerto de salida de persistencia de artículos académicos. */
   @Mock private AcademicItemStorage academicItemStorage;
 
+  /** Caso de uso bajo prueba, con el mock anterior inyectado. */
   @InjectMocks private SelectAllAcademicItemsUseCaseImpl selectAllAcademicItemsUseCaseImpl;
 
+  /**
+   * Crea un artículo académico de prueba con los valores indicados.
+   *
+   * @param itemId identificador del artículo
+   * @param title título del artículo
+   * @return artículo con estudiante y categoría 1, precio 10.00 y estado disponible
+   */
   private AcademicItem crearAcademicItem(Integer itemId, String title) {
     AcademicItem o = new AcademicItem();
     o.setItemId(itemId);
@@ -47,6 +62,12 @@ class SelectAllAcademicItemsUseCaseImplTest {
     return o;
   }
 
+  /**
+   * Verifica que se devuelve la página de artículos según los criterios de búsqueda.
+   *
+   * <p>Entrada: página 0 de 10 elementos sin orden y criterios vacíos. El mock devuelve dos
+   * artículos y se validan tamaño, total de elementos e igualdad con la página esperada.
+   */
   @Test
   @DisplayName("Test caso de uso selectAllAcademicItems Ok")
   void selectAllAcademicItemsOkTest() {
@@ -85,6 +106,12 @@ class SelectAllAcademicItemsUseCaseImplTest {
     verify(academicItemStorage).selectAllAcademicItems(pageableInput, searchCriteria);
   }
 
+  /**
+   * Verifica el caso de error ante una propiedad de ordenación no válida.
+   *
+   * <p>Entrada: orden "inexistente: ASC". El mock lanza {@link IllegalArgumentException} con el
+   * mensaje "Propiedad de ordenación inválida", que se propaga al llamador.
+   */
   @Test
   @DisplayName("Test caso de uso selectAllAcademicItems Ko")
   void selectAllAcademicItemsKoTest() {

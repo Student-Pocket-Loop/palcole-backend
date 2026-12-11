@@ -21,13 +21,28 @@ import org.springframework.dao.DataIntegrityViolationException;
 import org.vedruna.palcole.domain.model.Promotion;
 import org.vedruna.palcole.domain.ports.outbound.PromotionStorage;
 
+/**
+ * Tests unitarios de {@link NewPromotionUseCaseImpl}.
+ *
+ * <p>Cubren la creación de promociones en la capa de aplicación, incluidas las validaciones de
+ * fechas y precios previas a la persistencia, con un mock de {@link PromotionStorage}.
+ */
 @ExtendWith(MockitoExtension.class)
 class NewPromotionUseCaseImplTest {
 
+  /** Mock del puerto de salida de persistencia de promociones. */
   @Mock private PromotionStorage promotionStorage;
 
+  /** Caso de uso bajo prueba, con el mock anterior inyectado. */
   @InjectMocks private NewPromotionUseCaseImpl newPromotionUseCaseImpl;
 
+  /**
+   * Crea una promoción de prueba con los valores indicados.
+   *
+   * @param promotionId identificador de la promoción (nulo si aún no está persistida)
+   * @param title título de la promoción
+   * @return promoción con precio original 20.00, descuento del 25 % y código VUELTA25
+   */
   private Promotion crearPromotion(Integer promotionId, String title) {
     Promotion o = new Promotion();
     o.setPromotionId(promotionId);
@@ -43,6 +58,12 @@ class NewPromotionUseCaseImplTest {
     return o;
   }
 
+  /**
+   * Verifica que la promoción se crea correctamente.
+   *
+   * <p>Entrada: promoción sin id "Papelería". El mock devuelve la promoción persistida con id 3; se
+   * comprueba que el resultado no es nulo y coincide con la esperada.
+   */
   @Test
   @DisplayName("Test caso de uso newPromotion Ok")
   void newPromotionOkTest() {
@@ -70,6 +91,12 @@ class NewPromotionUseCaseImplTest {
     verify(promotionStorage).insertPromotion(newPromotionInput);
   }
 
+  /**
+   * Verifica el caso de error por conflicto de integridad al insertar.
+   *
+   * <p>Entrada: promoción sin id "Papelería". El mock lanza {@link DataIntegrityViolationException}
+   * con el mensaje "Conflicto con los datos existentes", que se propaga y se verifica como no nulo.
+   */
   @Test
   @DisplayName("Test caso de uso newPromotion Ko")
   void newPromotionKoTest() {
@@ -91,6 +118,13 @@ class NewPromotionUseCaseImplTest {
     verify(promotionStorage).insertPromotion(newPromotionInput);
   }
 
+  /**
+   * Verifica el rechazo cuando la fecha de fin es anterior a la de inicio.
+   *
+   * <p>Entrada: promoción con fecha de fin 01/08/2026, anterior a la de inicio 01/09/2026. Se
+   * espera {@link IllegalArgumentException} con el mensaje "La fecha de fin no puede ser anterior a
+   * la fecha de inicio" y que no se invoque al puerto de persistencia.
+   */
   @Test
   @DisplayName("Test caso de uso newPromotion Ko (fecha de fin anterior a la de inicio)")
   void newPromotionKoFechasTest() {
@@ -109,6 +143,13 @@ class NewPromotionUseCaseImplTest {
     verify(promotionStorage, never()).insertPromotion(any(Promotion.class));
   }
 
+  /**
+   * Verifica el rechazo cuando el precio con descuento supera al original.
+   *
+   * <p>Entrada: promoción con precio con descuento 25.00 y precio original 20.00. Se espera {@link
+   * IllegalArgumentException} con el mensaje "El precio con descuento no puede superar al precio
+   * original" y que no se invoque al puerto de persistencia.
+   */
   @Test
   @DisplayName("Test caso de uso newPromotion Ko (precio con descuento mayor al original)")
   void newPromotionKoPrecioTest() {

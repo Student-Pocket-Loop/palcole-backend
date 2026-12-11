@@ -30,6 +30,13 @@ import org.vedruna.palcole.infrastructure.adapters.inbound.converter.AcademicIte
 import org.vedruna.palcole.infrastructure.adapters.inbound.converter.AcademicItemImageUploadConverter;
 import org.vedruna.palcole.infrastructure.adapters.inbound.dto.academicItemImages.AcademicItemImageDTO;
 
+/**
+ * Controlador REST para la gestión de imágenes asociadas a artículos académicos.
+ *
+ * <p>Adaptador de entrada que expone los endpoints bajo {@code
+ * /api/v1/academic-items/{itemId}/images} para añadir, listar, consultar, reemplazar y eliminar
+ * imágenes de un artículo académico.
+ */
 @Tag(name = "Academic Item Images", description = "Gestión de imágenes de artículos académicos")
 @CrossOrigin(origins = "http://localhost:4321")
 @AllArgsConstructor
@@ -46,6 +53,13 @@ public class AcademicItemImageController {
   private final AcademicItemImageInConverter academicItemImageInConverter;
   private final AcademicItemImageUploadConverter academicItemImageUploadConverter;
 
+  /**
+   * Añade una o varias imágenes a un artículo académico hasta un máximo total de cinco.
+   *
+   * @param itemId identificador del artículo académico propietario
+   * @param images lista de archivos de imagen enviados en la parte {@code images}
+   * @return respuesta 201 con la lista de {@link AcademicItemImageDTO} creadas
+   */
   @Operation(summary = "Añadir imágenes al artículo (máximo cinco en total)")
   @SecurityRequirement(name = "bearerAuth")
   @PreAuthorize(
@@ -60,6 +74,12 @@ public class AcademicItemImageController {
         .body(createdImages.stream().map(academicItemImageInConverter::toDto).toList());
   }
 
+  /**
+   * Lista todas las imágenes asociadas a un artículo académico.
+   *
+   * @param itemId identificador del artículo académico
+   * @return respuesta 200 con la lista de {@link AcademicItemImageDTO}
+   */
   @Operation(summary = "Listar imágenes de un artículo")
   @SecurityRequirements()
   @GetMapping
@@ -70,6 +90,13 @@ public class AcademicItemImageController {
             .toList());
   }
 
+  /**
+   * Obtiene una imagen concreta de un artículo académico.
+   *
+   * @param itemId identificador del artículo académico
+   * @param imageId identificador de la imagen
+   * @return respuesta 200 con el {@link AcademicItemImageDTO} encontrado
+   */
   @Operation(summary = "Obtener una imagen del artículo")
   @SecurityRequirements()
   @GetMapping("/{imageId}")
@@ -80,6 +107,14 @@ public class AcademicItemImageController {
             selectAcademicItemImageByIdUseCase.selectById(itemId, imageId)));
   }
 
+  /**
+   * Reemplaza una imagen existente de un artículo académico por un nuevo archivo.
+   *
+   * @param itemId identificador del artículo académico
+   * @param imageId identificador de la imagen a reemplazar
+   * @param image nuevo archivo de imagen enviado en la parte {@code image}
+   * @return respuesta 200 con el {@link AcademicItemImageDTO} actualizado
+   */
   @Operation(summary = "Reemplazar una imagen del artículo")
   @SecurityRequirement(name = "bearerAuth")
   @PreAuthorize(
@@ -95,6 +130,13 @@ public class AcademicItemImageController {
                 itemId, imageId, academicItemImageUploadConverter.toUpload(image))));
   }
 
+  /**
+   * Elimina una imagen concreta de un artículo académico.
+   *
+   * @param itemId identificador del artículo académico
+   * @param imageId identificador de la imagen a eliminar
+   * @return respuesta 204 sin contenido
+   */
   @Operation(summary = "Eliminar una imagen del artículo")
   @SecurityRequirement(name = "bearerAuth")
   @PreAuthorize(

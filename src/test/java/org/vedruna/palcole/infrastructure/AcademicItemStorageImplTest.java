@@ -51,6 +51,10 @@ import org.vedruna.palcole.persistance.exception.UserNotFoundException;
 import org.vedruna.palcole.persistance.model.UserEntity;
 import org.vedruna.palcole.persistance.repository.UserRepository;
 
+/**
+ * Tests unitarios de {@link AcademicItemStorageImpl}, adaptador de persistencia de artículos
+ * académicos.
+ */
 @ExtendWith(MockitoExtension.class)
 class AcademicItemStorageImplTest {
 
@@ -64,6 +68,13 @@ class AcademicItemStorageImplTest {
 
   @InjectMocks private AcademicItemStorageImpl academicItemStorageImpl;
 
+  /**
+   * Crea un artículo académico de dominio para pruebas.
+   *
+   * @param itemId identificador del artículo
+   * @param title título del artículo
+   * @return artículo de dominio configurado
+   */
   private AcademicItem crearAcademicItem(Integer itemId, String title) {
     AcademicItem o = new AcademicItem();
     o.setItemId(itemId);
@@ -79,6 +90,13 @@ class AcademicItemStorageImplTest {
     return o;
   }
 
+  /**
+   * Crea una entidad de persistencia de artículo académico para pruebas.
+   *
+   * @param itemId identificador del artículo
+   * @param title título del artículo
+   * @return entidad de artículo configurada
+   */
   private AcademicItemEntity crearAcademicItemEntity(Integer itemId, String title) {
     AcademicItemEntity o = new AcademicItemEntity();
     o.setItemId(itemId);
@@ -98,6 +116,7 @@ class AcademicItemStorageImplTest {
     return o;
   }
 
+  /** Comprueba que {@code selectAllAcademicItems} devuelve la página de artículos sin filtros. */
   @Test
   @DisplayName("Test storage selectAllAcademicItems Ok")
   void selectAllAcademicItemsOkTest() {
@@ -154,6 +173,9 @@ class AcademicItemStorageImplTest {
         });
   }
 
+  /**
+   * Comprueba que {@code selectAllAcademicItems} aplica conjuntamente los criterios de filtrado.
+   */
   @Test
   @DisplayName("Test storage aplica conjuntamente los filtros de artículos")
   void selectAllAcademicItemsWithFiltersTest() {
@@ -186,6 +208,9 @@ class AcademicItemStorageImplTest {
     verify(academicItemRepository, never()).findAll(pageable);
   }
 
+  /**
+   * Comprueba que {@code selectAllAcademicItems} propaga la excepción si la ordenación es inválida.
+   */
   @Test
   @DisplayName("Test storage selectAllAcademicItems Ko")
   void selectAllAcademicItemsKoTest() {
@@ -212,6 +237,10 @@ class AcademicItemStorageImplTest {
     verify(academicItemOutConverter, never()).toAcademicItemPageModel(any());
   }
 
+  /**
+   * Comprueba que {@code selectAvailableAcademicItems} excluye al usuario autenticado y filtra por
+   * estado disponible.
+   */
   @Test
   @DisplayName("Test storage selectAvailableAcademicItems excluye al usuario y filtra DISPONIBLE")
   void selectAvailableAcademicItemsWithUserOkTest() {
@@ -268,6 +297,10 @@ class AcademicItemStorageImplTest {
     verify(criteriaBuilder).notEqual(studentIdPath, 1);
   }
 
+  /**
+   * Comprueba que {@code selectAvailableAcademicItems} devuelve artículos disponibles para un
+   * visitante sin excluir usuario.
+   */
   @Test
   @DisplayName("Test storage selectAvailableAcademicItems sin excluir usuario (visitante)")
   void selectAvailableAcademicItemsAnonymousOkTest() {
@@ -339,6 +372,9 @@ class AcademicItemStorageImplTest {
     verify(root, never()).get("student");
   }
 
+  /**
+   * Comprueba que {@code selectAvailableAcademicItems} aplica los filtros opcionales de búsqueda.
+   */
   @Test
   @DisplayName("Test storage selectAvailableAcademicItems aplica filtros opcionales")
   void selectAvailableAcademicItemsWithFiltersTest() {
@@ -401,6 +437,7 @@ class AcademicItemStorageImplTest {
     verify(criteriaBuilder, never()).equal(saleStatusPath, SaleStatus.RESERVADO);
   }
 
+  /** Comprueba que {@code findAcademicItemById} devuelve el artículo cuando existe. */
   @Test
   @DisplayName("Test storage findAcademicItemById Ok")
   void findAcademicItemByIdOkTest() {
@@ -430,6 +467,7 @@ class AcademicItemStorageImplTest {
         });
   }
 
+  /** Comprueba que {@code findAcademicItemById} lanza excepción cuando el artículo no existe. */
   @Test
   @DisplayName("Test storage findAcademicItemById Ko")
   void findAcademicItemByIdKoTest() {
@@ -450,6 +488,7 @@ class AcademicItemStorageImplTest {
     verify(academicItemOutConverter, never()).toDomain(any(AcademicItemEntity.class));
   }
 
+  /** Comprueba que {@code updateAcademicItem} actualiza y devuelve el artículo cuando existe. */
   @Test
   @DisplayName("Test storage updateAcademicItem Ok")
   void updateAcademicItemOkTest() {
@@ -490,6 +529,9 @@ class AcademicItemStorageImplTest {
         });
   }
 
+  /**
+   * Comprueba que {@code updateAcademicItem} conserva los campos opcionales cuando llegan nulos.
+   */
   @Test
   @DisplayName("Test storage updateAcademicItem conserva los opcionales que llegan nulos")
   void updateAcademicItemOpcionalesNulosTest() {
@@ -530,6 +572,7 @@ class AcademicItemStorageImplTest {
         });
   }
 
+  /** Comprueba que {@code updateAcademicItem} lanza excepción cuando el artículo no existe. */
   @Test
   @DisplayName("Test storage updateAcademicItem Ko")
   void updateAcademicItemKoTest() {
@@ -552,6 +595,9 @@ class AcademicItemStorageImplTest {
     verify(academicItemOutConverter, never()).toDomain(any(AcademicItemEntity.class));
   }
 
+  /**
+   * Comprueba que {@code updateAcademicItem} lanza excepción si la categoría asociada no existe.
+   */
   @Test
   @DisplayName("Test storage updateAcademicItem Ko (category inexistente)")
   void updateAcademicItemKoCategoryNotFoundTest() {
@@ -577,6 +623,7 @@ class AcademicItemStorageImplTest {
     verify(academicItemRepository, never()).save(any(AcademicItemEntity.class));
   }
 
+  /** Comprueba que {@code insertAcademicItem} persiste y devuelve el nuevo artículo. */
   @Test
   @DisplayName("Test storage insertAcademicItem Ok")
   void insertAcademicItemOkTest() {
@@ -616,6 +663,9 @@ class AcademicItemStorageImplTest {
         });
   }
 
+  /**
+   * Comprueba que {@code insertAcademicItem} propaga la excepción ante un conflicto de integridad.
+   */
   @Test
   @DisplayName("Test storage insertAcademicItem Ko")
   void insertAcademicItemKoTest() {
@@ -645,6 +695,9 @@ class AcademicItemStorageImplTest {
     verify(academicItemOutConverter, never()).toDomain(any(AcademicItemEntity.class));
   }
 
+  /**
+   * Comprueba que {@code insertAcademicItem} lanza excepción si el estudiante asociado no existe.
+   */
   @Test
   @DisplayName("Test storage insertAcademicItem Ko (student inexistente)")
   void insertAcademicItemKoStudentNotFoundTest() {
@@ -669,6 +722,9 @@ class AcademicItemStorageImplTest {
     verify(academicItemRepository, never()).save(any(AcademicItemEntity.class));
   }
 
+  /**
+   * Comprueba que {@code insertAcademicItem} lanza excepción si la categoría asociada no existe.
+   */
   @Test
   @DisplayName("Test storage insertAcademicItem Ko (category inexistente)")
   void insertAcademicItemKoCategoryNotFoundTest() {
@@ -695,6 +751,7 @@ class AcademicItemStorageImplTest {
     verify(academicItemRepository, never()).save(any(AcademicItemEntity.class));
   }
 
+  /** Comprueba que {@code deleteAcademicItem} elimina el artículo cuando existe. */
   @Test
   @DisplayName("Test storage deleteAcademicItem Ok")
   void deleteAcademicItemOkTest() {
@@ -714,6 +771,7 @@ class AcademicItemStorageImplTest {
     verify(academicItemRepository).deleteById(itemIdInput);
   }
 
+  /** Comprueba que {@code deleteAcademicItem} lanza excepción cuando el artículo no existe. */
   @Test
   @DisplayName("Test storage deleteAcademicItem Ko")
   void deleteAcademicItemKoTest() {

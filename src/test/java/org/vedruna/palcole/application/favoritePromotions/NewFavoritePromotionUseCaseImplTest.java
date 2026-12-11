@@ -17,13 +17,28 @@ import org.vedruna.palcole.domain.exception.favoritePromotions.FavoritePromotion
 import org.vedruna.palcole.domain.model.FavoritePromotion;
 import org.vedruna.palcole.domain.ports.outbound.FavoritePromotionStorage;
 
+/**
+ * Tests unitarios de {@link NewFavoritePromotionUseCaseImpl}.
+ *
+ * <p>Cubren el alta de promociones favoritas en la capa de aplicación, usando un mock del puerto de
+ * salida {@link FavoritePromotionStorage}.
+ */
 @ExtendWith(MockitoExtension.class)
 class NewFavoritePromotionUseCaseImplTest {
 
+  /** Mock del puerto de salida de persistencia de promociones favoritas. */
   @Mock private FavoritePromotionStorage favoritePromotionStorage;
 
+  /** Caso de uso bajo prueba, con el mock anterior inyectado. */
   @InjectMocks private NewFavoritePromotionUseCaseImpl newFavoritePromotionUseCaseImpl;
 
+  /**
+   * Crea una promoción favorita de prueba.
+   *
+   * @param userId identificador del usuario
+   * @param promotionId identificador de la promoción
+   * @return favorito con la clave compuesta indicada
+   */
   private FavoritePromotion crearFavoritePromotion(Integer userId, Integer promotionId) {
     FavoritePromotion o = new FavoritePromotion();
     o.setUserId(userId);
@@ -31,6 +46,12 @@ class NewFavoritePromotionUseCaseImplTest {
     return o;
   }
 
+  /**
+   * Verifica que el favorito se crea correctamente.
+   *
+   * <p>Entrada: favorito del usuario 1 para la promoción 10. El mock devuelve el favorito
+   * persistido y se comprueba que el resultado no es nulo y coincide con el esperado.
+   */
   @Test
   @DisplayName("Test caso de uso newFavoritePromotion Ok")
   void newFavoritePromotionOkTest() {
@@ -60,6 +81,12 @@ class NewFavoritePromotionUseCaseImplTest {
     verify(favoritePromotionStorage).insertFavoritePromotion(newFavoritePromotionInput);
   }
 
+  /**
+   * Verifica el caso de error cuando el favorito ya existe.
+   *
+   * <p>Entrada: favorito del usuario 1 para la promoción 10. El mock lanza {@link
+   * FavoritePromotionAlreadyExistsException}, que se propaga con mensaje no nulo.
+   */
   @Test
   @DisplayName("Test caso de uso newFavoritePromotion Ko")
   void newFavoritePromotionKoTest() {

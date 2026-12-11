@@ -34,6 +34,13 @@ import org.vedruna.palcole.infrastructure.adapters.inbound.dto.marketplace.Inser
 import org.vedruna.palcole.infrastructure.adapters.inbound.dto.marketplace.MarketplaceTransactionDTO;
 import org.vedruna.palcole.persistance.model.UserEntity;
 
+/**
+ * Controlador REST para la gestión de transacciones del marketplace.
+ *
+ * <p>Adaptador de entrada que expone los endpoints bajo {@code /api/v1/marketplace-transactions}
+ * para reservar artículos, consultar el historial de compras y ventas, confirmar entregas y
+ * cancelar reservas.
+ */
 @Tag(
     name = "Marketplace Transactions",
     description = "Reservas, confirmación de entrega y cancelación de artículos")
@@ -48,6 +55,13 @@ public class MarketplaceTransactionController {
   private final MarketplaceTransactionUseCase marketplaceTransactionUseCase;
   private final MarketplaceTransactionInConverter marketplaceTransactionInConverter;
 
+  /**
+   * Lista de forma paginada todas las transacciones registradas en el marketplace (solo
+   * administradores).
+   *
+   * @param pageable configuración de paginación y ordenación
+   * @return respuesta 200 con la página de {@link MarketplaceTransactionDTO}
+   */
   @Operation(
       summary = "Listar todas las transacciones (paginado)",
       description = "Devuelve todas las transacciones registradas. Requiere rol ADMIN.")
@@ -62,6 +76,12 @@ public class MarketplaceTransactionController {
             pageableModel));
   }
 
+  /**
+   * Crea una reserva en el marketplace desde administración para un artículo y comprador dados.
+   *
+   * @param insertDTO identificadores validados del artículo y del comprador
+   * @return respuesta 201 con la {@link MarketplaceTransactionDTO} creada
+   */
   @Operation(
       summary = "Crear una transacción",
       description =
@@ -89,6 +109,13 @@ public class MarketplaceTransactionController {
     return ResponseEntity.status(HttpStatus.CREATED).body(toDto(transaction));
   }
 
+  /**
+   * Reserva un artículo disponible en venta para el usuario autenticado.
+   *
+   * @param itemId identificador del artículo académico a reservar
+   * @param user usuario autenticado que actúa como comprador
+   * @return respuesta 201 con la {@link MarketplaceTransactionDTO} creada
+   */
   @Operation(
       summary = "Reservar un artículo",
       description =
@@ -119,6 +146,12 @@ public class MarketplaceTransactionController {
     return ResponseEntity.status(HttpStatus.CREATED).body(toDto(transaction));
   }
 
+  /**
+   * Lista las transacciones en las que participa el usuario autenticado.
+   *
+   * @param user usuario autenticado
+   * @return respuesta 200 con la lista de {@link MarketplaceTransactionDTO}
+   */
   @Operation(
       summary = "Consultar mis transacciones",
       description = "Lista las reservas y compras en las que el usuario participa.")
@@ -130,6 +163,12 @@ public class MarketplaceTransactionController {
     return ResponseEntity.ok(toDtoList(transactions));
   }
 
+  /**
+   * Lista las compras completadas del usuario autenticado.
+   *
+   * @param user usuario autenticado
+   * @return respuesta 200 con la lista de {@link MarketplaceTransactionDTO} de compras completadas
+   */
   @Operation(
       summary = "Consultar historial de compras",
       description = "Lista las compras completadas del usuario autenticado.")
@@ -140,6 +179,12 @@ public class MarketplaceTransactionController {
         toDtoList(marketplaceTransactionUseCase.findCompletedPurchasesForUser(user.getUserId())));
   }
 
+  /**
+   * Lista las ventas completadas del usuario autenticado.
+   *
+   * @param user usuario autenticado
+   * @return respuesta 200 con la lista de {@link MarketplaceTransactionDTO} de ventas completadas
+   */
   @Operation(
       summary = "Consultar historial de ventas",
       description = "Lista las ventas completadas del usuario autenticado.")
@@ -150,6 +195,12 @@ public class MarketplaceTransactionController {
         toDtoList(marketplaceTransactionUseCase.findCompletedSalesForUser(user.getUserId())));
   }
 
+  /**
+   * Recupera el detalle de una transacción concreta por su identificador.
+   *
+   * @param transactionId identificador de la transacción
+   * @return respuesta 200 con la {@link MarketplaceTransactionDTO} encontrada
+   */
   @Operation(
       summary = "Consultar una transacción",
       description = "El ADMIN, comprador o vendedor pueden consultar la transacción.")
@@ -174,6 +225,12 @@ public class MarketplaceTransactionController {
         toDto(marketplaceTransactionUseCase.findMarketplaceTransactionById(transactionId)));
   }
 
+  /**
+   * Cancela una reserva activa desde administración sin eliminar su historial.
+   *
+   * @param transactionId identificador de la transacción a cancelar
+   * @return respuesta 204 sin contenido
+   */
   @Operation(
       summary = "Cancelar una reserva como ADMIN",
       description =
@@ -199,6 +256,13 @@ public class MarketplaceTransactionController {
     return ResponseEntity.noContent().build();
   }
 
+  /**
+   * Confirma la entrega del artículo por parte del vendedor y completa la transacción.
+   *
+   * @param transactionId identificador de la transacción
+   * @param user usuario autenticado (debe ser el vendedor)
+   * @return respuesta 200 con la {@link MarketplaceTransactionDTO} completada
+   */
   @Operation(
       summary = "Confirmar la entrega",
       description =
@@ -227,6 +291,13 @@ public class MarketplaceTransactionController {
         toDto(marketplaceTransactionUseCase.completeTransaction(transactionId, user.getUserId())));
   }
 
+  /**
+   * Cancela una reserva activa por parte del comprador o del vendedor.
+   *
+   * @param transactionId identificador de la transacción
+   * @param user usuario autenticado participante en la transacción
+   * @return respuesta 200 con la {@link MarketplaceTransactionDTO} cancelada
+   */
   @Operation(
       summary = "Cancelar una reserva",
       description = "El comprador o el vendedor pueden cancelar una reserva activa.")

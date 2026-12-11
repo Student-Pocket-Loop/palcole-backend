@@ -22,10 +22,18 @@ import org.vedruna.palcole.domain.modelutils.PageableModel;
 import org.vedruna.palcole.infrastructure.adapters.inbound.dto.promotions.InsertPromotionDTO;
 import org.vedruna.palcole.infrastructure.adapters.inbound.dto.promotions.PromotionDTO;
 
+/** Tests unitarios de {@link PromotionInConverter}, conversor de entrada para promociones. */
 class PromotionInConverterTest {
 
   private final PromotionInConverter converter = Mappers.getMapper(PromotionInConverter.class);
 
+  /**
+   * Crea una promoción de dominio para pruebas.
+   *
+   * @param promotionId identificador de la promoción
+   * @param title título de la promoción
+   * @return promoción de dominio configurada
+   */
   private Promotion crearPromotion(Integer promotionId, String title) {
     Promotion o = new Promotion();
     o.setPromotionId(promotionId);
@@ -41,6 +49,13 @@ class PromotionInConverterTest {
     return o;
   }
 
+  /**
+   * Crea un DTO de promoción para pruebas.
+   *
+   * @param promotionId identificador de la promoción
+   * @param title título de la promoción
+   * @return DTO de promoción configurado
+   */
   private PromotionDTO crearPromotionDTO(Integer promotionId, String title) {
     PromotionDTO o = new PromotionDTO();
     o.setPromotionId(promotionId);
@@ -56,6 +71,12 @@ class PromotionInConverterTest {
     return o;
   }
 
+  /**
+   * Crea un DTO de alta de promoción para pruebas.
+   *
+   * @param title título de la promoción
+   * @return DTO de inserción configurado
+   */
   private InsertPromotionDTO crearInsertPromotionDTO(String title) {
     InsertPromotionDTO o = new InsertPromotionDTO();
     o.setCategoryId(1);
@@ -70,6 +91,7 @@ class PromotionInConverterTest {
     return o;
   }
 
+  /** Comprueba que {@code toDto} convierte correctamente una promoción de dominio a DTO. */
   @Test
   @DisplayName("Test converter inbound toDto Ok")
   void toDtoOkTest() {
@@ -91,6 +113,7 @@ class PromotionInConverterTest {
         });
   }
 
+  /** Comprueba que {@code toDto} devuelve {@code null} cuando la promoción es nula. */
   @Test
   @DisplayName("Test converter inbound toDto Null")
   void toDtoNullTest() {
@@ -105,6 +128,7 @@ class PromotionInConverterTest {
     assertNull(res);
   }
 
+  /** Comprueba que {@code toDomain} convierte un DTO de inserción en promoción de dominio. */
   @Test
   @DisplayName("Test converter inbound toDomainInsert Ok")
   void toDomainInsertOkTest() {
@@ -132,6 +156,7 @@ class PromotionInConverterTest {
         });
   }
 
+  /** Comprueba que {@code toDomain} devuelve {@code null} cuando el DTO de inserción es nulo. */
   @Test
   @DisplayName("Test converter inbound toDomainInsert Null")
   void toDomainInsertNullTest() {
@@ -146,6 +171,7 @@ class PromotionInConverterTest {
     assertNull(res);
   }
 
+  /** Comprueba que {@code toPageableModel} convierte una paginación sin ordenación. */
   @Test
   @DisplayName("Test converter inbound toPageableModel Ok (sin ordenar)")
   void toPageableModelUnsortedOkTest() {
@@ -165,6 +191,7 @@ class PromotionInConverterTest {
         });
   }
 
+  /** Comprueba que {@code toPageableModel} convierte una paginación con ordenación. */
   @Test
   @DisplayName("Test converter inbound toPageableModel Ok (ordenado)")
   void toPageableModelSortedOkTest() {
@@ -184,6 +211,7 @@ class PromotionInConverterTest {
         });
   }
 
+  /** Comprueba que {@code toPromotionsPage} convierte una página sin ordenación. */
   @Test
   @DisplayName("Test converter inbound toPromotionsPage Ok (sin ordenar)")
   void toPromotionsPageUnsortedOkTest() {
@@ -214,6 +242,7 @@ class PromotionInConverterTest {
         });
   }
 
+  /** Comprueba que {@code toPromotionsPage} convierte una página con orden ascendente. */
   @Test
   @DisplayName("Test converter inbound toPromotionsPage Ok (orden ascendente)")
   void toPromotionsPageAscOkTest() {
@@ -242,6 +271,7 @@ class PromotionInConverterTest {
         });
   }
 
+  /** Comprueba que {@code toPromotionsPage} convierte una página con orden descendente. */
   @Test
   @DisplayName("Test converter inbound toPromotionsPage Ok (orden descendente)")
   void toPromotionsPageDescOkTest() {

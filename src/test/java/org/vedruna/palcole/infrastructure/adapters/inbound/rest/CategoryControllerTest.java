@@ -39,6 +39,7 @@ import org.vedruna.palcole.infrastructure.adapters.inbound.converter.CategoryInC
 import org.vedruna.palcole.infrastructure.adapters.inbound.dto.categories.CategoryDTO;
 import org.vedruna.palcole.infrastructure.adapters.inbound.dto.categories.InsertCategoryDTO;
 
+/** Tests unitarios de {@link CategoryController}, controlador REST para categorías. */
 @ExtendWith(MockitoExtension.class)
 class CategoryControllerTest {
 
@@ -56,6 +57,13 @@ class CategoryControllerTest {
 
   @InjectMocks private CategoryController categoryController;
 
+  /**
+   * Crea una categoría de dominio para pruebas.
+   *
+   * @param categoryId identificador de la categoría
+   * @param name nombre de la categoría
+   * @return categoría de dominio configurada
+   */
   private Category crearCategory(Integer categoryId, String name) {
     Category o = new Category();
     o.setCategoryId(categoryId);
@@ -63,6 +71,13 @@ class CategoryControllerTest {
     return o;
   }
 
+  /**
+   * Crea un DTO de categoría para pruebas.
+   *
+   * @param categoryId identificador de la categoría
+   * @param name nombre de la categoría
+   * @return DTO de categoría configurado
+   */
   private CategoryDTO crearCategoryDTO(Integer categoryId, String name) {
     CategoryDTO o = new CategoryDTO();
     o.setCategoryId(categoryId);
@@ -70,12 +85,19 @@ class CategoryControllerTest {
     return o;
   }
 
+  /**
+   * Crea un DTO de alta de categoría para pruebas.
+   *
+   * @param name nombre de la categoría
+   * @return DTO de inserción configurado
+   */
   private InsertCategoryDTO crearInsertCategoryDTO(String name) {
     InsertCategoryDTO o = new InsertCategoryDTO();
     o.setName(name);
     return o;
   }
 
+  /** Comprueba que {@code getAll} devuelve la página de categorías correctamente. */
   @Test
   @DisplayName("Test controlador getAll Ok")
   void getAllOkTest() {
@@ -131,6 +153,7 @@ class CategoryControllerTest {
         });
   }
 
+  /** Comprueba que {@code getAll} propaga la excepción ante una ordenación inválida. */
   @Test
   @DisplayName("Test controlador getAll Ko")
   void getAllKoTest() {
@@ -155,6 +178,7 @@ class CategoryControllerTest {
     verify(categoryInConverter, never()).toCategoriesPage(any(), any());
   }
 
+  /** Comprueba que {@code insertIntoCategory} crea una categoría y devuelve HTTP 201. */
   @Test
   @DisplayName("Test controlador insertIntoCategory Ok")
   void insertIntoCategoryOkTest() {
@@ -189,6 +213,7 @@ class CategoryControllerTest {
         });
   }
 
+  /** Comprueba que {@code insertIntoCategory} propaga la excepción cuando falla la creación. */
   @Test
   @DisplayName("Test controlador insertIntoCategory Ko")
   void insertIntoCategoryKoTest() {
@@ -213,6 +238,7 @@ class CategoryControllerTest {
     verify(categoryInConverter, never()).toDto(any(Category.class));
   }
 
+  /** Comprueba que {@code getCategoryById} devuelve la categoría solicitada cuando existe. */
   @Test
   @DisplayName("Test controlador getCategoryById Ok")
   void getCategoryByIdOkTest() {
@@ -244,6 +270,7 @@ class CategoryControllerTest {
         });
   }
 
+  /** Comprueba que {@code getCategoryById} propaga la excepción cuando la categoría no existe. */
   @Test
   @DisplayName("Test controlador getCategoryById Ko")
   void getCategoryByIdKoTest() {
@@ -265,6 +292,7 @@ class CategoryControllerTest {
     verify(categoryInConverter, never()).toDto(any(Category.class));
   }
 
+  /** Comprueba que {@code updateCategory} actualiza la categoría y devuelve el DTO resultante. */
   @Test
   @DisplayName("Test controlador updateCategory Ok")
   void updateCategoryOkTest() {
@@ -303,6 +331,7 @@ class CategoryControllerTest {
         });
   }
 
+  /** Comprueba que {@code updateCategory} propaga la excepción cuando falla la actualización. */
   @Test
   @DisplayName("Test controlador updateCategory Ko")
   void updateCategoryKoTest() {
@@ -329,6 +358,7 @@ class CategoryControllerTest {
     verify(categoryInConverter, never()).toDto(any(Category.class));
   }
 
+  /** Comprueba que {@code deleteCategory} elimina la categoría y devuelve HTTP 204. */
   @Test
   @DisplayName("Test controlador deleteCategory Ok")
   void deleteCategoryOkTest() {
@@ -356,6 +386,7 @@ class CategoryControllerTest {
     verify(deleteCategoryUseCase).deleteCategory(categoryIdInput);
   }
 
+  /** Comprueba que {@code deleteCategory} propaga la excepción cuando la categoría no existe. */
   @Test
   @DisplayName("Test controlador deleteCategory Ko")
   void deleteCategoryKoTest() {

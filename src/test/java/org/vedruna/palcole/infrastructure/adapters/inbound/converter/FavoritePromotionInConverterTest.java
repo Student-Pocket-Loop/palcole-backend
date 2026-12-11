@@ -20,11 +20,22 @@ import org.vedruna.palcole.domain.modelutils.PageableModel;
 import org.vedruna.palcole.infrastructure.adapters.inbound.dto.favoritePromotions.FavoritePromotionDTO;
 import org.vedruna.palcole.infrastructure.adapters.inbound.dto.favoritePromotions.InsertFavoritePromotionDTO;
 
+/**
+ * Tests unitarios de {@link FavoritePromotionInConverter}, conversor de entrada para promociones
+ * favoritas.
+ */
 class FavoritePromotionInConverterTest {
 
   private final FavoritePromotionInConverter converter =
       Mappers.getMapper(FavoritePromotionInConverter.class);
 
+  /**
+   * Crea una promoción favorita de dominio para pruebas.
+   *
+   * @param userId identificador del usuario
+   * @param promotionId identificador de la promoción
+   * @return favorito de dominio configurado
+   */
   private FavoritePromotion crearFavoritePromotion(Integer userId, Integer promotionId) {
     FavoritePromotion o = new FavoritePromotion();
     o.setUserId(userId);
@@ -32,6 +43,13 @@ class FavoritePromotionInConverterTest {
     return o;
   }
 
+  /**
+   * Crea un DTO de promoción favorita para pruebas.
+   *
+   * @param userId identificador del usuario
+   * @param promotionId identificador de la promoción
+   * @return DTO de favorito configurado
+   */
   private FavoritePromotionDTO crearFavoritePromotionDTO(Integer userId, Integer promotionId) {
     FavoritePromotionDTO o = new FavoritePromotionDTO();
     o.setUserId(userId);
@@ -39,6 +57,13 @@ class FavoritePromotionInConverterTest {
     return o;
   }
 
+  /**
+   * Crea un DTO de alta de promoción favorita para pruebas.
+   *
+   * @param userId identificador del usuario
+   * @param promotionId identificador de la promoción
+   * @return DTO de inserción configurado
+   */
   private InsertFavoritePromotionDTO crearInsertFavoritePromotionDTO(
       Integer userId, Integer promotionId) {
     InsertFavoritePromotionDTO o = new InsertFavoritePromotionDTO();
@@ -47,6 +72,9 @@ class FavoritePromotionInConverterTest {
     return o;
   }
 
+  /**
+   * Comprueba que {@code toDto} convierte correctamente una promoción favorita de dominio a DTO.
+   */
   @Test
   @DisplayName("Test converter inbound toDto Ok")
   void toDtoOkTest() {
@@ -68,6 +96,7 @@ class FavoritePromotionInConverterTest {
         });
   }
 
+  /** Comprueba que {@code toDto} devuelve {@code null} cuando la promoción favorita es nula. */
   @Test
   @DisplayName("Test converter inbound toDto Null")
   void toDtoNullTest() {
@@ -82,6 +111,9 @@ class FavoritePromotionInConverterTest {
     assertNull(res);
   }
 
+  /**
+   * Comprueba que {@code toDomain} convierte un DTO de inserción en promoción favorita de dominio.
+   */
   @Test
   @DisplayName("Test converter inbound toDomainInsert Ok")
   void toDomainInsertOkTest() {
@@ -101,6 +133,7 @@ class FavoritePromotionInConverterTest {
         });
   }
 
+  /** Comprueba que {@code toDomain} devuelve {@code null} cuando el DTO de inserción es nulo. */
   @Test
   @DisplayName("Test converter inbound toDomainInsert Null")
   void toDomainInsertNullTest() {
@@ -115,6 +148,7 @@ class FavoritePromotionInConverterTest {
     assertNull(res);
   }
 
+  /** Comprueba que {@code toPageableModel} convierte una paginación sin ordenación. */
   @Test
   @DisplayName("Test converter inbound toPageableModel Ok (sin ordenar)")
   void toPageableModelUnsortedOkTest() {
@@ -134,6 +168,7 @@ class FavoritePromotionInConverterTest {
         });
   }
 
+  /** Comprueba que {@code toPageableModel} convierte una paginación con ordenación. */
   @Test
   @DisplayName("Test converter inbound toPageableModel Ok (ordenado)")
   void toPageableModelSortedOkTest() {
@@ -153,6 +188,7 @@ class FavoritePromotionInConverterTest {
         });
   }
 
+  /** Comprueba que {@code toFavoritePromotionsPage} convierte una página sin ordenación. */
   @Test
   @DisplayName("Test converter inbound toFavoritePromotionsPage Ok (sin ordenar)")
   void toFavoritePromotionsPageUnsortedOkTest() {
@@ -184,6 +220,7 @@ class FavoritePromotionInConverterTest {
         });
   }
 
+  /** Comprueba que {@code toFavoritePromotionsPage} convierte una página con orden ascendente. */
   @Test
   @DisplayName("Test converter inbound toFavoritePromotionsPage Ok (orden ascendente)")
   void toFavoritePromotionsPageAscOkTest() {
@@ -213,6 +250,7 @@ class FavoritePromotionInConverterTest {
         });
   }
 
+  /** Comprueba que {@code toFavoritePromotionsPage} convierte una página con orden descendente. */
   @Test
   @DisplayName("Test converter inbound toFavoritePromotionsPage Ok (orden descendente)")
   void toFavoritePromotionsPageDescOkTest() {

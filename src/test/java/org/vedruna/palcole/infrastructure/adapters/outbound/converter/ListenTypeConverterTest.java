@@ -10,10 +10,12 @@ import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.vedruna.palcole.domain.model.enums.ListingType;
 
+/** Tests unitarios de {@link ListingTypeConverter}, conversor JPA para el tipo de anuncio. */
 class ListingTypeConverterTest {
 
   private final ListingTypeConverter listingTypeConverter = new ListingTypeConverter();
 
+  /** Comprueba que {@code convertToDatabaseColumn} convierte los valores del enumerado a texto. */
   @Test
   @DisplayName("Test converter convertToDatabaseColumn Ok")
   void convertToDatabaseColumnOkTest() {
@@ -35,6 +37,9 @@ class ListingTypeConverterTest {
         });
   }
 
+  /**
+   * Comprueba que {@code convertToDatabaseColumn} devuelve {@code null} cuando el valor es nulo.
+   */
   @Test
   @DisplayName("Test converter convertToDatabaseColumn Null")
   void convertToDatabaseColumnNullTest() {
@@ -49,6 +54,9 @@ class ListingTypeConverterTest {
     assertNull(res);
   }
 
+  /**
+   * Comprueba que {@code convertToEntityAttribute} convierte valores de texto válidos al enumerado.
+   */
   @Test
   @DisplayName("Test converter convertToEntityAttribute Ok")
   void convertToEntityAttributeOkTest() {
@@ -68,6 +76,9 @@ class ListingTypeConverterTest {
         });
   }
 
+  /**
+   * Comprueba que {@code convertToEntityAttribute} devuelve {@code null} cuando el texto es nulo.
+   */
   @Test
   @DisplayName("Test converter convertToEntityAttribute Null")
   void convertToEntityAttributeNullTest() {
@@ -82,6 +93,7 @@ class ListingTypeConverterTest {
     assertNull(res);
   }
 
+  /** Comprueba que {@code convertToEntityAttribute} lanza excepción ante un valor desconocido. */
   @Test
   @DisplayName("Test converter convertToEntityAttribute Ko")
   void convertToEntityAttributeKoTest() {

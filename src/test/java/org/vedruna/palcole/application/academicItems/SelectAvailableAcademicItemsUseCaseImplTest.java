@@ -26,14 +26,29 @@ import org.vedruna.palcole.domain.modelutils.PageModel;
 import org.vedruna.palcole.domain.modelutils.PageableModel;
 import org.vedruna.palcole.domain.ports.outbound.AcademicItemStorage;
 
+/**
+ * Tests unitarios de {@link SelectAvailableAcademicItemsUseCaseImpl}.
+ *
+ * <p>Cubren el listado paginado de artículos disponibles, con o sin estudiante excluido, usando un
+ * mock del puerto de salida {@link AcademicItemStorage}.
+ */
 @ExtendWith(MockitoExtension.class)
 class SelectAvailableAcademicItemsUseCaseImplTest {
 
+  /** Mock del puerto de salida de persistencia de artículos académicos. */
   @Mock private AcademicItemStorage academicItemStorage;
 
+  /** Caso de uso bajo prueba, con el mock anterior inyectado. */
   @InjectMocks
   private SelectAvailableAcademicItemsUseCaseImpl selectAvailableAcademicItemsUseCaseImpl;
 
+  /**
+   * Crea un artículo académico disponible de prueba.
+   *
+   * @param itemId identificador del artículo
+   * @param title título del artículo
+   * @return artículo del estudiante 2, precio 10.00 y estado disponible
+   */
   private AcademicItem crearAcademicItem(Integer itemId, String title) {
     AcademicItem o = new AcademicItem();
     o.setItemId(itemId);
@@ -49,6 +64,12 @@ class SelectAvailableAcademicItemsUseCaseImplTest {
     return o;
   }
 
+  /**
+   * Verifica el listado excluyendo los artículos de un estudiante concreto.
+   *
+   * <p>Entrada: página 0 de 10 elementos y estudiante excluido 1. El mock devuelve un artículo y se
+   * comprueba que el resultado es la misma instancia devuelta por el puerto.
+   */
   @Test
   @DisplayName("Test caso de uso selectAvailableAcademicItems Ok (excluyendo usuario)")
   void selectAvailableAcademicItemsWithUserOkTest() {
@@ -83,6 +104,12 @@ class SelectAvailableAcademicItemsUseCaseImplTest {
         .selectAvailableAcademicItems(pageableInput, searchCriteria, excludedStudentId);
   }
 
+  /**
+   * Verifica el listado para un visitante sin usuario autenticado.
+   *
+   * <p>Entrada: página 0 de 10 elementos y estudiante excluido {@code null}. El mock devuelve dos
+   * artículos y se comprueba la igualdad con la página esperada.
+   */
   @Test
   @DisplayName("Test caso de uso selectAvailableAcademicItems Ok (visitante)")
   void selectAvailableAcademicItemsAnonymousOkTest() {
@@ -116,6 +143,12 @@ class SelectAvailableAcademicItemsUseCaseImplTest {
     verify(academicItemStorage).selectAvailableAcademicItems(pageableInput, searchCriteria, null);
   }
 
+  /**
+   * Verifica el caso de error ante una propiedad de ordenación no válida.
+   *
+   * <p>Entrada: orden "inexistente: ASC" con estudiante excluido 1. El mock lanza {@link
+   * IllegalArgumentException} con el mensaje "Propiedad de ordenación inválida".
+   */
   @Test
   @DisplayName("Test caso de uso selectAvailableAcademicItems Ko")
   void selectAvailableAcademicItemsKoTest() {

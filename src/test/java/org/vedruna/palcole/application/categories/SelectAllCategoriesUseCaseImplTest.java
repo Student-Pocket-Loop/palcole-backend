@@ -19,13 +19,28 @@ import org.vedruna.palcole.domain.modelutils.PageModel;
 import org.vedruna.palcole.domain.modelutils.PageableModel;
 import org.vedruna.palcole.domain.ports.outbound.CategoryStorage;
 
+/**
+ * Tests unitarios de {@link SelectAllCategoriesUseCaseImpl}.
+ *
+ * <p>Cubren el listado paginado de categorías en la capa de aplicación, usando un mock del puerto
+ * de salida {@link CategoryStorage}.
+ */
 @ExtendWith(MockitoExtension.class)
 class SelectAllCategoriesUseCaseImplTest {
 
+  /** Mock del puerto de salida de persistencia de categorías. */
   @Mock private CategoryStorage categoryStorage;
 
+  /** Caso de uso bajo prueba, con el mock anterior inyectado. */
   @InjectMocks private SelectAllCategoriesUseCaseImpl selectAllCategoriesUseCaseImpl;
 
+  /**
+   * Crea una categoría de prueba con los valores indicados.
+   *
+   * @param categoryId identificador de la categoría
+   * @param name nombre de la categoría
+   * @return categoría con los datos proporcionados
+   */
   private Category crearCategory(Integer categoryId, String name) {
     Category o = new Category();
     o.setCategoryId(categoryId);
@@ -33,6 +48,12 @@ class SelectAllCategoriesUseCaseImplTest {
     return o;
   }
 
+  /**
+   * Verifica que se devuelve la página de categorías proporcionada por el puerto.
+   *
+   * <p>Entrada: página 0 de 10 elementos sin orden. El mock devuelve dos categorías y se validan
+   * tamaño, total de elementos e igualdad con la página esperada.
+   */
   @Test
   @DisplayName("Test caso de uso selectAllCategories Ok")
   void selectAllCategoriesOkTest() {
@@ -62,6 +83,12 @@ class SelectAllCategoriesUseCaseImplTest {
     verify(categoryStorage).selectAllCategories(pageableInput);
   }
 
+  /**
+   * Verifica el caso de error ante una propiedad de ordenación no válida.
+   *
+   * <p>Entrada: orden "inexistente: ASC". El mock lanza {@link IllegalArgumentException} con el
+   * mensaje "Propiedad de ordenación inválida", que se propaga al llamador.
+   */
   @Test
   @DisplayName("Test caso de uso selectAllCategories Ko")
   void selectAllCategoriesKoTest() {

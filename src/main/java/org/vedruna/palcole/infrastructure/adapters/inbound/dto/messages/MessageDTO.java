@@ -4,6 +4,7 @@ import io.swagger.v3.oas.annotations.media.Schema;
 import java.time.LocalDateTime;
 import lombok.Data;
 
+/** DTO de salida que representa un mensaje enviado dentro de una conversación. */
 @Schema(description = "Representación de un mensaje enviado dentro de una conversación")
 @Data
 public class MessageDTO {

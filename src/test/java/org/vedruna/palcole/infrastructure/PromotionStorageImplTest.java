@@ -39,6 +39,7 @@ import org.vedruna.palcole.infrastructure.adapters.outbound.storage.entity.Promo
 import org.vedruna.palcole.infrastructure.adapters.outbound.storage.repository.CategoryRepository;
 import org.vedruna.palcole.infrastructure.adapters.outbound.storage.repository.PromotionRepository;
 
+/** Tests unitarios de {@link PromotionStorageImpl}, adaptador de persistencia de promociones. */
 @ExtendWith(MockitoExtension.class)
 class PromotionStorageImplTest {
 
@@ -50,6 +51,13 @@ class PromotionStorageImplTest {
 
   @InjectMocks private PromotionStorageImpl promotionStorageImpl;
 
+  /**
+   * Crea una promoción de dominio para pruebas.
+   *
+   * @param promotionId identificador de la promoción
+   * @param title título de la promoción
+   * @return promoción de dominio configurada
+   */
   private Promotion crearPromotion(Integer promotionId, String title) {
     Promotion o = new Promotion();
     o.setPromotionId(promotionId);
@@ -65,6 +73,13 @@ class PromotionStorageImplTest {
     return o;
   }
 
+  /**
+   * Crea una entidad de persistencia de promoción para pruebas.
+   *
+   * @param promotionId identificador de la promoción
+   * @param title título de la promoción
+   * @return entidad de promoción configurada
+   */
   private PromotionEntity crearPromotionEntity(Integer promotionId, String title) {
     PromotionEntity o = new PromotionEntity();
     o.setPromotionId(promotionId);
@@ -82,6 +97,7 @@ class PromotionStorageImplTest {
     return o;
   }
 
+  /** Comprueba que {@code selectAllPromotions} devuelve la página de promociones sin filtros. */
   @Test
   @DisplayName("Test storage selectAllPromotions Ok")
   void selectAllPromotionsOkTest() {
@@ -123,6 +139,7 @@ class PromotionStorageImplTest {
         });
   }
 
+  /** Comprueba que {@code selectAllPromotions} aplica conjuntamente los criterios de filtrado. */
   @Test
   @DisplayName("Test storage aplica conjuntamente los filtros de promociones")
   void selectAllPromotionsWithFiltersTest() {
@@ -154,6 +171,10 @@ class PromotionStorageImplTest {
     verify(promotionRepository, never()).findAll(pageable);
   }
 
+  /**
+   * Comprueba que {@code selectAllPromotions} propaga la excepción cuando la ordenación es
+   * inválida.
+   */
   @Test
   @DisplayName("Test storage selectAllPromotions Ko")
   void selectAllPromotionsKoTest() {
@@ -179,6 +200,7 @@ class PromotionStorageImplTest {
     verify(promotionOutConverter, never()).toPromotionPageModel(any());
   }
 
+  /** Comprueba que {@code findPromotionById} devuelve la promoción cuando existe. */
   @Test
   @DisplayName("Test storage findPromotionById Ok")
   void findPromotionByIdOkTest() {
@@ -208,6 +230,10 @@ class PromotionStorageImplTest {
         });
   }
 
+  /**
+   * Comprueba que {@code findPromotionById} lanza {@link PromotionNotFoundException} cuando no
+   * existe.
+   */
   @Test
   @DisplayName("Test storage findPromotionById Ko")
   void findPromotionByIdKoTest() {
@@ -228,6 +254,7 @@ class PromotionStorageImplTest {
     verify(promotionOutConverter, never()).toDomain(any(PromotionEntity.class));
   }
 
+  /** Comprueba que {@code updatePromotion} actualiza y devuelve la promoción cuando existe. */
   @Test
   @DisplayName("Test storage updatePromotion Ok")
   void updatePromotionOkTest() {
@@ -266,6 +293,10 @@ class PromotionStorageImplTest {
         });
   }
 
+  /**
+   * Comprueba que {@code updatePromotion} lanza {@link PromotionNotFoundException} si la promoción
+   * no existe.
+   */
   @Test
   @DisplayName("Test storage updatePromotion Ko")
   void updatePromotionKoTest() {
@@ -288,6 +319,10 @@ class PromotionStorageImplTest {
     verify(promotionOutConverter, never()).toDomain(any(PromotionEntity.class));
   }
 
+  /**
+   * Comprueba que {@code updatePromotion} lanza {@link CategoryNotFoundException} si la categoría
+   * asociada no existe.
+   */
   @Test
   @DisplayName("Test storage updatePromotion Ko (category inexistente)")
   void updatePromotionKoCategoryNotFoundTest() {
@@ -313,6 +348,7 @@ class PromotionStorageImplTest {
     verify(promotionRepository, never()).save(any(PromotionEntity.class));
   }
 
+  /** Comprueba que {@code insertPromotion} persiste y devuelve la nueva promoción. */
   @Test
   @DisplayName("Test storage insertPromotion Ok")
   void insertPromotionOkTest() {
@@ -348,6 +384,10 @@ class PromotionStorageImplTest {
         });
   }
 
+  /**
+   * Comprueba que {@code insertPromotion} propaga {@link DataIntegrityViolationException} ante un
+   * conflicto de integridad.
+   */
   @Test
   @DisplayName("Test storage insertPromotion Ko")
   void insertPromotionKoTest() {
@@ -374,6 +414,10 @@ class PromotionStorageImplTest {
     verify(promotionOutConverter, never()).toDomain(any(PromotionEntity.class));
   }
 
+  /**
+   * Comprueba que {@code insertPromotion} lanza {@link CategoryNotFoundException} si la categoría
+   * asociada no existe.
+   */
   @Test
   @DisplayName("Test storage insertPromotion Ko (category inexistente)")
   void insertPromotionKoCategoryNotFoundTest() {
@@ -397,6 +441,7 @@ class PromotionStorageImplTest {
     verify(promotionRepository, never()).save(any(PromotionEntity.class));
   }
 
+  /** Comprueba que {@code deletePromotion} elimina la promoción cuando existe. */
   @Test
   @DisplayName("Test storage deletePromotion Ok")
   void deletePromotionOkTest() {
@@ -416,6 +461,10 @@ class PromotionStorageImplTest {
     verify(promotionRepository).deleteById(promotionIdInput);
   }
 
+  /**
+   * Comprueba que {@code deletePromotion} lanza {@link PromotionNotFoundException} cuando no
+   * existe.
+   */
   @Test
   @DisplayName("Test storage deletePromotion Ko")
   void deletePromotionKoTest() {

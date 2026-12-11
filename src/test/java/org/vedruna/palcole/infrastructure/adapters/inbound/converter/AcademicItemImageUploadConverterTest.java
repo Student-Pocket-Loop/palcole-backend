@@ -13,10 +13,17 @@ import org.springframework.mock.web.MockMultipartFile;
 import org.springframework.web.multipart.MultipartFile;
 import org.vedruna.palcole.domain.model.AcademicItemImageUpload;
 
+/**
+ * Tests unitarios de {@link AcademicItemImageUploadConverter}, conversor de archivos multipart a
+ * modelos de carga de imagen.
+ */
 class AcademicItemImageUploadConverterTest {
 
   private final AcademicItemImageUploadConverter converter = new AcademicItemImageUploadConverter();
 
+  /**
+   * Comprueba que {@code toUpload} extrae los bytes y el tipo de contenido de un archivo multipart.
+   */
   @Test
   void convertsMultipartFileBytesAndContentType() {
     byte[] content = new byte[] {1, 2, 3};
@@ -28,6 +35,11 @@ class AcademicItemImageUploadConverterTest {
     assertEquals("image/png", upload.getContentType());
   }
 
+  /**
+   * Comprueba que {@code toUpload} encapsula los errores de lectura de {@link MultipartFile}.
+   *
+   * @throws IOException si falla la lectura simulada del archivo
+   */
   @Test
   void wrapsFailureReadingMultipartFile() throws IOException {
     MultipartFile file = mock(MultipartFile.class);

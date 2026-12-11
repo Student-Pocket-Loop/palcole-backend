@@ -35,6 +35,12 @@ import org.vedruna.palcole.infrastructure.adapters.inbound.converter.Conversatio
 import org.vedruna.palcole.infrastructure.adapters.inbound.dto.conversations.ConversationDTO;
 import org.vedruna.palcole.infrastructure.adapters.inbound.dto.conversations.InsertConversationDTO;
 
+/**
+ * Controlador REST para la gestión de conversaciones entre usuarios sobre artículos académicos.
+ *
+ * <p>Adaptador de entrada que expone los endpoints bajo {@code /api/v1/conversations} para listar,
+ * iniciar, consultar y eliminar conversaciones.
+ */
 @Tag(
     name = "Conversations",
     description = "Gestión de conversaciones entre estudiantes sobre artículos académicos")
@@ -53,6 +59,12 @@ public class ConversationController {
   private final SelectConversationByIdUseCase selectConversationByIdUseCase;
   private final ConversationInConverter conversationInConverter;
 
+  /**
+   * Lista de forma paginada todas las conversaciones registradas (solo administradores).
+   *
+   * @param pageable configuración de paginación y ordenación
+   * @return respuesta 200 con la página de {@link ConversationDTO}
+   */
   @Operation(
       summary = "Listar todas las conversaciones (paginado)",
       description =
@@ -85,6 +97,12 @@ public class ConversationController {
             selectAllConversationsUseCase.selectAllConversations(pageableModel), pageableModel));
   }
 
+  /**
+   * Inicia una nueva conversación entre comprador y vendedor sobre un artículo académico.
+   *
+   * @param insertConversationDTO identificadores validados del artículo y del comprador
+   * @return respuesta 201 con la {@link ConversationDTO} creada
+   */
   @Operation(
       summary = "Iniciar una nueva conversación",
       description =
@@ -166,6 +184,12 @@ public class ConversationController {
                     conversationInConverter.toDomainInsert(insertConversationDTO))));
   }
 
+  /**
+   * Recupera una conversación por su identificador único.
+   *
+   * @param conversationId identificador de la conversación
+   * @return respuesta 200 con la {@link ConversationDTO} encontrada
+   */
   @Operation(
       summary = "Obtener una conversación por su ID",
       description =
@@ -211,6 +235,12 @@ public class ConversationController {
             selectConversationByIdUseCase.selectConversationById(conversationId)));
   }
 
+  /**
+   * Elimina permanentemente una conversación por su identificador.
+   *
+   * @param conversationId identificador de la conversación a eliminar
+   * @return respuesta 204 sin contenido
+   */
   @Operation(
       summary = "Eliminar una conversación",
       description =

@@ -19,13 +19,28 @@ import org.vedruna.palcole.domain.exception.promotions.PromotionNotFoundExceptio
 import org.vedruna.palcole.domain.model.Promotion;
 import org.vedruna.palcole.domain.ports.outbound.PromotionStorage;
 
+/**
+ * Tests unitarios de {@link SelectPromotionByIdUseCaseImpl}.
+ *
+ * <p>Cubren la consulta de una promoción por identificador en la capa de aplicación, usando un mock
+ * del puerto de salida {@link PromotionStorage}.
+ */
 @ExtendWith(MockitoExtension.class)
 class SelectPromotionByIdUseCaseImplTest {
 
+  /** Mock del puerto de salida de persistencia de promociones. */
   @Mock private PromotionStorage promotionStorage;
 
+  /** Caso de uso bajo prueba, con el mock anterior inyectado. */
   @InjectMocks private SelectPromotionByIdUseCaseImpl selectPromotionByIdUseCaseImpl;
 
+  /**
+   * Crea una promoción de prueba con los valores indicados.
+   *
+   * @param promotionId identificador de la promoción
+   * @param title título de la promoción
+   * @return promoción con precio original 20.00, descuento del 25 % y código VUELTA25
+   */
   private Promotion crearPromotion(Integer promotionId, String title) {
     Promotion o = new Promotion();
     o.setPromotionId(promotionId);
@@ -41,6 +56,12 @@ class SelectPromotionByIdUseCaseImplTest {
     return o;
   }
 
+  /**
+   * Verifica que se devuelve la promoción existente cuando el id es válido.
+   *
+   * <p>Entrada: id 1. El mock devuelve la promoción "Papelería"; se comprueba que el resultado no
+   * es nulo y coincide con la almacenada.
+   */
   @Test
   @DisplayName("Test caso de uso selectPromotionById Ok")
   void selectPromotionByIdOkTest() {
@@ -66,6 +87,12 @@ class SelectPromotionByIdUseCaseImplTest {
     verify(promotionStorage).findPromotionById(promotionIdInput);
   }
 
+  /**
+   * Verifica el caso de error cuando la promoción no existe.
+   *
+   * <p>Entrada: id 99. El mock lanza {@link PromotionNotFoundException} y se comprueba que el
+   * mensaje es "No se encuentra la promoción con id: 99".
+   */
   @Test
   @DisplayName("Test caso de uso selectPromotionById Ko")
   void selectPromotionByIdKoTest() {

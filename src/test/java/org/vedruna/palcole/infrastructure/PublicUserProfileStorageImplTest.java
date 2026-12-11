@@ -21,6 +21,10 @@ import org.vedruna.palcole.infrastructure.adapters.outbound.storage.repository.A
 import org.vedruna.palcole.persistance.model.UserEntity;
 import org.vedruna.palcole.persistance.repository.UserRepository;
 
+/**
+ * Tests unitarios de {@link PublicUserProfileStorageImpl}, adaptador de persistencia para la
+ * consulta del perfil público de usuario.
+ */
 @ExtendWith(MockitoExtension.class)
 class PublicUserProfileStorageImplTest {
 
@@ -32,6 +36,10 @@ class PublicUserProfileStorageImplTest {
 
   @InjectMocks private PublicUserProfileStorageImpl storage;
 
+  /**
+   * Comprueba que se construye el perfil público con los campos del usuario y sus artículos aún no
+   * entregados.
+   */
   @Test
   void buildsProfileFromPublicUserFieldsAndUncompletedListings() {
     UserEntity user = new UserEntity();
@@ -57,6 +65,9 @@ class PublicUserProfileStorageImplTest {
         .findAllByStudent_UserIdAndSaleStatusNotOrderByPublishedAtDesc(7, SaleStatus.ENTREGADO);
   }
 
+  /**
+   * Comprueba que se lanza {@link UserNotFoundException} cuando el usuario consultado no existe.
+   */
   @Test
   void throwsWhenUserDoesNotExist() {
     when(userRepository.findById(99)).thenReturn(Optional.empty());

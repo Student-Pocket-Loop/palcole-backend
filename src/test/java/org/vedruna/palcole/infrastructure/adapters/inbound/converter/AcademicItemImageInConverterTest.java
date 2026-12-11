@@ -7,11 +7,18 @@ import org.mapstruct.factory.Mappers;
 import org.vedruna.palcole.domain.model.AcademicItemImage;
 import org.vedruna.palcole.infrastructure.adapters.inbound.dto.academicItemImages.AcademicItemImageDTO;
 
+/**
+ * Tests unitarios de {@link AcademicItemImageInConverter}, conversor de entrada para imágenes de
+ * artículos académicos.
+ */
 class AcademicItemImageInConverterTest {
 
   private final AcademicItemImageInConverter converter =
       Mappers.getMapper(AcademicItemImageInConverter.class);
 
+  /**
+   * Comprueba que {@code toDto} convierte un modelo de dominio de imagen en su DTO correspondiente.
+   */
   @Test
   void convertsImageDomainModelToDto() {
     AcademicItemImage image = new AcademicItemImage();

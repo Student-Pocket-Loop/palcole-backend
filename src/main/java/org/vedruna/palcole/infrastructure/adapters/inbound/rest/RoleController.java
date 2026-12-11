@@ -37,6 +37,12 @@ import org.vedruna.palcole.infrastructure.adapters.inbound.converter.RoleInConve
 import org.vedruna.palcole.infrastructure.adapters.inbound.dto.role.InsertRoleDTO;
 import org.vedruna.palcole.infrastructure.adapters.inbound.dto.role.RoleDTO;
 
+/**
+ * Controlador REST para la gestión de roles y permisos de acceso del sistema.
+ *
+ * <p>Adaptador de entrada exclusivo para administradores que expone los endpoints bajo {@code
+ * /api/v1/roles} para listar, crear, consultar, actualizar y eliminar roles.
+ */
 @Tag(
     name = "Roles",
     description =
@@ -57,6 +63,12 @@ public class RoleController {
   private final UpdateRoleUseCase updateRoleUseCase;
   private final RoleInConverter roleInConverter;
 
+  /**
+   * Lista de forma paginada todos los roles registrados en el sistema.
+   *
+   * @param pageable configuración de paginación y ordenación
+   * @return respuesta 200 con la página de {@link RoleDTO}
+   */
   @Operation(
       summary = "Listar todos los roles (paginado)",
       description =
@@ -87,6 +99,12 @@ public class RoleController {
             selectAllRolesUseCase.selectAllRoles(pageableModel), pageableModel));
   }
 
+  /**
+   * Crea un nuevo rol de usuario en el sistema.
+   *
+   * @param insertRoleDTO datos validados del nuevo rol
+   * @return respuesta 201 con el {@link RoleDTO} creado
+   */
   @Operation(
       summary = "Crear un nuevo rol",
       description = "Registra un nuevo rol de usuario en el sistema. Requiere rol ADMIN.")
@@ -150,6 +168,12 @@ public class RoleController {
                 newRoleUseCase.newRole(roleInConverter.toDomainInsert(insertRoleDTO))));
   }
 
+  /**
+   * Recupera un rol por su identificador único.
+   *
+   * @param roleId identificador del rol
+   * @return respuesta 200 con el {@link RoleDTO} encontrado
+   */
   @Operation(
       summary = "Obtener un rol por su ID",
       description =
@@ -201,6 +225,13 @@ public class RoleController {
     return ResponseEntity.ok(roleInConverter.toDto(selectRoleByIdUseCase.selectRoleById(roleId)));
   }
 
+  /**
+   * Actualiza los datos de un rol existente.
+   *
+   * @param roleId identificador del rol a modificar
+   * @param insertRoleDTO datos validados con el nuevo nombre del rol
+   * @return respuesta 200 con el {@link RoleDTO} actualizado
+   */
   @Operation(
       summary = "Actualizar un rol",
       description = "Modifica los datos de un rol existente. Requiere rol ADMIN.")
@@ -269,6 +300,12 @@ public class RoleController {
             updateRoleUseCase.updateRole(roleId, roleInConverter.toDomainInsert(insertRoleDTO))));
   }
 
+  /**
+   * Elimina permanentemente un rol del sistema por su identificador.
+   *
+   * @param roleId identificador del rol a eliminar
+   * @return respuesta 204 sin contenido
+   */
   @Operation(
       summary = "Eliminar un rol",
       description = "Elimina permanentemente un rol por su ID. Requiere rol ADMIN.")

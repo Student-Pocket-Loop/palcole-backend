@@ -19,13 +19,27 @@ import org.vedruna.palcole.domain.exception.users.SamePasswordException;
 import org.vedruna.palcole.domain.exception.users.UserNotFoundException;
 import org.vedruna.palcole.domain.ports.outbound.UserStorage;
 
+/**
+ * Tests unitarios de {@link ChangePasswordUseCaseImpl}.
+ *
+ * <p>Cubren el cambio de contraseña en la capa de aplicación, incluidas las validaciones de
+ * contraseña repetida y usuario inexistente, con un mock del puerto {@link UserStorage}.
+ */
 @ExtendWith(MockitoExtension.class)
 class ChangePasswordUseCaseImplTest {
 
+  /** Mock del puerto de salida de persistencia de usuarios. */
   @Mock private UserStorage userStorage;
 
+  /** Caso de uso bajo prueba, con el mock anterior inyectado. */
   @InjectMocks private ChangePasswordUseCaseImpl changePasswordUseCaseImpl;
 
+  /**
+   * Verifica que la contraseña se cambia correctamente.
+   *
+   * <p>Entrada: usuario 1 con contraseña actual "OldPassword123!" y nueva "NewPassword456!". Se
+   * comprueba que no se lanza excepción y que se delega en el puerto.
+   */
   @Test
   @DisplayName("Test use case changePassword Ok")
   void changePasswordOkTest() {
@@ -51,6 +65,12 @@ class ChangePasswordUseCaseImplTest {
         });
   }
 
+  /**
+   * Verifica el rechazo cuando la contraseña nueva coincide con la actual.
+   *
+   * <p>Entrada: usuario 1 con la misma contraseña "SamePassword123!" en ambos campos. Se espera
+   * {@link SamePasswordException} y que no se invoque al puerto de persistencia.
+   */
   @Test
   @DisplayName("Test use case changePassword Ko SamePasswordException")
   void changePasswordKoSamePasswordTest() {
@@ -73,6 +93,12 @@ class ChangePasswordUseCaseImplTest {
         });
   }
 
+  /**
+   * Verifica el caso de error cuando el usuario no existe.
+   *
+   * <p>Entrada: usuario 99. El mock lanza {@link UserNotFoundException}, que se propaga al
+   * llamador.
+   */
   @Test
   @DisplayName("Test use case changePassword Ko UserNotFoundException")
   void changePasswordKoUserNotFoundTest() {

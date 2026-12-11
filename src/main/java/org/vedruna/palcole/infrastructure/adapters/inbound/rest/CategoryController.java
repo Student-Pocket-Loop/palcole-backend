@@ -38,6 +38,12 @@ import org.vedruna.palcole.infrastructure.adapters.inbound.converter.CategoryInC
 import org.vedruna.palcole.infrastructure.adapters.inbound.dto.categories.CategoryDTO;
 import org.vedruna.palcole.infrastructure.adapters.inbound.dto.categories.InsertCategoryDTO;
 
+/**
+ * Controlador REST para la gestión de categorías académicas.
+ *
+ * <p>Adaptador de entrada de la arquitectura hexagonal que expone los endpoints bajo {@code
+ * /api/v1/categories} para listar, crear, consultar, actualizar y eliminar categorías.
+ */
 @Tag(
     name = "Categories",
     description = "Gestión de categorías académicas (libros, electrónica, material escolar, etc.)")
@@ -55,6 +61,12 @@ public class CategoryController {
   private final UpdateCategoryUseCase updateCategoryUseCase;
   private final CategoryInConverter categoryInConverter;
 
+  /**
+   * Lista de forma paginada todas las categorías académicas registradas.
+   *
+   * @param pageable configuración de paginación y ordenación
+   * @return respuesta 200 con la página de {@link CategoryDTO}
+   */
   @Operation(
       summary = "Listar todas las categorías (paginado)",
       description =
@@ -78,6 +90,12 @@ public class CategoryController {
             selectAllCategoriesUseCase.selectAllCategories(pageableModel), pageableModel));
   }
 
+  /**
+   * Crea una nueva categoría académica en el sistema.
+   *
+   * @param insertCategoryDTO datos validados de la nueva categoría
+   * @return respuesta 201 con el {@link CategoryDTO} creado
+   */
   @Operation(
       summary = "Crear una nueva categoría",
       description = "Registra una nueva categoría académica en el sistema. Requiere rol ADMIN.")
@@ -147,6 +165,12 @@ public class CategoryController {
                     categoryInConverter.toDomainInsert(insertCategoryDTO))));
   }
 
+  /**
+   * Recupera una categoría académica por su identificador único.
+   *
+   * @param categoryId identificador de la categoría
+   * @return respuesta 200 con el {@link CategoryDTO} encontrado
+   */
   @Operation(
       summary = "Obtener una categoría por su ID",
       description =
@@ -186,6 +210,13 @@ public class CategoryController {
         categoryInConverter.toDto(selectCategoryByIdUseCase.selectCategoryById(categoryId)));
   }
 
+  /**
+   * Actualiza los datos de una categoría académica existente.
+   *
+   * @param categoryId identificador de la categoría a actualizar
+   * @param insertCategoryDTO datos validados con el nuevo nombre de la categoría
+   * @return respuesta 200 con el {@link CategoryDTO} actualizado
+   */
   @Operation(
       summary = "Actualizar una categoría",
       description = "Modifica los datos de una categoría existente. Requiere rol ADMIN.")
@@ -257,6 +288,12 @@ public class CategoryController {
                 categoryId, categoryInConverter.toDomainInsert(insertCategoryDTO))));
   }
 
+  /**
+   * Elimina permanentemente una categoría académica por su identificador.
+   *
+   * @param categoryId identificador de la categoría a eliminar
+   * @return respuesta 204 sin contenido
+   */
   @Operation(
       summary = "Eliminar una categoría",
       description = "Elimina permanentemente una categoría por su ID. Requiere rol ADMIN.")

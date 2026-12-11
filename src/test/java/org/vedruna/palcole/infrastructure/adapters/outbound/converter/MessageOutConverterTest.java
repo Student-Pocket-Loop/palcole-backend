@@ -23,11 +23,19 @@ import org.vedruna.palcole.infrastructure.adapters.outbound.storage.entity.Conve
 import org.vedruna.palcole.infrastructure.adapters.outbound.storage.entity.MessageEntity;
 import org.vedruna.palcole.persistance.model.UserEntity;
 
+/** Tests unitarios de {@link MessageOutConverter}, conversor de salida para mensajes. */
 class MessageOutConverterTest {
 
   private final MessageOutConverter messageOutConverter =
       Mappers.getMapper(MessageOutConverter.class);
 
+  /**
+   * Crea un mensaje de dominio para pruebas.
+   *
+   * @param messageId identificador del mensaje
+   * @param content contenido del mensaje
+   * @return mensaje de dominio configurado
+   */
   private Message crearMessage(Integer messageId, String content) {
     Message o = new Message();
     o.setMessageId(messageId);
@@ -38,6 +46,13 @@ class MessageOutConverterTest {
     return o;
   }
 
+  /**
+   * Crea una entidad de persistencia de mensaje para pruebas.
+   *
+   * @param messageId identificador del mensaje
+   * @param content contenido del mensaje
+   * @return entidad de mensaje configurada
+   */
   private MessageEntity crearMessageEntity(Integer messageId, String content) {
     MessageEntity o = new MessageEntity();
     o.setMessageId(messageId);
@@ -52,6 +67,7 @@ class MessageOutConverterTest {
     return o;
   }
 
+  /** Comprueba que {@code toDomain} convierte correctamente una entidad de mensaje a dominio. */
   @Test
   @DisplayName("Test converter toDomain Ok")
   void toDomainOkTest() {
@@ -73,6 +89,7 @@ class MessageOutConverterTest {
         });
   }
 
+  /** Comprueba que {@code toDomain} devuelve {@code null} cuando la entidad es nula. */
   @Test
   @DisplayName("Test converter toDomain Null")
   void toDomainNullTest() {
@@ -87,6 +104,7 @@ class MessageOutConverterTest {
     assertNull(res);
   }
 
+  /** Comprueba que {@code toEntity} convierte correctamente un mensaje de dominio a entidad. */
   @Test
   @DisplayName("Test converter toEntity Ok")
   void toEntityOkTest() {
@@ -110,6 +128,7 @@ class MessageOutConverterTest {
         });
   }
 
+  /** Comprueba que {@code toEntity} devuelve {@code null} cuando el modelo de dominio es nulo. */
   @Test
   @DisplayName("Test converter toEntity Null")
   void toEntityNullTest() {
@@ -124,6 +143,7 @@ class MessageOutConverterTest {
     assertNull(res);
   }
 
+  /** Comprueba que {@code toPageable} convierte una paginación sin ordenación. */
   @Test
   @DisplayName("Test converter toPageable Unsorted Ok")
   void toPageableUnsortedOkTest() {
@@ -145,6 +165,7 @@ class MessageOutConverterTest {
         });
   }
 
+  /** Comprueba que {@code toPageable} convierte una paginación con ordenación ascendente. */
   @Test
   @DisplayName("Test converter toPageable Sorted ASC Ok")
   void toPageableSortedAscOkTest() {
@@ -166,6 +187,7 @@ class MessageOutConverterTest {
         });
   }
 
+  /** Comprueba que {@code toPageable} convierte una paginación con ordenación descendente. */
   @Test
   @DisplayName("Test converter toPageable Sorted DESC Ok")
   void toPageableSortedDescOkTest() {
@@ -187,6 +209,7 @@ class MessageOutConverterTest {
         });
   }
 
+  /** Comprueba que {@code toPageable} devuelve {@code null} cuando la entrada es nula. */
   @Test
   @DisplayName("Test converter toPageable Ko")
   void toPageableKoTest() {
@@ -199,6 +222,9 @@ class MessageOutConverterTest {
     assertEquals(PageRequest.of(0, 10, Sort.by("FORMATO_INVALIDO").ascending()), res);
   }
 
+  /**
+   * Comprueba que {@code toMessagePageModel} convierte una página de entidades a página de dominio.
+   */
   @Test
   @DisplayName("Test converter toMessagePageModel Ok")
   void toMessagePageModelOkTest() {
@@ -232,6 +258,7 @@ class MessageOutConverterTest {
         });
   }
 
+  /** Comprueba que {@code toMessagePageModel} devuelve {@code null} cuando la página es nula. */
   @Test
   @DisplayName("Test converter toMessagePageModel Ko")
   void toMessagePageModelKoTest() {

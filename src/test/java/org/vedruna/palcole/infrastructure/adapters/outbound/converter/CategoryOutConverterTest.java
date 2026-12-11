@@ -20,11 +20,19 @@ import org.vedruna.palcole.domain.modelutils.PageModel;
 import org.vedruna.palcole.domain.modelutils.PageableModel;
 import org.vedruna.palcole.infrastructure.adapters.outbound.storage.entity.CategoryEntity;
 
+/** Tests unitarios de {@link CategoryOutConverter}, conversor de salida para categorías. */
 class CategoryOutConverterTest {
 
   private final CategoryOutConverter categoryOutConverter =
       Mappers.getMapper(CategoryOutConverter.class);
 
+  /**
+   * Crea una categoría de dominio para pruebas.
+   *
+   * @param categoryId identificador de la categoría
+   * @param name nombre de la categoría
+   * @return categoría de dominio configurada
+   */
   private Category crearCategory(Integer categoryId, String name) {
     Category o = new Category();
     o.setCategoryId(categoryId);
@@ -32,6 +40,13 @@ class CategoryOutConverterTest {
     return o;
   }
 
+  /**
+   * Crea una entidad de persistencia de categoría para pruebas.
+   *
+   * @param categoryId identificador de la categoría
+   * @param name nombre de la categoría
+   * @return entidad de categoría configurada
+   */
   private CategoryEntity crearCategoryEntity(Integer categoryId, String name) {
     CategoryEntity o = new CategoryEntity();
     o.setCategoryId(categoryId);
@@ -39,6 +54,7 @@ class CategoryOutConverterTest {
     return o;
   }
 
+  /** Comprueba que {@code toDomain} convierte correctamente una entidad de categoría a dominio. */
   @Test
   @DisplayName("Test converter toDomain Ok")
   void toDomainOkTest() {
@@ -60,6 +76,7 @@ class CategoryOutConverterTest {
         });
   }
 
+  /** Comprueba que {@code toDomain} devuelve {@code null} cuando la entidad es nula. */
   @Test
   @DisplayName("Test converter toDomain Null")
   void toDomainNullTest() {
@@ -74,6 +91,7 @@ class CategoryOutConverterTest {
     assertNull(res);
   }
 
+  /** Comprueba que {@code toEntity} convierte correctamente una categoría de dominio a entidad. */
   @Test
   @DisplayName("Test converter toEntity Ok")
   void toEntityOkTest() {
@@ -95,6 +113,7 @@ class CategoryOutConverterTest {
         });
   }
 
+  /** Comprueba que {@code toEntity} devuelve {@code null} cuando el modelo de dominio es nulo. */
   @Test
   @DisplayName("Test converter toEntity Null")
   void toEntityNullTest() {
@@ -109,6 +128,7 @@ class CategoryOutConverterTest {
     assertNull(res);
   }
 
+  /** Comprueba que {@code toPageable} convierte una paginación sin ordenación. */
   @Test
   @DisplayName("Test converter toPageable Unsorted Ok")
   void toPageableUnsortedOkTest() {
@@ -130,6 +150,7 @@ class CategoryOutConverterTest {
         });
   }
 
+  /** Comprueba que {@code toPageable} convierte una paginación con ordenación ascendente. */
   @Test
   @DisplayName("Test converter toPageable Sorted ASC Ok")
   void toPageableSortedAscOkTest() {
@@ -151,6 +172,7 @@ class CategoryOutConverterTest {
         });
   }
 
+  /** Comprueba que {@code toPageable} convierte una paginación con ordenación descendente. */
   @Test
   @DisplayName("Test converter toPageable Sorted DESC Ok")
   void toPageableSortedDescOkTest() {
@@ -172,6 +194,7 @@ class CategoryOutConverterTest {
         });
   }
 
+  /** Comprueba que {@code toPageable} devuelve {@code null} cuando la entrada es nula. */
   @Test
   @DisplayName("Test converter toPageable Ko")
   void toPageableKoTest() {
@@ -184,6 +207,10 @@ class CategoryOutConverterTest {
     assertEquals(PageRequest.of(0, 10, Sort.by("FORMATO_INVALIDO").ascending()), res);
   }
 
+  /**
+   * Comprueba que {@code toCategoryPageModel} convierte una página de entidades a página de
+   * dominio.
+   */
   @Test
   @DisplayName("Test converter toCategoryPageModel Ok")
   void toCategoryPageModelOkTest() {
@@ -213,6 +240,7 @@ class CategoryOutConverterTest {
         });
   }
 
+  /** Comprueba que {@code toCategoryPageModel} devuelve {@code null} cuando la página es nula. */
   @Test
   @DisplayName("Test converter toCategoryPageModel Ko")
   void toCategoryPageModelKoTest() {

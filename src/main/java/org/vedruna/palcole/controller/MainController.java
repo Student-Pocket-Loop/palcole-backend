@@ -16,11 +16,26 @@ import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.vedruna.palcole.controller.dto.MainDto;
 
+/**
+ * Puerto de entrada HTTP con endpoints de prueba para validar los distintos niveles de acceso.
+ *
+ * <p>Expone un endpoint público, otro accesible para cualquier usuario autenticado y un tercero
+ * restringido a administradores. Sirve como referencia del funcionamiento de la seguridad JWT, los
+ * roles y la anotación {@code @PreAuthorize}. La implementación REST está en {@code
+ * MainControllerImpl}.
+ */
 @Tag(name = "Main", description = "Endpoints de prueba de acceso público, privado y administrador")
 @Validated
 @RequestMapping("/api/v1/main")
 public interface MainController {
 
+  /**
+   * Devuelve un mensaje de bienvenida desde la zona pública.
+   *
+   * <p>No requiere autenticación ni token JWT.
+   *
+   * @return respuesta con el mensaje público de bienvenida.
+   */
   @Operation(
       summary = "Endpoint público",
       description = "Accesible por cualquier usuario sin necesidad de autenticación.")
@@ -49,6 +64,14 @@ public interface MainController {
   @GetMapping("/public")
   public ResponseEntity<MainDto> index();
 
+  /**
+   * Devuelve un mensaje desde la zona privada.
+   *
+   * <p>Requiere un Access Token JWT válido, independientemente de que el rol sea usuario o
+   * administrador.
+   *
+   * @return respuesta con el mensaje de bienvenida a la zona privada.
+   */
   @Operation(
       summary = "Endpoint privado (Usuarios autenticados)",
       description =
@@ -91,6 +114,14 @@ public interface MainController {
   @GetMapping("/private")
   public ResponseEntity<MainDto> privateIndex();
 
+  /**
+   * Devuelve un mensaje desde el panel de administración.
+   *
+   * <p>Requiere un Access Token válido y el rol {@code ROLE_ADMIN}; en caso contrario la petición
+   * se rechaza con 403 Forbidden.
+   *
+   * @return respuesta con el mensaje de bienvenida al panel de administración.
+   */
   @Operation(
       summary = "Endpoint protegido (Solo ADMIN)",
       description = "Restringido exclusivamente a usuarios con rol ROLE_ADMIN.")

@@ -20,10 +20,18 @@ import org.vedruna.palcole.domain.modelutils.PageModel;
 import org.vedruna.palcole.domain.modelutils.PageableModel;
 import org.vedruna.palcole.persistance.model.RoleEntity;
 
+/** Tests unitarios de {@link RoleOutConverter}, conversor de salida para roles. */
 class RoleOutConverterTest {
 
   private final RoleOutConverter roleOutConverter = Mappers.getMapper(RoleOutConverter.class);
 
+  /**
+   * Crea un rol de dominio para pruebas.
+   *
+   * @param roleId identificador del rol
+   * @param name nombre del rol
+   * @return rol de dominio configurado
+   */
   private Role crearRole(Integer roleId, String name) {
     Role role = new Role();
     role.setRoleId(roleId);
@@ -31,6 +39,13 @@ class RoleOutConverterTest {
     return role;
   }
 
+  /**
+   * Crea una entidad de persistencia de rol para pruebas.
+   *
+   * @param userId identificador del rol
+   * @param name nombre del rol
+   * @return entidad de rol configurada
+   */
   private RoleEntity crearRoleEntity(Integer userId, String name) {
     RoleEntity entity = new RoleEntity();
     entity.setUserId(userId);
@@ -38,6 +53,7 @@ class RoleOutConverterTest {
     return entity;
   }
 
+  /** Comprueba que {@code toDomain} convierte correctamente una entidad de rol a dominio. */
   @Test
   @DisplayName("Test converter toDomain Ok")
   void toDomainOkTest() {
@@ -61,6 +77,7 @@ class RoleOutConverterTest {
         });
   }
 
+  /** Comprueba que {@code toDomain} devuelve {@code null} cuando la entidad es nula. */
   @Test
   @DisplayName("Test converter toDomain Null")
   void toDomainNullTest() {
@@ -75,6 +92,7 @@ class RoleOutConverterTest {
     assertNull(res);
   }
 
+  /** Comprueba que {@code toEntity} convierte correctamente un rol de dominio a entidad. */
   @Test
   @DisplayName("Test converter toEntity Ok")
   void toEntityOkTest() {
@@ -98,6 +116,7 @@ class RoleOutConverterTest {
         });
   }
 
+  /** Comprueba que {@code toEntity} devuelve {@code null} cuando el modelo de dominio es nulo. */
   @Test
   @DisplayName("Test converter toEntity Null")
   void toEntityNullTest() {
@@ -112,6 +131,7 @@ class RoleOutConverterTest {
     assertNull(res);
   }
 
+  /** Comprueba que {@code toPageable} convierte una paginación sin ordenación. */
   @Test
   @DisplayName("Test converter toPageable Unsorted Ok")
   void toPageableUnsortedOkTest() {
@@ -133,6 +153,7 @@ class RoleOutConverterTest {
         });
   }
 
+  /** Comprueba que {@code toPageable} convierte una paginación con ordenación ascendente. */
   @Test
   @DisplayName("Test converter toPageable Sorted ASC Ok")
   void toPageableSortedAscOkTest() {
@@ -154,6 +175,7 @@ class RoleOutConverterTest {
         });
   }
 
+  /** Comprueba que {@code toPageable} convierte una paginación con ordenación descendente. */
   @Test
   @DisplayName("Test converter toPageable Sorted DESC Ok")
   void toPageableSortedDescOkTest() {
@@ -175,6 +197,7 @@ class RoleOutConverterTest {
         });
   }
 
+  /** Comprueba que {@code toPageable} devuelve {@code null} cuando la entrada es nula. */
   @Test
   @DisplayName("Test converter toPageable Ko")
   void toPageableKoTest() {
@@ -187,6 +210,9 @@ class RoleOutConverterTest {
     assertEquals(PageRequest.of(0, 10, Sort.by("FORMATO_INVALIDO").ascending()), res);
   }
 
+  /**
+   * Comprueba que {@code toRolePageModel} convierte una página de entidades a página de dominio.
+   */
   @Test
   @DisplayName("Test converter toRolePageModel Ok")
   void toRolePageModelOkTest() {
@@ -213,6 +239,7 @@ class RoleOutConverterTest {
         });
   }
 
+  /** Comprueba que {@code toRolePageModel} devuelve {@code null} cuando la página es nula. */
   @Test
   @DisplayName("Test converter toRolePageModel Ko")
   void toRolePageModelKoTest() {

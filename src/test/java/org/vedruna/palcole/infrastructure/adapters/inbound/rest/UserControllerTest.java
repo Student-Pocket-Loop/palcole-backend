@@ -48,6 +48,7 @@ import org.vedruna.palcole.infrastructure.adapters.inbound.dto.user.UpdateOwnPro
 import org.vedruna.palcole.infrastructure.adapters.inbound.dto.user.UserDTO;
 import org.vedruna.palcole.persistance.model.UserEntity;
 
+/** Tests unitarios de {@link UserController}, controlador REST para usuarios. */
 @ExtendWith(MockitoExtension.class)
 class UserControllerTest {
 
@@ -69,6 +70,14 @@ class UserControllerTest {
 
   @InjectMocks private UserController userController;
 
+  /**
+   * Crea un usuario de dominio para pruebas.
+   *
+   * @param userId identificador del usuario
+   * @param username nombre de usuario
+   * @param fechaFija fecha fija de creación
+   * @return usuario de dominio configurado
+   */
   private User crearUser(Integer userId, String username, LocalDateTime fechaFija) {
     User user = new User();
     user.setUserId(userId);
@@ -80,6 +89,14 @@ class UserControllerTest {
     return user;
   }
 
+  /**
+   * Crea un DTO de usuario para pruebas.
+   *
+   * @param userId identificador del usuario
+   * @param username nombre de usuario
+   * @param fechaFija fecha fija de creación
+   * @return DTO de usuario configurado
+   */
   private UserDTO crearUserDTO(Integer userId, String username, LocalDateTime fechaFija) {
     UserDTO dto = new UserDTO();
     dto.setUserId(userId);
@@ -94,6 +111,12 @@ class UserControllerTest {
     return dto;
   }
 
+  /**
+   * Crea un DTO de alta de usuario para pruebas.
+   *
+   * @param username nombre de usuario
+   * @return DTO de inserción configurado
+   */
   private InsertUserDTO crearInsertUserDTO(String username) {
     InsertUserDTO dto = new InsertUserDTO();
     dto.setUsername(username);
@@ -102,6 +125,12 @@ class UserControllerTest {
     return dto;
   }
 
+  /**
+   * Crea un DTO de actualización del propio perfil de usuario para pruebas.
+   *
+   * @param username nombre de usuario
+   * @return DTO de actualización de perfil configurado
+   */
   private UpdateOwnProfileDTO crearUpdateOwnProfileDTO(String username) {
     UpdateOwnProfileDTO dto = new UpdateOwnProfileDTO();
     dto.setUsername(username);
@@ -110,6 +139,12 @@ class UserControllerTest {
     return dto;
   }
 
+  /**
+   * Crea un DTO de actualización administrativa de usuario para pruebas.
+   *
+   * @param username nombre de usuario
+   * @return DTO de actualización administrativa configurado
+   */
   private AdminUpdateUserDTO crearAdminUpdateUserDTO(String username) {
     AdminUpdateUserDTO dto = new AdminUpdateUserDTO();
     dto.setUsername(username);
@@ -122,6 +157,7 @@ class UserControllerTest {
     return dto;
   }
 
+  /** Comprueba que {@code getAll} devuelve la página de usuarios correctamente. */
   @Test
   @DisplayName("Test controlador getAll Ok")
   void getAllOkTest() {
@@ -182,6 +218,7 @@ class UserControllerTest {
         });
   }
 
+  /** Comprueba que {@code getAll} propaga la excepción ante una ordenación inválida. */
   @Test
   @DisplayName("Test controlador getAll Ko")
   void getAllKoTest() {
@@ -205,6 +242,7 @@ class UserControllerTest {
     verify(userInConverter, never()).toUsersPage(any(), any());
   }
 
+  /** Comprueba que {@code insertIntoUser} crea un usuario y devuelve HTTP 201. */
   @Test
   @DisplayName("Test controlador insertIntoUser Ok")
   void insertIntoUserOkTest() {
@@ -242,6 +280,7 @@ class UserControllerTest {
         });
   }
 
+  /** Comprueba que {@code insertIntoUser} propaga la excepción cuando falla la creación. */
   @Test
   @DisplayName("Test controlador insertIntoUser Ko")
   void insertIntoUserKoTest() {
@@ -267,6 +306,7 @@ class UserControllerTest {
     verify(userInConverter, never()).toDto(any(User.class));
   }
 
+  /** Comprueba que {@code getUserById} devuelve el usuario solicitado cuando existe. */
   @Test
   @DisplayName("Test controlador getUserById Ok")
   void getUserByIdOkTest() {
@@ -300,6 +340,7 @@ class UserControllerTest {
         });
   }
 
+  /** Comprueba que {@code getUserById} propaga la excepción cuando el usuario no existe. */
   @Test
   @DisplayName("Test controlador getUserById Ko")
   void getUserByIdKoTest() {
@@ -319,6 +360,10 @@ class UserControllerTest {
     verify(userInConverter, never()).toDto(any(User.class));
   }
 
+  /**
+   * Comprueba que {@code updateUser} actualiza el propio perfil del usuario y devuelve el DTO
+   * resultante.
+   */
   @Test
   @DisplayName("Test controlador updateUser Ok")
   void updateUserOkTest() {
@@ -358,6 +403,7 @@ class UserControllerTest {
         });
   }
 
+  /** Comprueba que {@code updateUser} propaga la excepción cuando falla la actualización. */
   @Test
   @DisplayName("Test controlador updateUser Ko")
   void updateUserKoTest() {
@@ -386,6 +432,7 @@ class UserControllerTest {
     verify(userInConverter, never()).toDto(any(User.class));
   }
 
+  /** Comprueba que {@code updateUserAsAdmin} actualiza al usuario con permisos de administrador. */
   @Test
   @DisplayName("Test controlador updateUserAsAdmin Ok")
   void updateUserAsAdminOkTest() {
@@ -422,6 +469,10 @@ class UserControllerTest {
         });
   }
 
+  /**
+   * Comprueba que {@code updateUserAsAdmin} propaga la excepción cuando falla la actualización
+   * administrativa.
+   */
   @Test
   @DisplayName("Test controlador updateUserAsAdmin Ko")
   void updateUserAsAdminKoTest() {
@@ -450,6 +501,7 @@ class UserControllerTest {
     verify(userInConverter, never()).toDto(any(User.class));
   }
 
+  /** Comprueba que {@code deleteUser} elimina el usuario y devuelve HTTP 204. */
   @Test
   @DisplayName("Test controlador deleteUser Ok")
   void deleteUserOkTest() {
@@ -477,6 +529,7 @@ class UserControllerTest {
     verify(deleteUserUseCase).deleteUser(userIdInput);
   }
 
+  /** Comprueba que {@code deleteUser} propaga la excepción cuando el usuario no existe. */
   @Test
   @DisplayName("Test controlador deleteUser Ko")
   void deleteUserKoTest() {
@@ -494,6 +547,9 @@ class UserControllerTest {
     assertEquals("No se encuentra el usuario con id: 99", ex.getMessage());
   }
 
+  /**
+   * Comprueba que {@code changePassword} cambia la contraseña correctamente y devuelve HTTP 204.
+   */
   @Test
   @DisplayName("Test controller changePassword Ok")
   void changePasswordOkTest() {
@@ -533,6 +589,10 @@ class UserControllerTest {
         });
   }
 
+  /**
+   * Comprueba que {@code changePassword} propaga {@code SamePasswordException} cuando la nueva
+   * contraseña coincide con la actual.
+   */
   @Test
   @DisplayName("Test controller changePassword Ko SamePasswordException")
   void changePasswordKoSamePasswordTest() {
@@ -568,6 +628,10 @@ class UserControllerTest {
         });
   }
 
+  /**
+   * Comprueba que {@code changePassword} propaga {@code InvalidCurrentPasswordException} cuando la
+   * contraseña actual es incorrecta.
+   */
   @Test
   @DisplayName("Test controller changePassword Ko InvalidCurrentPasswordException")
   void changePasswordKoInvalidCurrentPasswordTest() {

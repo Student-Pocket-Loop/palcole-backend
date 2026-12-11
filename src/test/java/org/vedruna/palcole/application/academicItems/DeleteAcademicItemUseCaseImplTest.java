@@ -16,13 +16,26 @@ import org.mockito.junit.jupiter.MockitoExtension;
 import org.vedruna.palcole.domain.exception.academicItems.AcademicItemNotFoundException;
 import org.vedruna.palcole.domain.ports.outbound.AcademicItemStorage;
 
+/**
+ * Tests unitarios de {@link DeleteAcademicItemUseCaseImpl}.
+ *
+ * <p>Cubren el borrado de artículos académicos en la capa de aplicación, usando un mock del puerto
+ * de salida {@link AcademicItemStorage}.
+ */
 @ExtendWith(MockitoExtension.class)
 class DeleteAcademicItemUseCaseImplTest {
 
+  /** Mock del puerto de salida de persistencia de artículos académicos. */
   @Mock private AcademicItemStorage academicItemStorage;
 
+  /** Caso de uso bajo prueba, con el mock anterior inyectado. */
   @InjectMocks private DeleteAcademicItemUseCaseImpl deleteAcademicItemUseCaseImpl;
 
+  /**
+   * Verifica que el borrado se completa sin excepciones cuando el id existe.
+   *
+   * <p>Entrada: id 1. El mock no lanza error y se comprueba que se invoca una única vez.
+   */
   @Test
   @DisplayName("Test caso de uso deleteAcademicItem Ok")
   void deleteAcademicItemOkTest() {
@@ -38,6 +51,12 @@ class DeleteAcademicItemUseCaseImplTest {
     verify(academicItemStorage).deleteAcademicItem(itemIdInput);
   }
 
+  /**
+   * Verifica el caso de error cuando el artículo a borrar no existe.
+   *
+   * <p>Entrada: id 99. El mock lanza {@link AcademicItemNotFoundException} y se comprueba que el
+   * mensaje es "No se encuentra el artículo con id: 99".
+   */
   @Test
   @DisplayName("Test caso de uso deleteAcademicItem Ko")
   void deleteAcademicItemKoTest() {

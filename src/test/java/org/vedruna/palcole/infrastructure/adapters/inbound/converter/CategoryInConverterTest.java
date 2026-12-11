@@ -20,10 +20,18 @@ import org.vedruna.palcole.domain.modelutils.PageableModel;
 import org.vedruna.palcole.infrastructure.adapters.inbound.dto.categories.CategoryDTO;
 import org.vedruna.palcole.infrastructure.adapters.inbound.dto.categories.InsertCategoryDTO;
 
+/** Tests unitarios de {@link CategoryInConverter}, conversor de entrada para categorías. */
 class CategoryInConverterTest {
 
   private final CategoryInConverter converter = Mappers.getMapper(CategoryInConverter.class);
 
+  /**
+   * Crea una categoría de dominio para pruebas.
+   *
+   * @param categoryId identificador de la categoría
+   * @param name nombre de la categoría
+   * @return categoría de dominio configurada
+   */
   private Category crearCategory(Integer categoryId, String name) {
     Category o = new Category();
     o.setCategoryId(categoryId);
@@ -31,6 +39,13 @@ class CategoryInConverterTest {
     return o;
   }
 
+  /**
+   * Crea un DTO de categoría para pruebas.
+   *
+   * @param categoryId identificador de la categoría
+   * @param name nombre de la categoría
+   * @return DTO de categoría configurado
+   */
   private CategoryDTO crearCategoryDTO(Integer categoryId, String name) {
     CategoryDTO o = new CategoryDTO();
     o.setCategoryId(categoryId);
@@ -38,12 +53,19 @@ class CategoryInConverterTest {
     return o;
   }
 
+  /**
+   * Crea un DTO de alta de categoría para pruebas.
+   *
+   * @param name nombre de la categoría
+   * @return DTO de inserción configurado
+   */
   private InsertCategoryDTO crearInsertCategoryDTO(String name) {
     InsertCategoryDTO o = new InsertCategoryDTO();
     o.setName(name);
     return o;
   }
 
+  /** Comprueba que {@code toDto} convierte correctamente una categoría de dominio a DTO. */
   @Test
   @DisplayName("Test converter inbound toDto Ok")
   void toDtoOkTest() {
@@ -65,6 +87,7 @@ class CategoryInConverterTest {
         });
   }
 
+  /** Comprueba que {@code toDto} devuelve {@code null} cuando la categoría es nula. */
   @Test
   @DisplayName("Test converter inbound toDto Null")
   void toDtoNullTest() {
@@ -79,6 +102,7 @@ class CategoryInConverterTest {
     assertNull(res);
   }
 
+  /** Comprueba que {@code toDomain} convierte un DTO de inserción en categoría de dominio. */
   @Test
   @DisplayName("Test converter inbound toDomainInsert Ok")
   void toDomainInsertOkTest() {
@@ -98,6 +122,7 @@ class CategoryInConverterTest {
         });
   }
 
+  /** Comprueba que {@code toDomain} devuelve {@code null} cuando el DTO de inserción es nulo. */
   @Test
   @DisplayName("Test converter inbound toDomainInsert Null")
   void toDomainInsertNullTest() {
@@ -112,6 +137,7 @@ class CategoryInConverterTest {
     assertNull(res);
   }
 
+  /** Comprueba que {@code toPageableModel} convierte una paginación sin ordenación. */
   @Test
   @DisplayName("Test converter inbound toPageableModel Ok (sin ordenar)")
   void toPageableModelUnsortedOkTest() {
@@ -131,6 +157,7 @@ class CategoryInConverterTest {
         });
   }
 
+  /** Comprueba que {@code toPageableModel} convierte una paginación con ordenación. */
   @Test
   @DisplayName("Test converter inbound toPageableModel Ok (ordenado)")
   void toPageableModelSortedOkTest() {
@@ -150,6 +177,7 @@ class CategoryInConverterTest {
         });
   }
 
+  /** Comprueba que {@code toCategoriesPage} convierte una página sin ordenación. */
   @Test
   @DisplayName("Test converter inbound toCategoriesPage Ok (sin ordenar)")
   void toCategoriesPageUnsortedOkTest() {
@@ -180,6 +208,7 @@ class CategoryInConverterTest {
         });
   }
 
+  /** Comprueba que {@code toCategoriesPage} convierte una página con orden ascendente. */
   @Test
   @DisplayName("Test converter inbound toCategoriesPage Ok (orden ascendente)")
   void toCategoriesPageAscOkTest() {
@@ -208,6 +237,7 @@ class CategoryInConverterTest {
         });
   }
 
+  /** Comprueba que {@code toCategoriesPage} convierte una página con orden descendente. */
   @Test
   @DisplayName("Test converter inbound toCategoriesPage Ok (orden descendente)")
   void toCategoriesPageDescOkTest() {

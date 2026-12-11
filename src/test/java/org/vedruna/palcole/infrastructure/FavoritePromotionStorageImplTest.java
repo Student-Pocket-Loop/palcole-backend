@@ -33,6 +33,12 @@ import org.vedruna.palcole.infrastructure.adapters.outbound.storage.FavoriteProm
 import org.vedruna.palcole.infrastructure.adapters.outbound.storage.entity.FavoritePromotionEntity;
 import org.vedruna.palcole.infrastructure.adapters.outbound.storage.repository.FavoritePromotionRepository;
 
+/**
+ * Tests unitarios de {@link FavoritePromotionStorageImpl}, adaptador de favoritos de promociones.
+ *
+ * <p>Se simulan {@link FavoritePromotionRepository} y {@link FavoritePromotionOutConverter} para
+ * validar la paginación, la clave {@link FavoritePromotionId} y las reglas de duplicado y ausencia.
+ */
 @ExtendWith(MockitoExtension.class)
 class FavoritePromotionStorageImplTest {
 
@@ -42,6 +48,13 @@ class FavoritePromotionStorageImplTest {
 
   @InjectMocks private FavoritePromotionStorageImpl favoritePromotionStorageImpl;
 
+  /**
+   * Crea un favorito de promoción de dominio con la clave usuario-promoción indicada.
+   *
+   * @param userId identificador del usuario
+   * @param promotionId identificador de la promoción
+   * @return favorito de dominio para las pruebas
+   */
   private FavoritePromotion crearFavoritePromotion(Integer userId, Integer promotionId) {
     FavoritePromotion o = new FavoritePromotion();
     o.setUserId(userId);
@@ -49,6 +62,13 @@ class FavoritePromotionStorageImplTest {
     return o;
   }
 
+  /**
+   * Crea una entidad de favorito de promoción con la clave usuario-promoción indicada.
+   *
+   * @param userId identificador del usuario
+   * @param promotionId identificador de la promoción
+   * @return entidad de favorito para las pruebas
+   */
   private FavoritePromotionEntity crearFavoritePromotionEntity(
       Integer userId, Integer promotionId) {
     FavoritePromotionEntity o = new FavoritePromotionEntity();
@@ -57,6 +77,12 @@ class FavoritePromotionStorageImplTest {
     return o;
   }
 
+  /**
+   * Comprueba que {@code selectAllFavoritePromotions} devuelve la página convertida al dominio.
+   *
+   * <p>Entrada: paginación {@code (0, 10, "UNSORTED")}. Resultado esperado: {@link PageModel} con
+   * los dos favoritos simulados y sus metadatos de paginación.
+   */
   @Test
   @DisplayName("Test storage selectAllFavoritePromotions Ok")
   void selectAllFavoritePromotionsOkTest() {
@@ -98,6 +124,13 @@ class FavoritePromotionStorageImplTest {
         });
   }
 
+  /**
+   * Verifica que un orden inválido se propaga sin convertir la página.
+   *
+   * <p>Entrada: paginación con {@code "INVALID_SORT"}; el repositorio lanza {@link
+   * IllegalArgumentException}. Resultado esperado: la excepción con el mensaje {@code "Propiedad de
+   * ordenación inválida"} y sin llamada a {@code toFavoritePromotionPageModel}.
+   */
   @Test
   @DisplayName("Test storage selectAllFavoritePromotions Ko")
   void selectAllFavoritePromotionsKoTest() {
@@ -122,6 +155,12 @@ class FavoritePromotionStorageImplTest {
     verify(favoritePromotionOutConverter, never()).toFavoritePromotionPageModel(any());
   }
 
+  /**
+   * Comprueba que {@code findFavoritePromotionById} localiza el favorito por su clave compuesta.
+   *
+   * <p>Entrada: usuario {@code 1} y promoción {@code 10}. Resultado esperado: favorito de dominio
+   * con esos identificadores.
+   */
   @Test
   @DisplayName("Test storage findFavoritePromotionById Ok")
   void findFavoritePromotionByIdOkTest() {
@@ -155,6 +194,13 @@ class FavoritePromotionStorageImplTest {
         });
   }
 
+  /**
+   * Verifica el error al buscar un favorito de promoción inexistente.
+   *
+   * <p>Entrada: usuario {@code 99} y promoción {@code 98}. Resultado esperado: {@link
+   * FavoritePromotionNotFoundException} con el mensaje que incluye ambos identificadores y sin
+   * conversión.
+   */
   @Test
   @DisplayName("Test storage findFavoritePromotionById Ko")
   void findFavoritePromotionByIdKoTest() {
@@ -182,6 +228,12 @@ class FavoritePromotionStorageImplTest {
     verify(favoritePromotionOutConverter, never()).toDomain(any(FavoritePromotionEntity.class));
   }
 
+  /**
+   * Comprueba que {@code insertFavoritePromotion} crea el favorito cuando no existe.
+   *
+   * <p>Entrada: favorito usuario {@code 1}, promoción {@code 10}. Resultado esperado: el favorito
+   * convertido de dominio tras persistirlo.
+   */
   @Test
   @DisplayName("Test storage insertFavoritePromotion Ok")
   void insertFavoritePromotionOkTest() {
@@ -218,6 +270,13 @@ class FavoritePromotionStorageImplTest {
         });
   }
 
+  /**
+   * Verifica que no se duplica un favorito de promoción ya existente.
+   *
+   * <p>Entrada: favorito usuario {@code 1}, promoción {@code 10} ya presente. Resultado esperado:
+   * {@link FavoritePromotionAlreadyExistsException} cuyo mensaje empieza por {@code "Ya existe el
+   * favorito de promoción"}; no se guarda ni se convierte.
+   */
   @Test
   @DisplayName("Test storage insertFavoritePromotion Ko")
   void insertFavoritePromotionKoTest() {
@@ -239,6 +298,12 @@ class FavoritePromotionStorageImplTest {
     verify(favoritePromotionOutConverter, never()).toDomain(any(FavoritePromotionEntity.class));
   }
 
+  /**
+   * Comprueba que {@code deleteFavoritePromotion} elimina el favorito existente.
+   *
+   * <p>Entrada: usuario {@code 1}, promoción {@code 10}. Resultado esperado: se verifican {@code
+   * existsById} y {@code deleteById} con la clave compuesta.
+   */
   @Test
   @DisplayName("Test storage deleteFavoritePromotion Ok")
   void deleteFavoritePromotionOkTest() {
@@ -265,6 +330,12 @@ class FavoritePromotionStorageImplTest {
         .deleteById(new FavoritePromotionId(userIdInput, promotionIdInput));
   }
 
+  /**
+   * Verifica que eliminar un favorito de promoción inexistente lanza la excepción de dominio.
+   *
+   * <p>Entrada: usuario {@code 99}, promoción {@code 98}. Resultado esperado: {@link
+   * FavoritePromotionNotFoundException} con ambos identificadores en el mensaje y sin borrado.
+   */
   @Test
   @DisplayName("Test storage deleteFavoritePromotion Ko")
   void deleteFavoritePromotionKoTest() {

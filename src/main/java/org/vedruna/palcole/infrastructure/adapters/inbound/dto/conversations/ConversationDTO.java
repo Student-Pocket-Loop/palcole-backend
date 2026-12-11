@@ -4,6 +4,7 @@ import io.swagger.v3.oas.annotations.media.Schema;
 import java.time.LocalDateTime;
 import lombok.Data;
 
+/** DTO de salida que representa una conversación entre comprador y vendedor sobre un artículo. */
 @Schema(
     description =
         "Representación de una conversación entre comprador y vendedor sobre un artículo académico")

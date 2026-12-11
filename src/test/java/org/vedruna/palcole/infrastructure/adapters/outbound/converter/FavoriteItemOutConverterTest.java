@@ -20,11 +20,22 @@ import org.vedruna.palcole.domain.modelutils.PageModel;
 import org.vedruna.palcole.domain.modelutils.PageableModel;
 import org.vedruna.palcole.infrastructure.adapters.outbound.storage.entity.FavoriteItemEntity;
 
+/**
+ * Tests unitarios de {@link FavoriteItemOutConverter}, conversor de salida para artículos
+ * favoritos.
+ */
 class FavoriteItemOutConverterTest {
 
   private final FavoriteItemOutConverter favoriteItemOutConverter =
       Mappers.getMapper(FavoriteItemOutConverter.class);
 
+  /**
+   * Crea un artículo favorito de dominio para pruebas.
+   *
+   * @param userId identificador del usuario
+   * @param itemId identificador del artículo
+   * @return favorito de dominio configurado
+   */
   private FavoriteItem crearFavoriteItem(Integer userId, Integer itemId) {
     FavoriteItem o = new FavoriteItem();
     o.setUserId(userId);
@@ -32,6 +43,13 @@ class FavoriteItemOutConverterTest {
     return o;
   }
 
+  /**
+   * Crea una entidad de persistencia de artículo favorito para pruebas.
+   *
+   * @param userId identificador del usuario
+   * @param itemId identificador del artículo
+   * @return entidad de favorito configurada
+   */
   private FavoriteItemEntity crearFavoriteItemEntity(Integer userId, Integer itemId) {
     FavoriteItemEntity o = new FavoriteItemEntity();
     o.setUserId(userId);
@@ -39,6 +57,7 @@ class FavoriteItemOutConverterTest {
     return o;
   }
 
+  /** Comprueba que {@code toDomain} convierte correctamente una entidad de favorito a dominio. */
   @Test
   @DisplayName("Test converter toDomain Ok")
   void toDomainOkTest() {
@@ -60,6 +79,7 @@ class FavoriteItemOutConverterTest {
         });
   }
 
+  /** Comprueba que {@code toDomain} devuelve {@code null} cuando la entidad es nula. */
   @Test
   @DisplayName("Test converter toDomain Null")
   void toDomainNullTest() {
@@ -74,6 +94,7 @@ class FavoriteItemOutConverterTest {
     assertNull(res);
   }
 
+  /** Comprueba que {@code toEntity} convierte correctamente un favorito de dominio a entidad. */
   @Test
   @DisplayName("Test converter toEntity Ok")
   void toEntityOkTest() {
@@ -95,6 +116,7 @@ class FavoriteItemOutConverterTest {
         });
   }
 
+  /** Comprueba que {@code toEntity} devuelve {@code null} cuando el modelo de dominio es nulo. */
   @Test
   @DisplayName("Test converter toEntity Null")
   void toEntityNullTest() {
@@ -109,6 +131,7 @@ class FavoriteItemOutConverterTest {
     assertNull(res);
   }
 
+  /** Comprueba que {@code toPageable} convierte una paginación sin ordenación. */
   @Test
   @DisplayName("Test converter toPageable Unsorted Ok")
   void toPageableUnsortedOkTest() {
@@ -130,6 +153,7 @@ class FavoriteItemOutConverterTest {
         });
   }
 
+  /** Comprueba que {@code toPageable} convierte una paginación con ordenación ascendente. */
   @Test
   @DisplayName("Test converter toPageable Sorted ASC Ok")
   void toPageableSortedAscOkTest() {
@@ -151,6 +175,7 @@ class FavoriteItemOutConverterTest {
         });
   }
 
+  /** Comprueba que {@code toPageable} convierte una paginación con ordenación descendente. */
   @Test
   @DisplayName("Test converter toPageable Sorted DESC Ok")
   void toPageableSortedDescOkTest() {
@@ -172,6 +197,7 @@ class FavoriteItemOutConverterTest {
         });
   }
 
+  /** Comprueba que {@code toPageable} devuelve {@code null} cuando la entrada es nula. */
   @Test
   @DisplayName("Test converter toPageable Ko")
   void toPageableKoTest() {
@@ -184,6 +210,10 @@ class FavoriteItemOutConverterTest {
     assertEquals(PageRequest.of(0, 10, Sort.by("FORMATO_INVALIDO").ascending()), res);
   }
 
+  /**
+   * Comprueba que {@code toFavoriteItemPageModel} convierte una página de entidades a página de
+   * dominio.
+   */
   @Test
   @DisplayName("Test converter toFavoriteItemPageModel Ok")
   void toFavoriteItemPageModelOkTest() {
@@ -211,6 +241,9 @@ class FavoriteItemOutConverterTest {
         });
   }
 
+  /**
+   * Comprueba que {@code toFavoriteItemPageModel} devuelve {@code null} cuando la página es nula.
+   */
   @Test
   @DisplayName("Test converter toFavoriteItemPageModel Ko")
   void toFavoriteItemPageModelKoTest() {

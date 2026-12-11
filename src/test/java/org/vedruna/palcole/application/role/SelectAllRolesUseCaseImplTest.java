@@ -19,13 +19,28 @@ import org.vedruna.palcole.domain.modelutils.PageModel;
 import org.vedruna.palcole.domain.modelutils.PageableModel;
 import org.vedruna.palcole.domain.ports.outbound.RoleStorage;
 
+/**
+ * Tests unitarios de {@link SelectAllRolesUseCaseImpl}.
+ *
+ * <p>Cubren la consulta paginada de roles en la capa de aplicación, usando un mock del puerto de
+ * salida {@link RoleStorage}.
+ */
 @ExtendWith(MockitoExtension.class)
 class SelectAllRolesUseCaseImplTest {
 
+  /** Mock del puerto de salida de persistencia de roles. */
   @Mock private RoleStorage roleStorage;
 
+  /** Caso de uso bajo prueba, con el mock anterior inyectado. */
   @InjectMocks private SelectAllRolesUseCaseImpl selectAllRolesUseCaseImpl;
 
+  /**
+   * Crea un objeto {@link Role} de prueba con los datos indicados.
+   *
+   * @param roleId identificador del rol
+   * @param name nombre del rol
+   * @return instancia de {@link Role} construida
+   */
   private Role crearRole(Integer roleId, String name) {
     Role role = new Role();
     role.setRoleId(roleId);
@@ -33,6 +48,11 @@ class SelectAllRolesUseCaseImplTest {
     return role;
   }
 
+  /**
+   * Verifica que la consulta paginada devuelve la página de roles esperada.
+   *
+   * <p>Entrada: página 0, tamaño 10, sin ordenación. Se esperan 2 roles ("ADMIN" y "USER").
+   */
   @Test
   @DisplayName("Test caso de uso selectAllRoles Ok")
   void selectAllRolesOkTest() {
@@ -62,6 +82,12 @@ class SelectAllRolesUseCaseImplTest {
     verify(roleStorage).selectAllRoles(pageableInput);
   }
 
+  /**
+   * Verifica el caso de error cuando el parámetro de ordenación no es válido.
+   *
+   * <p>Entrada: propiedad de ordenación inexistente. El mock lanza {@link
+   * IllegalArgumentException}.
+   */
   @Test
   @DisplayName("Test caso de uso selectAllRoles Ko")
   void selectAllRolesKoTest() {

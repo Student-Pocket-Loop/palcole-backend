@@ -17,13 +17,28 @@ import org.vedruna.palcole.domain.exception.categories.CategoryNotFoundException
 import org.vedruna.palcole.domain.model.Category;
 import org.vedruna.palcole.domain.ports.outbound.CategoryStorage;
 
+/**
+ * Tests unitarios de {@link SelectCategoryByIdUseCaseImpl}.
+ *
+ * <p>Cubren la consulta de una categoría por identificador en la capa de aplicación, usando un mock
+ * del puerto de salida {@link CategoryStorage}.
+ */
 @ExtendWith(MockitoExtension.class)
 class SelectCategoryByIdUseCaseImplTest {
 
+  /** Mock del puerto de salida de persistencia de categorías. */
   @Mock private CategoryStorage categoryStorage;
 
+  /** Caso de uso bajo prueba, con el mock anterior inyectado. */
   @InjectMocks private SelectCategoryByIdUseCaseImpl selectCategoryByIdUseCaseImpl;
 
+  /**
+   * Crea una categoría de prueba con los valores indicados.
+   *
+   * @param categoryId identificador de la categoría
+   * @param name nombre de la categoría
+   * @return categoría con los datos proporcionados
+   */
   private Category crearCategory(Integer categoryId, String name) {
     Category o = new Category();
     o.setCategoryId(categoryId);
@@ -31,6 +46,12 @@ class SelectCategoryByIdUseCaseImplTest {
     return o;
   }
 
+  /**
+   * Verifica que se devuelve la categoría existente cuando el id es válido.
+   *
+   * <p>Entrada: id 1. El mock devuelve la categoría "Libros"; se comprueba que el resultado no es
+   * nulo y coincide con la almacenada.
+   */
   @Test
   @DisplayName("Test caso de uso selectCategoryById Ok")
   void selectCategoryByIdOkTest() {
@@ -56,6 +77,12 @@ class SelectCategoryByIdUseCaseImplTest {
     verify(categoryStorage).findCategoryById(categoryIdInput);
   }
 
+  /**
+   * Verifica el caso de error cuando la categoría no existe.
+   *
+   * <p>Entrada: id 99. El mock lanza {@link CategoryNotFoundException} y se comprueba que el
+   * mensaje es "No se encuentra la categoría con id: 99".
+   */
   @Test
   @DisplayName("Test caso de uso selectCategoryById Ko")
   void selectCategoryByIdKoTest() {

@@ -35,6 +35,7 @@ import org.vedruna.palcole.infrastructure.adapters.outbound.storage.repository.M
 import org.vedruna.palcole.infrastructure.adapters.outbound.storage.repository.ReviewRepository;
 import org.vedruna.palcole.persistance.model.UserEntity;
 
+/** Tests unitarios de {@link ReviewStorageImpl}, adaptador de persistencia de reseñas. */
 @ExtendWith(MockitoExtension.class)
 class ReviewStorageImplTest {
 
@@ -51,12 +52,24 @@ class ReviewStorageImplTest {
 
   @InjectMocks private ReviewStorageImpl reviewStorage;
 
+  /**
+   * Crea una entidad de usuario con el identificador indicado.
+   *
+   * @param userId identificador del usuario
+   * @return entidad de usuario para pruebas
+   */
   private UserEntity createUser(Integer userId) {
     UserEntity user = new UserEntity();
     user.setUserId(userId);
     return user;
   }
 
+  /**
+   * Crea una entidad de transacción con el estado indicado.
+   *
+   * @param status estado de la transacción
+   * @return entidad de transacción para pruebas
+   */
   private MarketplaceTransactionEntity createTransaction(MarketplaceTransactionStatus status) {
     MarketplaceTransactionEntity transaction = new MarketplaceTransactionEntity();
     transaction.setTransactionId(TRANSACTION_ID);
@@ -66,6 +79,13 @@ class ReviewStorageImplTest {
     return transaction;
   }
 
+  /**
+   * Crea una reseña de dominio entre autor y destinatario.
+   *
+   * @param reviewerId identificador del autor de la reseña
+   * @param revieweeId identificador del usuario reseñado
+   * @return reseña de dominio para pruebas
+   */
   private Review createReview(Integer reviewerId, Integer revieweeId) {
     Review review = new Review();
     review.setTransactionId(TRANSACTION_ID);
@@ -76,6 +96,12 @@ class ReviewStorageImplTest {
     return review;
   }
 
+  /**
+   * Configura los mocks necesarios para simular la creación de una reseña válida.
+   *
+   * @param transaction transacción asociada
+   * @param expected reseña esperada tras el mapeo
+   */
   private void setUpNewReview(MarketplaceTransactionEntity transaction, Review expected) {
     when(marketplaceTransactionRepository.findByTransactionId(TRANSACTION_ID))
         .thenReturn(Optional.of(transaction));
@@ -87,6 +113,7 @@ class ReviewStorageImplTest {
     when(reviewOutConverter.toDomain(any(ReviewEntity.class))).thenReturn(expected);
   }
 
+  /** Comprueba que {@code selectAllReviews} utiliza el conversor de paginación y el repositorio. */
   @Test
   void selectAllReviewsUsesPaginationConverterAndRepository() {
     PageableModel pageableModel = new PageableModel(0, 10, "createdAt: DESC");
@@ -102,6 +129,7 @@ class ReviewStorageImplTest {
     verify(reviewRepository).findAll(pageable);
   }
 
+  /** Comprueba que {@code findReviewById} devuelve la reseña mapeada cuando existe. */
   @Test
   void findReviewByIdReturnsMappedReview() {
     ReviewEntity entity = new ReviewEntity();
@@ -113,6 +141,9 @@ class ReviewStorageImplTest {
     assertEquals(expected, reviewStorage.findReviewById(REVIEW_ID));
   }
 
+  /**
+   * Comprueba que {@code findReviewById} lanza {@link ReviewNotFoundException} cuando no existe.
+   */
   @Test
   void findReviewByIdThrowsWhenMissing() {
     when(reviewRepository.findById(REVIEW_ID)).thenReturn(Optional.empty());
@@ -120,6 +151,7 @@ class ReviewStorageImplTest {
     assertThrows(ReviewNotFoundException.class, () -> reviewStorage.findReviewById(REVIEW_ID));
   }
 
+  /** Comprueba que el comprador puede reseñar al vendedor tras completarse la transacción. */
   @Test
   void buyerCanReviewSellerAfterCompletedTransaction() {
     MarketplaceTransactionEntity transaction =
@@ -139,6 +171,7 @@ class ReviewStorageImplTest {
     assertEquals("Buena experiencia", captor.getValue().getComment());
   }
 
+  /** Comprueba que el vendedor puede reseñar al comprador tras completarse la transacción. */
   @Test
   void sellerCanReviewBuyerAfterCompletedTransaction() {
     MarketplaceTransactionEntity transaction =
@@ -155,6 +188,7 @@ class ReviewStorageImplTest {
     assertEquals(BUYER_ID, captor.getValue().getReviewee().getUserId());
   }
 
+  /** Comprueba que no se permiten reseñas sobre transacciones que no están completadas. */
   @Test
   void reviewRejectsTransactionsThatAreNotCompleted() {
     when(marketplaceTransactionRepository.findByTransactionId(TRANSACTION_ID))
@@ -169,6 +203,7 @@ class ReviewStorageImplTest {
     verify(reviewRepository, never()).save(any());
   }
 
+  /** Comprueba que no se permiten reseñas duplicadas del mismo participante en una transacción. */
   @Test
   void reviewRejectsDuplicateBySameParticipant() {
     when(marketplaceTransactionRepository.findByTransactionId(TRANSACTION_ID))
@@ -184,6 +219,7 @@ class ReviewStorageImplTest {
     verify(reviewRepository, never()).save(any());
   }
 
+  /** Comprueba que se deniega el acceso a usuarios ajenos a la transacción. */
   @Test
   void reviewRejectsUsersOutsideTransaction() {
     when(marketplaceTransactionRepository.findByTransactionId(TRANSACTION_ID))
@@ -198,6 +234,10 @@ class ReviewStorageImplTest {
     verify(reviewRepository, never()).save(any());
   }
 
+  /**
+   * Comprueba que se lanza {@link MarketplaceTransactionNotFoundException} si la transacción no
+   * existe.
+   */
   @Test
   void reviewRejectsUnknownTransaction() {
     when(marketplaceTransactionRepository.findByTransactionId(TRANSACTION_ID))
@@ -208,6 +248,10 @@ class ReviewStorageImplTest {
         () -> reviewStorage.createReview(TRANSACTION_ID, 5, "Comentario", BUYER_ID));
   }
 
+  /**
+   * Comprueba que {@code findReviewsForUser} mapea las reseñas activas y devuelve lista vacía si no
+   * hay resultados.
+   */
   @Test
   void findReviewsForUserMapsResultsAndEmptyList() {
     ReviewEntity firstEntity = new ReviewEntity();
@@ -230,6 +274,9 @@ class ReviewStorageImplTest {
     assertEquals(List.of(), reviewStorage.findReviewsForUser(BUYER_ID));
   }
 
+  /**
+   * Comprueba que {@code deleteReview} realiza un borrado lógico asignando la fecha de eliminación.
+   */
   @Test
   void deleteReviewSetsDeletionTimestampWithoutRemovingRecord() {
     ReviewEntity entity = new ReviewEntity();
@@ -244,6 +291,10 @@ class ReviewStorageImplTest {
     verify(reviewRepository, never()).delete(any(ReviewEntity.class));
   }
 
+  /**
+   * Comprueba que volver a borrar una reseña ya eliminada no modifica su fecha ni vuelve a
+   * persistirla.
+   */
   @Test
   void deletingReviewAgainDoesNotChangeTimestampOrPersistAgain() {
     ReviewEntity entity = new ReviewEntity();
@@ -258,6 +309,10 @@ class ReviewStorageImplTest {
     verify(reviewRepository, never()).save(any(ReviewEntity.class));
   }
 
+  /**
+   * Comprueba que {@code deleteReview} lanza {@link ReviewNotFoundException} si la reseña no
+   * existe.
+   */
   @Test
   void deleteReviewThrowsWhenMissing() {
     when(reviewRepository.findById(REVIEW_ID)).thenReturn(Optional.empty());

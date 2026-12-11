@@ -5,6 +5,7 @@ import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 import lombok.Data;
 
+/** DTO de entrada con los datos necesarios para enviar un nuevo mensaje en una conversación. */
 @Schema(description = "Datos requeridos para enviar un nuevo mensaje en una conversación")
 @Data
 public class InsertMessageDTO {

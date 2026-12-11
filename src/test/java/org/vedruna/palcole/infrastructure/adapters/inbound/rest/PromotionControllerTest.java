@@ -42,6 +42,7 @@ import org.vedruna.palcole.infrastructure.adapters.inbound.converter.PromotionIn
 import org.vedruna.palcole.infrastructure.adapters.inbound.dto.promotions.InsertPromotionDTO;
 import org.vedruna.palcole.infrastructure.adapters.inbound.dto.promotions.PromotionDTO;
 
+/** Tests unitarios de {@link PromotionController}, controlador REST para promociones. */
 @ExtendWith(MockitoExtension.class)
 class PromotionControllerTest {
 
@@ -59,6 +60,13 @@ class PromotionControllerTest {
 
   @InjectMocks private PromotionController promotionController;
 
+  /**
+   * Crea una promoción de dominio para pruebas.
+   *
+   * @param promotionId identificador de la promoción
+   * @param title título de la promoción
+   * @return promoción de dominio configurada
+   */
   private Promotion crearPromotion(Integer promotionId, String title) {
     Promotion o = new Promotion();
     o.setPromotionId(promotionId);
@@ -74,6 +82,13 @@ class PromotionControllerTest {
     return o;
   }
 
+  /**
+   * Crea un DTO de promoción para pruebas.
+   *
+   * @param promotionId identificador de la promoción
+   * @param title título de la promoción
+   * @return DTO de promoción configurado
+   */
   private PromotionDTO crearPromotionDTO(Integer promotionId, String title) {
     PromotionDTO o = new PromotionDTO();
     o.setPromotionId(promotionId);
@@ -89,6 +104,12 @@ class PromotionControllerTest {
     return o;
   }
 
+  /**
+   * Crea un DTO de alta de promoción para pruebas.
+   *
+   * @param title título de la promoción
+   * @return DTO de inserción configurado
+   */
   private InsertPromotionDTO crearInsertPromotionDTO(String title) {
     InsertPromotionDTO o = new InsertPromotionDTO();
     o.setCategoryId(1);
@@ -103,6 +124,7 @@ class PromotionControllerTest {
     return o;
   }
 
+  /** Comprueba que {@code getAll} devuelve la página de promociones correctamente. */
   @Test
   @DisplayName("Test controlador getAll Ok")
   void getAllOkTest() {
@@ -160,6 +182,7 @@ class PromotionControllerTest {
         });
   }
 
+  /** Comprueba que {@code getAll} propaga la excepción ante una ordenación inválida. */
   @Test
   @DisplayName("Test controlador getAll Ko")
   void getAllKoTest() {
@@ -185,6 +208,7 @@ class PromotionControllerTest {
     verify(promotionInConverter, never()).toPromotionsPage(any(), any());
   }
 
+  /** Comprueba que {@code insertIntoPromotion} crea una promoción y devuelve HTTP 201. */
   @Test
   @DisplayName("Test controlador insertIntoPromotion Ok")
   void insertIntoPromotionOkTest() {
@@ -222,6 +246,7 @@ class PromotionControllerTest {
         });
   }
 
+  /** Comprueba que {@code insertIntoPromotion} propaga la excepción cuando falla la creación. */
   @Test
   @DisplayName("Test controlador insertIntoPromotion Ko")
   void insertIntoPromotionKoTest() {
@@ -247,6 +272,7 @@ class PromotionControllerTest {
     verify(promotionInConverter, never()).toDto(any(Promotion.class));
   }
 
+  /** Comprueba que {@code getPromotionById} devuelve la promoción solicitada cuando existe. */
   @Test
   @DisplayName("Test controlador getPromotionById Ok")
   void getPromotionByIdOkTest() {
@@ -279,6 +305,7 @@ class PromotionControllerTest {
         });
   }
 
+  /** Comprueba que {@code getPromotionById} propaga la excepción cuando la promoción no existe. */
   @Test
   @DisplayName("Test controlador getPromotionById Ko")
   void getPromotionByIdKoTest() {
@@ -300,6 +327,7 @@ class PromotionControllerTest {
     verify(promotionInConverter, never()).toDto(any(Promotion.class));
   }
 
+  /** Comprueba que {@code updatePromotion} actualiza la promoción y devuelve el DTO resultante. */
   @Test
   @DisplayName("Test controlador updatePromotion Ok")
   void updatePromotionOkTest() {
@@ -338,6 +366,7 @@ class PromotionControllerTest {
         });
   }
 
+  /** Comprueba que {@code updatePromotion} propaga la excepción cuando falla la actualización. */
   @Test
   @DisplayName("Test controlador updatePromotion Ko")
   void updatePromotionKoTest() {
@@ -364,6 +393,7 @@ class PromotionControllerTest {
     verify(promotionInConverter, never()).toDto(any(Promotion.class));
   }
 
+  /** Comprueba que {@code deletePromotion} elimina la promoción y devuelve HTTP 204. */
   @Test
   @DisplayName("Test controlador deletePromotion Ok")
   void deletePromotionOkTest() {
@@ -391,6 +421,7 @@ class PromotionControllerTest {
     verify(deletePromotionUseCase).deletePromotion(promotionIdInput);
   }
 
+  /** Comprueba que {@code deletePromotion} propaga la excepción cuando la promoción no existe. */
   @Test
   @DisplayName("Test controlador deletePromotion Ko")
   void deletePromotionKoTest() {

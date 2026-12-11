@@ -8,6 +8,13 @@ import lombok.Builder;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 
+/**
+ * DTO de entrada con los datos necesarios para registrar una nueva cuenta de usuario.
+ *
+ * <p>Los campos {@code username} y {@code password} son obligatorios y el correo electrónico debe
+ * tener un formato válido. Lombok proporciona constructor sin argumentos, constructor completo,
+ * builder, getters y setters.
+ */
 @Schema(description = "Datos necesarios para registrar una nueva cuenta de usuario")
 @Data
 @Builder
@@ -15,6 +22,7 @@ import lombok.NoArgsConstructor;
 @NoArgsConstructor
 public class RegisterRequestDto {
 
+  /** Nombre de usuario único para iniciar sesión. */
   @Schema(
       description = "Nombre de usuario único para iniciar sesión",
       example = "nuevo.usuario",
@@ -22,6 +30,7 @@ public class RegisterRequestDto {
   @NotBlank
   String username;
 
+  /** Contraseña segura para la cuenta; se almacenará codificada con BCrypt. */
   @Schema(
       description = "Contraseña segura para la cuenta",
       example = "Password123!",
@@ -29,6 +38,7 @@ public class RegisterRequestDto {
   @NotBlank
   String password;
 
+  /** Correo electrónico válido del usuario. */
   @Schema(
       description = "Correo electrónico válido del usuario",
       example = "nuevo.usuario@vedruna.es")

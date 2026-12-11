@@ -4,6 +4,7 @@ import io.swagger.v3.oas.annotations.media.Schema;
 import jakarta.validation.constraints.NotNull;
 import lombok.Data;
 
+/** DTO de entrada con los datos necesarios para marcar una promoción como favorita. */
 @Schema(description = "Datos requeridos para marcar una promoción como favorita")
 @Data
 public class InsertFavoritePromotionDTO {

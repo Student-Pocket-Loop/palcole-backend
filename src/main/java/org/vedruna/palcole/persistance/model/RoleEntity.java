@@ -10,6 +10,7 @@ import jakarta.persistence.Table;
 import java.util.List;
 import lombok.Data;
 
+/** Entidad JPA que representa un rol de usuario en la tabla {@code roles}. */
 @Data
 @Entity
 @Table(name = "roles")

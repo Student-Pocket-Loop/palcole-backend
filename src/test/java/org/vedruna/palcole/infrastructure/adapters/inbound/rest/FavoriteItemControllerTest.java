@@ -38,6 +38,7 @@ import org.vedruna.palcole.infrastructure.adapters.inbound.converter.FavoriteIte
 import org.vedruna.palcole.infrastructure.adapters.inbound.dto.favouriteitem.FavoriteItemDTO;
 import org.vedruna.palcole.infrastructure.adapters.inbound.dto.favouriteitem.InsertFavoriteItemDTO;
 
+/** Tests unitarios de {@link FavoriteItemController}, controlador REST para artículos favoritos. */
 @ExtendWith(MockitoExtension.class)
 class FavoriteItemControllerTest {
 
@@ -53,6 +54,13 @@ class FavoriteItemControllerTest {
 
   @InjectMocks private FavoriteItemController favoriteItemController;
 
+  /**
+   * Crea un artículo favorito de dominio para pruebas.
+   *
+   * @param userId identificador del usuario
+   * @param itemId identificador del artículo
+   * @return favorito de dominio configurado
+   */
   private FavoriteItem crearFavoriteItem(Integer userId, Integer itemId) {
     FavoriteItem o = new FavoriteItem();
     o.setUserId(userId);
@@ -60,6 +68,13 @@ class FavoriteItemControllerTest {
     return o;
   }
 
+  /**
+   * Crea un DTO de artículo favorito para pruebas.
+   *
+   * @param userId identificador del usuario
+   * @param itemId identificador del artículo
+   * @return DTO de favorito configurado
+   */
   private FavoriteItemDTO crearFavoriteItemDTO(Integer userId, Integer itemId) {
     FavoriteItemDTO o = new FavoriteItemDTO();
     o.setUserId(userId);
@@ -67,6 +82,13 @@ class FavoriteItemControllerTest {
     return o;
   }
 
+  /**
+   * Crea un DTO de alta de artículo favorito para pruebas.
+   *
+   * @param userId identificador del usuario
+   * @param itemId identificador del artículo
+   * @return DTO de inserción configurado
+   */
   private InsertFavoriteItemDTO crearInsertFavoriteItemDTO(Integer userId, Integer itemId) {
     InsertFavoriteItemDTO o = new InsertFavoriteItemDTO();
     o.setUserId(userId);
@@ -74,6 +96,7 @@ class FavoriteItemControllerTest {
     return o;
   }
 
+  /** Comprueba que {@code getAll} devuelve la página de artículos favoritos correctamente. */
   @Test
   @DisplayName("Test controlador getAll Ok")
   void getAllOkTest() {
@@ -129,6 +152,7 @@ class FavoriteItemControllerTest {
         });
   }
 
+  /** Comprueba que {@code getAll} propaga la excepción ante una ordenación inválida. */
   @Test
   @DisplayName("Test controlador getAll Ko")
   void getAllKoTest() {
@@ -153,6 +177,7 @@ class FavoriteItemControllerTest {
     verify(favoriteItemInConverter, never()).toFavoriteItemsPage(any(), any());
   }
 
+  /** Comprueba que {@code insertIntoFavoriteItem} registra un favorito y devuelve HTTP 201. */
   @Test
   @DisplayName("Test controlador insertIntoFavoriteItem Ok")
   void insertIntoFavoriteItemOkTest() {
@@ -191,6 +216,7 @@ class FavoriteItemControllerTest {
         });
   }
 
+  /** Comprueba que {@code insertIntoFavoriteItem} propaga la excepción cuando falla el registro. */
   @Test
   @DisplayName("Test controlador insertIntoFavoriteItem Ko")
   void insertIntoFavoriteItemKoTest() {
@@ -216,6 +242,7 @@ class FavoriteItemControllerTest {
     verify(favoriteItemInConverter, never()).toDto(any(FavoriteItem.class));
   }
 
+  /** Comprueba que {@code getFavoriteItemById} devuelve el favorito solicitado cuando existe. */
   @Test
   @DisplayName("Test controlador getFavoriteItemById Ok")
   void getFavoriteItemByIdOkTest() {
@@ -250,6 +277,9 @@ class FavoriteItemControllerTest {
         });
   }
 
+  /**
+   * Comprueba que {@code getFavoriteItemById} propaga la excepción cuando el favorito no existe.
+   */
   @Test
   @DisplayName("Test controlador getFavoriteItemById Ko")
   void getFavoriteItemByIdKoTest() {
@@ -273,6 +303,7 @@ class FavoriteItemControllerTest {
     verify(favoriteItemInConverter, never()).toDto(any(FavoriteItem.class));
   }
 
+  /** Comprueba que {@code deleteFavoriteItem} elimina el favorito y devuelve HTTP 204. */
   @Test
   @DisplayName("Test controlador deleteFavoriteItem Ok")
   void deleteFavoriteItemOkTest() {
@@ -301,6 +332,7 @@ class FavoriteItemControllerTest {
     verify(deleteFavoriteItemUseCase).deleteFavoriteItem(userIdInput, itemIdInput);
   }
 
+  /** Comprueba que {@code deleteFavoriteItem} propaga la excepción cuando el favorito no existe. */
   @Test
   @DisplayName("Test controlador deleteFavoriteItem Ko")
   void deleteFavoriteItemKoTest() {

@@ -50,6 +50,14 @@ import org.vedruna.palcole.infrastructure.adapters.inbound.dto.academicItems.Ins
 import org.vedruna.palcole.infrastructure.adapters.inbound.dto.academicItems.UpdateAcademicItemDTO;
 import org.vedruna.palcole.persistance.model.UserEntity;
 
+/**
+ * Controlador REST para la gestión de artículos académicos.
+ *
+ * <p>Adaptador de entrada de la arquitectura hexagonal que expone los endpoints bajo {@code
+ * /api/v1/academic-items} para listar, explorar, publicar (con o sin imágenes), consultar,
+ * actualizar y eliminar artículos académicos. Delega la lógica de negocio en los casos de uso del
+ * dominio y realiza la conversión mediante {@link AcademicItemInConverter}.
+ */
 @Tag(
     name = "Academic Items",
     description = "Gestión de artículos académicos (libros, material escolar, apuntes, etc.)")
@@ -70,6 +78,13 @@ public class AcademicItemController {
   private final AcademicItemInConverter academicItemInConverter;
   private final AcademicItemImageUploadConverter academicItemImageUploadConverter;
 
+  /**
+   * Lista de forma paginada todos los artículos académicos aplicando filtros opcionales.
+   *
+   * @param pageable configuración de paginación y ordenación
+   * @param searchCriteria criterios opcionales de filtrado por precio, estado o categoría
+   * @return respuesta 200 con la página de {@link AcademicItemDTO}
+   */
   @Operation(
       summary = "Listar todos los artículos académicos (paginado)",
       description =
@@ -96,6 +111,17 @@ public class AcademicItemController {
             pageableModel));
   }
 
+  /**
+   * Explora de forma paginada los artículos académicos disponibles en el catálogo.
+   *
+   * <p>Fuerza el estado {@code DISPONIBLE} y, si existe un usuario autenticado, excluye sus propios
+   * artículos publicados.
+   *
+   * @param pageable configuración de paginación y ordenación
+   * @param searchCriteria criterios opcionales de filtrado por precio o categoría
+   * @param currentUser usuario autenticado opcional obtenido del contexto de seguridad
+   * @return respuesta 200 con la página de {@link AcademicItemDTO} disponibles
+   */
   @Operation(
       summary = "Explorar artículos académicos disponibles (paginado)",
       description =
@@ -126,6 +152,12 @@ public class AcademicItemController {
             pageableModel));
   }
 
+  /**
+   * Publica un nuevo artículo académico a partir de un cuerpo JSON.
+   *
+   * @param insertAcademicItemDTO datos validados del nuevo artículo académico
+   * @return respuesta 201 con el {@link AcademicItemDTO} creado
+   */
   @Operation(
       summary = "Publicar un nuevo artículo académico",
       description =
@@ -257,6 +289,14 @@ public class AcademicItemController {
                     academicItemInConverter.toDomainInsert(insertAcademicItemDTO))));
   }
 
+  /**
+   * Publica un nuevo artículo académico junto con hasta cinco imágenes en formato multipart.
+   *
+   * @param insertAcademicItemDTO datos validados del artículo en la parte {@code item}
+   * @param images lista opcional de hasta cinco archivos de imagen en la parte {@code images}
+   * @return respuesta 201 con el {@link AcademicItemDTO} creado y sus imágenes asociadas
+   * @throws IllegalArgumentException si se adjuntan más de 5 imágenes
+   */
   @Operation(
       summary = "Publicar un artículo con imágenes",
       description =
@@ -281,6 +321,12 @@ public class AcademicItemController {
                     academicItemInConverter.toDomainInsert(insertAcademicItemDTO), imageUploads)));
   }
 
+  /**
+   * Recupera un artículo académico por su identificador único.
+   *
+   * @param itemId identificador del artículo académico
+   * @return respuesta 200 con el {@link AcademicItemDTO} encontrado
+   */
   @Operation(
       summary = "Obtener un artículo académico por su ID",
       description =
@@ -336,6 +382,13 @@ public class AcademicItemController {
             selectAcademicItemByIdUseCase.selectAcademicItemById(itemId)));
   }
 
+  /**
+   * Actualiza los datos de un artículo académico existente.
+   *
+   * @param itemId identificador del artículo académico a modificar
+   * @param updateAcademicItemDTO datos validados con los campos actualizados
+   * @return respuesta 200 con el {@link AcademicItemDTO} actualizado
+   */
   @Operation(
       summary = "Actualizar un artículo académico",
       description =
@@ -427,6 +480,12 @@ public class AcademicItemController {
                 itemId, academicItemInConverter.toDomainUpdate(updateAcademicItemDTO))));
   }
 
+  /**
+   * Elimina permanentemente un artículo académico y sus imágenes asociadas.
+   *
+   * @param itemId identificador del artículo académico a eliminar
+   * @return respuesta 204 sin contenido
+   */
   @Operation(
       summary = "Eliminar un artículo académico",
       description =

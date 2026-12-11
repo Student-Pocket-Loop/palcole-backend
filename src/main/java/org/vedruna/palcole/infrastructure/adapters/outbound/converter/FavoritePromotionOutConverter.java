@@ -10,12 +10,28 @@ import org.vedruna.palcole.domain.modelutils.PageableModel;
 import org.vedruna.palcole.infrastructure.adapters.outbound.storage.entity.FavoritePromotionEntity;
 import org.vedruna.palcole.infrastructure.adapters.util.PageableUtils;
 
+/**
+ * Conversor MapStruct entre {@link FavoritePromotionEntity} y el modelo de dominio {@link
+ * FavoritePromotion}.
+ */
 @Mapper(componentModel = "spring")
 public interface FavoritePromotionOutConverter {
 
+  /**
+   * Convierte una entidad de promoción favorita en su modelo de dominio.
+   *
+   * @param favoritePromotionEntity entidad JPA de la promoción favorita.
+   * @return modelo de dominio {@link FavoritePromotion}.
+   */
   @Mapping(target = "favoriteId", ignore = true)
   FavoritePromotion toDomain(FavoritePromotionEntity favoritePromotionEntity);
 
+  /**
+   * Convierte un modelo de dominio de promoción favorita en su entidad JPA.
+   *
+   * @param favoritePromotion modelo de dominio de la promoción favorita.
+   * @return entidad JPA {@link FavoritePromotionEntity}.
+   */
   FavoritePromotionEntity toEntity(FavoritePromotion favoritePromotion);
 
   /** Convierte el modelo de paginación del dominio al objeto Pageable de Spring Data. */

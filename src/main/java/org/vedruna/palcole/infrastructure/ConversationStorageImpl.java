@@ -19,15 +19,36 @@ import org.vedruna.palcole.infrastructure.adapters.outbound.storage.repository.C
 import org.vedruna.palcole.persistance.model.UserEntity;
 import org.vedruna.palcole.persistance.repository.UserRepository;
 
+/**
+ * Adaptador de salida de las conversaciones. Implementa el puerto {@link ConversationStorage} sobre
+ * el repositorio JPA {@link ConversationRepository}, el repositorio de artículos académicos y el
+ * repositorio de usuarios.
+ *
+ * <p>Al crear una conversación resuelve el artículo y el comprador a partir de sus identificadores,
+ * de forma que la entidad queda correctamente enlazada antes de persistirse.
+ */
 @Component
 @AllArgsConstructor
 public class ConversationStorageImpl implements ConversationStorage {
 
+  /** Repositorio JPA de conversaciones. */
   private final ConversationRepository conversationRepository;
+
+  /** Conversor entre entidades de conversación y modelos de dominio. */
   private final ConversationOutConverter conversationOutConverter;
+
+  /** Repositorio JPA de usuarios, usado para resolver el comprador. */
   private final UserRepository userRepository;
+
+  /** Repositorio JPA de artículos académicos. */
   private final AcademicItemRepository academicItemRepository;
 
+  /**
+   * Recupera todas las conversaciones de forma paginada.
+   *
+   * @param pageableModel página y orden solicitados por la capa de dominio
+   * @return página de conversaciones de dominio con sus metadatos de paginación
+   */
   @Override
   public PageModel<Conversation> selectAllConversations(PageableModel pageableModel) {
     Pageable pageable = conversationOutConverter.toPageable(pageableModel);
@@ -35,6 +56,13 @@ public class ConversationStorageImpl implements ConversationStorage {
     return conversationOutConverter.toConversationPageModel(conversationPage);
   }
 
+  /**
+   * Busca una conversación por su identificador.
+   *
+   * @param conversationId identificador de la conversación
+   * @return la conversación de dominio encontrada
+   * @throws ConversationNotFoundException si no existe ninguna conversación con ese identificador
+   */
   @Override
   public Conversation findConversationById(Integer conversationId) {
     ConversationEntity conversationEntity =
@@ -44,6 +72,14 @@ public class ConversationStorageImpl implements ConversationStorage {
     return conversationOutConverter.toDomain(conversationEntity);
   }
 
+  /**
+   * Crea una conversación nueva resolviendo el artículo y el comprador.
+   *
+   * @param newConversation datos de dominio de la conversación a crear
+   * @return la conversación persistida convertida a dominio
+   * @throws AcademicItemNotFoundException si el artículo indicado no existe
+   * @throws UserNotFoundException si el comprador no existe
+   */
   @Override
   public Conversation insertConversation(Conversation newConversation) {
     ConversationEntity conversationEntity = conversationOutConverter.toEntity(newConversation);
@@ -64,6 +100,13 @@ public class ConversationStorageImpl implements ConversationStorage {
     return conversationOutConverter.toDomain(conversationRepository.save(conversationEntity));
   }
 
+  /**
+   * Elimina una conversación existente. Los mensajes asociados se borran en cascada por la base de
+   * datos.
+   *
+   * @param conversationId identificador de la conversación a eliminar
+   * @throws ConversationNotFoundException si no existe ninguna conversación con ese identificador
+   */
   @Override
   public void deleteConversation(Integer conversationId) {
     if (!conversationRepository.existsById(conversationId)) {

@@ -8,6 +8,7 @@ import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Size;
 import lombok.Data;
 
+/** DTO de entrada con la puntuación y comentario para valorar un pedido entregado. */
 @Schema(description = "Valoración de un pedido entregado")
 @Data
 public class CreateReviewDTO {

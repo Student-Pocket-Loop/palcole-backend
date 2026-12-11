@@ -38,6 +38,10 @@ import org.vedruna.palcole.infrastructure.adapters.outbound.storage.repository.M
 import org.vedruna.palcole.persistance.model.UserEntity;
 import org.vedruna.palcole.persistance.repository.UserRepository;
 
+/**
+ * Tests unitarios de {@link MarketplaceTransactionStorageImpl}, adaptador de persistencia de
+ * transacciones del mercado.
+ */
 @ExtendWith(MockitoExtension.class)
 class MarketplaceTransactionStorageImplTest {
 
@@ -58,12 +62,25 @@ class MarketplaceTransactionStorageImplTest {
 
   @InjectMocks private MarketplaceTransactionStorageImpl marketplaceTransactionStorage;
 
+  /**
+   * Crea una entidad de usuario con el identificador indicado.
+   *
+   * @param userId identificador del usuario
+   * @return entidad de usuario para pruebas
+   */
   private UserEntity createUser(Integer userId) {
     UserEntity user = new UserEntity();
     user.setUserId(userId);
     return user;
   }
 
+  /**
+   * Crea una entidad de artículo académico con estado de venta y tipo de anuncio indicados.
+   *
+   * @param saleStatus estado de venta del artículo
+   * @param listingType tipo de anuncio
+   * @return entidad de artículo para pruebas
+   */
   private AcademicItemEntity createItem(SaleStatus saleStatus, ListingType listingType) {
     AcademicItemEntity item = new AcademicItemEntity();
     item.setItemId(ITEM_ID);
@@ -74,6 +91,12 @@ class MarketplaceTransactionStorageImplTest {
     return item;
   }
 
+  /**
+   * Crea un modelo de dominio de transacción del mercado para pruebas.
+   *
+   * @param status estado de la transacción
+   * @return transacción de dominio configurada
+   */
   private MarketplaceTransaction createTransaction(
       MarketplaceTransactionStatus status, LocalDateTime completedAt, LocalDateTime cancelledAt) {
     MarketplaceTransaction transaction = new MarketplaceTransaction();
@@ -89,6 +112,12 @@ class MarketplaceTransactionStorageImplTest {
     return transaction;
   }
 
+  /**
+   * Crea una entidad de persistencia de transacción del mercado para pruebas.
+   *
+   * @param status estado de la transacción
+   * @return entidad de transacción configurada
+   */
   private MarketplaceTransactionEntity createTransactionEntity(
       MarketplaceTransactionStatus status, AcademicItemEntity item) {
     MarketplaceTransactionEntity transaction = new MarketplaceTransactionEntity();
@@ -102,6 +131,11 @@ class MarketplaceTransactionStorageImplTest {
     return transaction;
   }
 
+  /**
+   * Configura los mocks necesarios para simular la reserva de un artículo.
+   *
+   * @param item entidad del artículo a reservar
+   */
   private void setUpReservation(AcademicItemEntity item) {
     when(academicItemRepository.findAcademicItemForUpdateByItemId(ITEM_ID))
         .thenReturn(Optional.of(item));
@@ -112,6 +146,7 @@ class MarketplaceTransactionStorageImplTest {
         .thenReturn(createTransaction(MarketplaceTransactionStatus.RESERVADO, null, null));
   }
 
+  /** Comprueba que {@code selectAllMarketplaceTransactions} usa la paginación y el conversor. */
   @Test
   void selectAllMarketplaceTransactionsUsesPageAndConverter() {
     PageableModel pageableModel = new PageableModel(0, 10, "createdAt,desc");
@@ -141,6 +176,7 @@ class MarketplaceTransactionStorageImplTest {
     verify(marketplaceTransactionRepository).findAll(pageable);
   }
 
+  /** Comprueba que {@code findMarketplaceTransactionById} devuelve el modelo de dominio mapeado. */
   @Test
   void findMarketplaceTransactionByIdReturnsDomainModel() {
     MarketplaceTransactionEntity entity =
@@ -156,6 +192,10 @@ class MarketplaceTransactionStorageImplTest {
         expected, marketplaceTransactionStorage.findMarketplaceTransactionById(TRANSACTION_ID));
   }
 
+  /**
+   * Comprueba que {@code findMarketplaceTransactionById} lanza excepción cuando la transacción no
+   * existe.
+   */
   @Test
   void findMarketplaceTransactionByIdThrowsWhenMissing() {
     when(marketplaceTransactionRepository.findById(TRANSACTION_ID)).thenReturn(Optional.empty());
@@ -165,6 +205,7 @@ class MarketplaceTransactionStorageImplTest {
         () -> marketplaceTransactionStorage.findMarketplaceTransactionById(TRANSACTION_ID));
   }
 
+  /** Comprueba que {@code findCompletedPurchases} filtra por comprador y estado completado. */
   @Test
   void findCompletedPurchasesFiltersByBuyerAndCompletedStatus() {
     MarketplaceTransactionEntity entity =
@@ -185,6 +226,7 @@ class MarketplaceTransactionStorageImplTest {
         .findAllByBuyer_UserIdAndStatus(BUYER_ID, MarketplaceTransactionStatus.COMPLETADO, sort);
   }
 
+  /** Comprueba que {@code findCompletedSales} filtra por vendedor y estado completado. */
   @Test
   void findCompletedSalesFiltersBySellerAndCompletedStatus() {
     MarketplaceTransactionEntity entity =
@@ -205,6 +247,9 @@ class MarketplaceTransactionStorageImplTest {
         .findAllBySeller_UserIdAndStatus(SELLER_ID, MarketplaceTransactionStatus.COMPLETADO, sort);
   }
 
+  /**
+   * Comprueba que {@code reserveItem} bloquea y actualiza el artículo y persiste la transacción.
+   */
   @Test
   void reserveItemLocksAndUpdatesListingAndPersistsTransaction() {
     AcademicItemEntity item = createItem(SaleStatus.DISPONIBLE, ListingType.VENTA);
@@ -224,6 +269,7 @@ class MarketplaceTransactionStorageImplTest {
     assertEquals(MarketplaceTransactionStatus.RESERVADO, transactionCaptor.getValue().getStatus());
   }
 
+  /** Comprueba que {@code insertMarketplaceTransaction} delega en el flujo de reserva. */
   @Test
   void insertMarketplaceTransactionUsesReservationFlow() {
     AcademicItemEntity item = createItem(SaleStatus.DISPONIBLE, ListingType.VENTA);
@@ -236,6 +282,7 @@ class MarketplaceTransactionStorageImplTest {
     assertEquals(SaleStatus.RESERVADO, item.getSaleStatus());
   }
 
+  /** Comprueba que {@code reserveItem} rechaza que el propietario reserve su propio artículo. */
   @Test
   void reserveItemRejectsTheOwner() {
     when(academicItemRepository.findAcademicItemForUpdateByItemId(ITEM_ID))
@@ -249,6 +296,7 @@ class MarketplaceTransactionStorageImplTest {
     verify(academicItemRepository, never()).saveAndFlush(any());
   }
 
+  /** Comprueba que {@code reserveItem} rechaza artículos que no están disponibles. */
   @Test
   void reserveItemRejectsUnavailableListing() {
     when(academicItemRepository.findAcademicItemForUpdateByItemId(ITEM_ID))
@@ -262,6 +310,7 @@ class MarketplaceTransactionStorageImplTest {
     verify(academicItemRepository, never()).saveAndFlush(any());
   }
 
+  /** Comprueba que {@code reserveItem} rechaza artículos que no son de tipo venta. */
   @Test
   void reserveItemRejectsNonSaleListing() {
     when(academicItemRepository.findAcademicItemForUpdateByItemId(ITEM_ID))
@@ -275,6 +324,7 @@ class MarketplaceTransactionStorageImplTest {
     verify(academicItemRepository, never()).saveAndFlush(any());
   }
 
+  /** Comprueba que {@code completeTransaction} marca el artículo como entregado. */
   @Test
   void completeTransactionMarksListingAsDelivered() {
     AcademicItemEntity item = createItem(SaleStatus.RESERVADO, ListingType.VENTA);
@@ -302,6 +352,7 @@ class MarketplaceTransactionStorageImplTest {
     verify(marketplaceTransactionRepository).save(entity);
   }
 
+  /** Comprueba que {@code cancelTransaction} libera el artículo reservado. */
   @Test
   void cancelTransactionReleasesListing() {
     AcademicItemEntity item = createItem(SaleStatus.RESERVADO, ListingType.VENTA);
@@ -329,6 +380,10 @@ class MarketplaceTransactionStorageImplTest {
     verify(marketplaceTransactionRepository).save(entity);
   }
 
+  /**
+   * Comprueba que {@code deleteMarketplaceTransaction} cancela la transacción sin eliminar el
+   * historial.
+   */
   @Test
   void deleteMarketplaceTransactionCancelsWithoutDeletingHistory() {
     AcademicItemEntity item = createItem(SaleStatus.RESERVADO, ListingType.VENTA);
@@ -350,6 +405,7 @@ class MarketplaceTransactionStorageImplTest {
     verify(marketplaceTransactionRepository).save(entity);
   }
 
+  /** Comprueba que {@code completeTransaction} rechaza a usuarios distintos del vendedor. */
   @Test
   void completeTransactionRejectsNonSeller() {
     AcademicItemEntity item = createItem(SaleStatus.RESERVADO, ListingType.VENTA);
@@ -370,6 +426,7 @@ class MarketplaceTransactionStorageImplTest {
     verify(marketplaceTransactionRepository, never()).save(any());
   }
 
+  /** Comprueba que {@code cancelTransaction} rechaza a usuarios ajenos a la transacción. */
   @Test
   void cancelTransactionRejectsNonParticipant() {
     AcademicItemEntity item = createItem(SaleStatus.RESERVADO, ListingType.VENTA);

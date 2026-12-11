@@ -20,13 +20,28 @@ import org.vedruna.palcole.domain.modelutils.PageModel;
 import org.vedruna.palcole.domain.modelutils.PageableModel;
 import org.vedruna.palcole.domain.ports.outbound.ConversationStorage;
 
+/**
+ * Tests unitarios de {@link SelectAllConversationsUseCaseImpl}.
+ *
+ * <p>Cubren el listado paginado de conversaciones en la capa de aplicación, usando un mock del
+ * puerto de salida {@link ConversationStorage}.
+ */
 @ExtendWith(MockitoExtension.class)
 class SelectAllConversationsUseCaseImplTest {
 
+  /** Mock del puerto de salida de persistencia de conversaciones. */
   @Mock private ConversationStorage conversationStorage;
 
+  /** Caso de uso bajo prueba, con el mock anterior inyectado. */
   @InjectMocks private SelectAllConversationsUseCaseImpl selectAllConversationsUseCaseImpl;
 
+  /**
+   * Crea una conversación de prueba con los valores indicados.
+   *
+   * @param conversationId identificador de la conversación
+   * @param itemId identificador del artículo asociado
+   * @return conversación con comprador fijo y fecha de inicio 01/09/2026 10:00
+   */
   private Conversation crearConversation(Integer conversationId, Integer itemId) {
     Conversation o = new Conversation();
     o.setConversationId(conversationId);
@@ -36,6 +51,13 @@ class SelectAllConversationsUseCaseImplTest {
     return o;
   }
 
+  /**
+   * Verifica que se devuelve la página de conversaciones proporcionada por el puerto.
+   *
+   * <p>Entrada: paginación de la página 0 con 10 elementos y orden "UNSORTED". El mock devuelve una
+   * página con dos conversaciones y se validan tamaño, total de elementos e igualdad con la página
+   * esperada.
+   */
   @Test
   @DisplayName("Test caso de uso selectAllConversations Ok")
   void selectAllConversationsOkTest() {
@@ -66,6 +88,12 @@ class SelectAllConversationsUseCaseImplTest {
     verify(conversationStorage).selectAllConversations(pageableInput);
   }
 
+  /**
+   * Verifica el caso de error ante una propiedad de ordenación no válida.
+   *
+   * <p>Entrada: orden "inexistente: ASC". El mock lanza {@link IllegalArgumentException} con el
+   * mensaje "Propiedad de ordenación inválida", que se propaga al llamador.
+   */
   @Test
   @DisplayName("Test caso de uso selectAllConversations Ko")
   void selectAllConversationsKoTest() {

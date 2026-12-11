@@ -4,6 +4,7 @@ import io.swagger.v3.oas.annotations.media.Schema;
 import jakarta.validation.constraints.NotNull;
 import lombok.Data;
 
+/** DTO de entrada con los datos necesarios para iniciar una conversación sobre un artículo. */
 @Schema(description = "Datos requeridos para iniciar una nueva conversación sobre un artículo")
 @Data
 public class InsertConversationDTO {

@@ -35,6 +35,12 @@ import org.vedruna.palcole.infrastructure.adapters.inbound.converter.FavoriteIte
 import org.vedruna.palcole.infrastructure.adapters.inbound.dto.favouriteitem.FavoriteItemDTO;
 import org.vedruna.palcole.infrastructure.adapters.inbound.dto.favouriteitem.InsertFavoriteItemDTO;
 
+/**
+ * Controlador REST para la gestión de artículos académicos marcados como favoritos.
+ *
+ * <p>Adaptador de entrada que expone los endpoints bajo {@code /api/v1/favorite-items} para listar,
+ * añadir, consultar y eliminar artículos favoritos de un usuario.
+ */
 @Tag(
     name = "Favorite Items",
     description = "Gestión de artículos académicos marcados como favoritos por los usuarios")
@@ -53,6 +59,12 @@ public class FavoriteItemController {
   private final SelectFavoriteItemByIdUseCase selectFavoriteItemByIdUseCase;
   private final FavoriteItemInConverter favoriteItemInConverter;
 
+  /**
+   * Lista de forma paginada todas las relaciones de artículos favoritos (solo administradores).
+   *
+   * @param pageable configuración de paginación y ordenación
+   * @return respuesta 200 con la página de {@link FavoriteItemDTO}
+   */
   @Operation(
       summary = "Listar todos los artículos favoritos (paginado)",
       description =
@@ -85,6 +97,12 @@ public class FavoriteItemController {
             selectAllFavoriteItemsUseCase.selectAllFavoriteItems(pageableModel), pageableModel));
   }
 
+  /**
+   * Marca un artículo académico como favorito para un usuario.
+   *
+   * @param insertFavoriteItemDTO identificadores validados del usuario y del artículo
+   * @return respuesta 201 con el {@link FavoriteItemDTO} creado
+   */
   @Operation(
       summary = "Añadir un artículo académico a favoritos",
       description =
@@ -176,6 +194,13 @@ public class FavoriteItemController {
                     favoriteItemInConverter.toDomainInsert(insertFavoriteItemDTO))));
   }
 
+  /**
+   * Recupera un artículo favorito concreto a partir del identificador de usuario y de artículo.
+   *
+   * @param userId identificador del usuario
+   * @param itemId identificador del artículo académico
+   * @return respuesta 200 con el {@link FavoriteItemDTO} encontrado
+   */
   @Operation(
       summary = "Obtener un artículo favorito por usuario y artículo",
       description =
@@ -222,6 +247,13 @@ public class FavoriteItemController {
             selectFavoriteItemByIdUseCase.selectFavoriteItemById(userId, itemId)));
   }
 
+  /**
+   * Elimina un artículo académico de la lista de favoritos de un usuario.
+   *
+   * @param userId identificador del usuario
+   * @param itemId identificador del artículo académico
+   * @return respuesta 204 sin contenido
+   */
   @Operation(
       summary = "Eliminar un artículo académico de favoritos",
       description =

@@ -16,13 +16,26 @@ import org.mockito.junit.jupiter.MockitoExtension;
 import org.vedruna.palcole.domain.exception.conversations.ConversationNotFoundException;
 import org.vedruna.palcole.domain.ports.outbound.ConversationStorage;
 
+/**
+ * Tests unitarios de {@link DeleteConversationUseCaseImpl}.
+ *
+ * <p>Cubren el borrado de conversaciones en la capa de aplicación, usando un mock del puerto de
+ * salida {@link ConversationStorage}.
+ */
 @ExtendWith(MockitoExtension.class)
 class DeleteConversationUseCaseImplTest {
 
+  /** Mock del puerto de salida de persistencia de conversaciones. */
   @Mock private ConversationStorage conversationStorage;
 
+  /** Caso de uso bajo prueba, con el mock anterior inyectado. */
   @InjectMocks private DeleteConversationUseCaseImpl deleteConversationUseCaseImpl;
 
+  /**
+   * Verifica que el borrado se completa sin excepciones cuando el id existe.
+   *
+   * <p>Entrada: id 1. El mock no lanza error y se comprueba que se invoca una única vez.
+   */
   @Test
   @DisplayName("Test caso de uso deleteConversation Ok")
   void deleteConversationOkTest() {
@@ -38,6 +51,12 @@ class DeleteConversationUseCaseImplTest {
     verify(conversationStorage).deleteConversation(conversationIdInput);
   }
 
+  /**
+   * Verifica el caso de error cuando la conversación a borrar no existe.
+   *
+   * <p>Entrada: id 99. El mock lanza {@link ConversationNotFoundException} y se comprueba que el
+   * mensaje es "No se encuentra la conversación con id: 99".
+   */
   @Test
   @DisplayName("Test caso de uso deleteConversation Ko")
   void deleteConversationKoTest() {

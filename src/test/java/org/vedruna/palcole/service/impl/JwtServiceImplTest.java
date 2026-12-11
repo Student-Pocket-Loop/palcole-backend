@@ -24,14 +24,27 @@ import org.springframework.security.core.userdetails.UserDetails;
 import org.vedruna.palcole.config.AuthProperties;
 import org.vedruna.palcole.persistance.model.UserEntity;
 
+/**
+ * Tests unitarios de {@link JwtServiceImpl}.
+ *
+ * <p>Verifican la generación, extracción de claims y validación de tokens JWT de acceso y refresco,
+ * así como el comportamiento ante tokens expirados o inválidos.
+ */
 class JwtServiceImplTest {
 
+  /** Clave secreta Base64 de prueba para tokens de acceso. */
   private static final String ACCESS_SECRET = "aM3I6FjqF2L3H1wQvGRb9J7Fc6OgezCpnMjMrxECJHk=";
+
+  /** Clave secreta Base64 de prueba para tokens de refresco. */
   private static final String REFRESH_SECRET = "DNfQXVPMvyL5TKLZ+ZCmhRAxixdbtz/IRoPKgXJMJGQ=";
 
+  /** Propiedades de configuración de autenticación para las pruebas. */
   private AuthProperties authProperties;
+
+  /** Servicio JWT bajo prueba. */
   private JwtServiceImpl jwtService;
 
+  /** Inicializa las propiedades y la instancia de {@link JwtServiceImpl} antes de cada test. */
   @BeforeEach
   void setUp() {
     authProperties = new AuthProperties();
@@ -43,6 +56,7 @@ class JwtServiceImplTest {
     jwtService = new JwtServiceImpl(authProperties);
   }
 
+  /** Verifica que {@code getKey} construye una clave HMAC-SHA256 válida. */
   @Test
   void testGetKey() {
     SecretKey key = jwtService.getKey(ACCESS_SECRET);
@@ -50,6 +64,7 @@ class JwtServiceImplTest {
     assertEquals("HmacSHA256", key.getAlgorithm());
   }
 
+  /** Verifica la generación, lectura de claims y validación de un token de acceso. */
   @Test
   void testGenerateAndValidateAccessToken() {
     UserEntity user = new UserEntity();
@@ -77,6 +92,7 @@ class JwtServiceImplTest {
     assertFalse(jwtService.isAccessTokenValid(token, differentUser));
   }
 
+  /** Verifica la generación, lectura de sujeto y validación de un token de refresco. */
   @Test
   void testGenerateAndValidateRefreshToken() {
     UserEntity user = new UserEntity();
@@ -100,6 +116,7 @@ class JwtServiceImplTest {
     assertFalse(jwtService.isRefreshTokenValid(token, differentUser));
   }
 
+  /** Verifica que los tokens con formato inválido lanzan {@link JwtException}. */
   @Test
   void testInvalidTokenThrowsException() {
     assertThrows(
@@ -109,6 +126,7 @@ class JwtServiceImplTest {
         () -> jwtService.getUsernameFromRefreshToken("invalid.malformed.token"));
   }
 
+  /** Verifica que un token de acceso expirado lanza {@link JwtException} al validarse. */
   @Test
   void testExpiredAccessToken() {
     // Set expiration to negative value so token is instantly expired
@@ -125,6 +143,7 @@ class JwtServiceImplTest {
     assertThrows(JwtException.class, () -> jwtService.isAccessTokenValid(token, userDetails));
   }
 
+  /** Verifica que un token de refresco expirado lanza {@link JwtException} al validarse. */
   @Test
   void testExpiredRefreshToken() {
     // Set expiration to negative value so token is instantly expired
@@ -140,6 +159,10 @@ class JwtServiceImplTest {
     assertThrows(JwtException.class, () -> jwtService.isRefreshTokenValid(token, userDetails));
   }
 
+  /**
+   * Verifica que {@code isAccessTokenValid} devuelve {@code false} si el usuario coincide pero el
+   * token está expirado.
+   */
   @Test
   void testIsAccessTokenValid_matchingUserButExpiredDate_returnsFalse() {
     JwtServiceImpl spyJwt = spy(jwtService);
@@ -161,6 +184,10 @@ class JwtServiceImplTest {
     assertFalse(spyJwt.isAccessTokenValid("dummy-token", userDetails));
   }
 
+  /**
+   * Verifica que {@code isRefreshTokenValid} devuelve {@code false} si el usuario coincide pero el
+   * token está expirado.
+   */
   @Test
   void testIsRefreshTokenValid_matchingUserButExpiredDate_returnsFalse() {
     JwtServiceImpl spyJwt = spy(jwtService);

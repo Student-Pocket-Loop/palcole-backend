@@ -25,6 +25,10 @@ import org.vedruna.palcole.infrastructure.adapters.inbound.converter.AcademicIte
 import org.vedruna.palcole.infrastructure.adapters.inbound.converter.AcademicItemImageUploadConverter;
 import org.vedruna.palcole.infrastructure.adapters.inbound.dto.academicItemImages.AcademicItemImageDTO;
 
+/**
+ * Tests unitarios de {@link AcademicItemImageController}, controlador REST para la gestión de
+ * imágenes de artículos académicos.
+ */
 @ExtendWith(MockitoExtension.class)
 class AcademicItemImageControllerTest {
 
@@ -38,6 +42,7 @@ class AcademicItemImageControllerTest {
 
   @InjectMocks private AcademicItemImageController academicItemImageController;
 
+  /** Comprueba que {@code addImages} sube las imágenes y devuelve HTTP 201 con los DTOs creados. */
   @Test
   void addImagesReturnsCreatedImages() {
     Integer itemId = 12;
@@ -58,6 +63,7 @@ class AcademicItemImageControllerTest {
     verify(newAcademicItemImageUseCase).newImages(itemId, List.of(upload));
   }
 
+  /** Comprueba que {@code getImages} devuelve todas las imágenes asociadas al artículo. */
   @Test
   void getImagesReturnsAllImagesForItem() {
     Integer itemId = 12;
@@ -73,6 +79,7 @@ class AcademicItemImageControllerTest {
     assertEquals(List.of(dto), response.getBody());
   }
 
+  /** Comprueba que {@code getImage} devuelve la imagen solicitada del artículo. */
   @Test
   void getImageReturnsTheRequestedImage() {
     Integer itemId = 12;
@@ -89,6 +96,7 @@ class AcademicItemImageControllerTest {
     assertEquals(dto, response.getBody());
   }
 
+  /** Comprueba que {@code replaceImage} sustituye la imagen y devuelve el DTO actualizado. */
   @Test
   void replaceImageReturnsUpdatedImage() {
     Integer itemId = 12;
@@ -111,6 +119,7 @@ class AcademicItemImageControllerTest {
     verify(updateAcademicItemImageUseCase).updateImage(itemId, imageId, upload);
   }
 
+  /** Comprueba que {@code deleteImage} elimina la imagen y devuelve HTTP 204. */
   @Test
   void deleteImageReturnsNoContent() {
     ResponseEntity<Void> response = academicItemImageController.deleteImage(12, 21);
@@ -120,6 +129,13 @@ class AcademicItemImageControllerTest {
     verify(deleteAcademicItemImageUseCase).deleteImage(12, 21);
   }
 
+  /**
+   * Crea un modelo de dominio de imagen para pruebas.
+   *
+   * @param imageId identificador de la imagen
+   * @param itemId identificador del artículo
+   * @return imagen de dominio configurada
+   */
   private AcademicItemImage createImage(Integer imageId, Integer itemId) {
     AcademicItemImage image = new AcademicItemImage();
     image.setImageId(imageId);
@@ -129,6 +145,13 @@ class AcademicItemImageControllerTest {
     return image;
   }
 
+  /**
+   * Crea un DTO de imagen para pruebas.
+   *
+   * @param imageId identificador de la imagen
+   * @param itemId identificador del artículo
+   * @return DTO de imagen configurado
+   */
   private AcademicItemImageDTO createDto(Integer imageId, Integer itemId) {
     AcademicItemImageDTO dto = new AcademicItemImageDTO();
     dto.setImageId(imageId);

@@ -10,6 +10,7 @@ import org.vedruna.palcole.domain.model.enums.ListingType;
 import org.vedruna.palcole.domain.model.enums.SaleStatus;
 import org.vedruna.palcole.infrastructure.adapters.inbound.dto.academicItemImages.AcademicItemImageDTO;
 
+/** DTO de salida con la representación completa de un artículo académico y sus imágenes. */
 @Schema(description = "Representación de un artículo académico publicado en la plataforma")
 @Data
 public class AcademicItemDTO {

@@ -16,10 +16,12 @@ import org.vedruna.palcole.persistance.model.UserEntity;
 import org.vedruna.palcole.service.AuthService;
 
 /**
- * Controlador REST encargado de manejar todas las peticiones relacionadas con la autenticación y
- * gestión de usuarios (registro, login, obtener usuario actual).
+ * Implementación REST de {@link AuthController}.
  *
- * <p>Utiliza el path base "/auth" y permite peticiones desde el frontend local.
+ * <p>Expone los endpoints de registro, login, consulta del usuario autenticado y refresco de tokens
+ * bajo el path definido en la interfaz ({@code /api/v1/auth}). Delega la lógica de negocio en
+ * {@link AuthService} y la conversión de datos en {@link UserConverter}. Permite peticiones CORS
+ * desde el frontend local {@code http://localhost:4321}.
  */
 @CrossOrigin(origins = "http://localhost:4321")
 @RestController

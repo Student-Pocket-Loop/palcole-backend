@@ -29,11 +29,22 @@ import org.vedruna.palcole.infrastructure.adapters.outbound.storage.entity.Acade
 import org.vedruna.palcole.infrastructure.adapters.outbound.storage.entity.CategoryEntity;
 import org.vedruna.palcole.persistance.model.UserEntity;
 
+/**
+ * Tests unitarios de {@link AcademicItemOutConverter}, conversor de salida para artículos
+ * académicos.
+ */
 class AcademicItemOutConverterTest {
 
   private final AcademicItemOutConverter academicItemOutConverter =
       Mappers.getMapper(AcademicItemOutConverter.class);
 
+  /**
+   * Crea un artículo académico de dominio para pruebas.
+   *
+   * @param itemId identificador del artículo
+   * @param title título del artículo
+   * @return artículo de dominio configurado
+   */
   private AcademicItem crearAcademicItem(Integer itemId, String title) {
     AcademicItem o = new AcademicItem();
     o.setItemId(itemId);
@@ -49,6 +60,13 @@ class AcademicItemOutConverterTest {
     return o;
   }
 
+  /**
+   * Crea una entidad de persistencia de artículo académico para pruebas.
+   *
+   * @param itemId identificador del artículo
+   * @param title título del artículo
+   * @return entidad de artículo configurada
+   */
   private AcademicItemEntity crearAcademicItemEntity(Integer itemId, String title) {
     AcademicItemEntity o = new AcademicItemEntity();
     o.setItemId(itemId);
@@ -68,6 +86,7 @@ class AcademicItemOutConverterTest {
     return o;
   }
 
+  /** Comprueba que {@code toDomain} convierte correctamente una entidad de artículo a dominio. */
   @Test
   @DisplayName("Test converter toDomain Ok")
   void toDomainOkTest() {
@@ -89,6 +108,7 @@ class AcademicItemOutConverterTest {
         });
   }
 
+  /** Comprueba que {@code toDomain} devuelve {@code null} cuando la entidad es nula. */
   @Test
   @DisplayName("Test converter toDomain Null")
   void toDomainNullTest() {
@@ -103,6 +123,7 @@ class AcademicItemOutConverterTest {
     assertNull(res);
   }
 
+  /** Comprueba que {@code toDomain} mapea las imágenes hijas ordenadas del artículo. */
   @Test
   @DisplayName("toDomain maps ordered child images")
   void toDomainMapsImages() {
@@ -124,6 +145,7 @@ class AcademicItemOutConverterTest {
     assertEquals(0, mappedImage.getPosition());
   }
 
+  /** Comprueba que {@code toEntity} convierte correctamente un artículo de dominio a entidad. */
   @Test
   @DisplayName("Test converter toEntity Ok")
   void toEntityOkTest() {
@@ -147,6 +169,7 @@ class AcademicItemOutConverterTest {
         });
   }
 
+  /** Comprueba que {@code toEntity} devuelve {@code null} cuando el modelo de dominio es nulo. */
   @Test
   @DisplayName("Test converter toEntity Null")
   void toEntityNullTest() {
@@ -161,6 +184,7 @@ class AcademicItemOutConverterTest {
     assertNull(res);
   }
 
+  /** Comprueba que {@code toPageable} convierte una paginación sin ordenación. */
   @Test
   @DisplayName("Test converter toPageable Unsorted Ok")
   void toPageableUnsortedOkTest() {
@@ -182,6 +206,7 @@ class AcademicItemOutConverterTest {
         });
   }
 
+  /** Comprueba que {@code toPageable} convierte una paginación con ordenación ascendente. */
   @Test
   @DisplayName("Test converter toPageable Sorted ASC Ok")
   void toPageableSortedAscOkTest() {
@@ -203,6 +228,7 @@ class AcademicItemOutConverterTest {
         });
   }
 
+  /** Comprueba que {@code toPageable} convierte una paginación con ordenación descendente. */
   @Test
   @DisplayName("Test converter toPageable Sorted DESC Ok")
   void toPageableSortedDescOkTest() {
@@ -224,6 +250,7 @@ class AcademicItemOutConverterTest {
         });
   }
 
+  /** Comprueba que {@code toPageable} devuelve {@code null} cuando la entrada es nula. */
   @Test
   @DisplayName("Test converter toPageable Ko")
   void toPageableKoTest() {
@@ -236,6 +263,10 @@ class AcademicItemOutConverterTest {
     assertEquals(PageRequest.of(0, 10, Sort.by("FORMATO_INVALIDO").ascending()), res);
   }
 
+  /**
+   * Comprueba que {@code toAcademicItemPageModel} convierte una página de entidades a página de
+   * dominio.
+   */
   @Test
   @DisplayName("Test converter toAcademicItemPageModel Ok")
   void toAcademicItemPageModelOkTest() {
@@ -273,6 +304,9 @@ class AcademicItemOutConverterTest {
         });
   }
 
+  /**
+   * Comprueba que {@code toAcademicItemPageModel} devuelve {@code null} cuando la página es nula.
+   */
   @Test
   @DisplayName("Test converter toAcademicItemPageModel Ko")
   void toAcademicItemPageModelKoTest() {

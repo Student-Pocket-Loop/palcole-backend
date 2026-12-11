@@ -16,6 +16,7 @@ import lombok.EqualsAndHashCode;
 import lombok.ToString;
 import org.vedruna.palcole.persistance.model.UserEntity;
 
+/** Entidad JPA que representa una reseña asociada a una transacción en la tabla {@code reviews}. */
 @Data
 @Entity
 @Table(

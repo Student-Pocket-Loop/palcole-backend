@@ -17,13 +17,28 @@ import org.vedruna.palcole.domain.exception.roles.RoleAlreadyExistsException;
 import org.vedruna.palcole.domain.model.Role;
 import org.vedruna.palcole.domain.ports.outbound.RoleStorage;
 
+/**
+ * Tests unitarios de {@link NewRoleUseCaseImpl}.
+ *
+ * <p>Cubren la creación de roles en la capa de aplicación, usando un mock del puerto de salida
+ * {@link RoleStorage}.
+ */
 @ExtendWith(MockitoExtension.class)
 class NewRoleUseCaseImplTest {
 
+  /** Mock del puerto de salida de persistencia de roles. */
   @Mock private RoleStorage roleStorage;
 
+  /** Caso de uso bajo prueba, con el mock anterior inyectado. */
   @InjectMocks private NewRoleUseCaseImpl newRoleUseCaseImpl;
 
+  /**
+   * Crea un objeto {@link Role} de prueba con los datos indicados.
+   *
+   * @param roleId identificador del rol
+   * @param name nombre del rol
+   * @return instancia de {@link Role} construida
+   */
   private Role crearRole(Integer roleId, String name) {
     Role role = new Role();
     role.setRoleId(roleId);
@@ -31,6 +46,11 @@ class NewRoleUseCaseImplTest {
     return role;
   }
 
+  /**
+   * Verifica que la creación de un rol nuevo devuelve el rol persistido.
+   *
+   * <p>Entrada: rol con nombre "MODERATOR". El mock devuelve el rol con id 3.
+   */
   @Test
   @DisplayName("Test caso de uso newRole Ok")
   void newRoleOkTest() {
@@ -58,6 +78,11 @@ class NewRoleUseCaseImplTest {
     verify(roleStorage).insertRole(newRoleInput);
   }
 
+  /**
+   * Verifica el caso de error cuando ya existe un rol con el mismo nombre.
+   *
+   * <p>Entrada: rol con nombre "ADMIN". El mock lanza {@link RoleAlreadyExistsException}.
+   */
   @Test
   @DisplayName("Test caso de uso newRole Ko")
   void newRoleKoTest() {

@@ -21,11 +21,19 @@ import org.vedruna.palcole.domain.modelutils.PageableModel;
 import org.vedruna.palcole.infrastructure.adapters.inbound.dto.conversations.ConversationDTO;
 import org.vedruna.palcole.infrastructure.adapters.inbound.dto.conversations.InsertConversationDTO;
 
+/** Tests unitarios de {@link ConversationInConverter}, conversor de entrada para conversaciones. */
 class ConversationInConverterTest {
 
   private final ConversationInConverter converter =
       Mappers.getMapper(ConversationInConverter.class);
 
+  /**
+   * Crea una conversación de dominio para pruebas.
+   *
+   * @param conversationId identificador de la conversación
+   * @param itemId identificador del artículo asociado
+   * @return conversación de dominio configurada
+   */
   private Conversation crearConversation(Integer conversationId, Integer itemId) {
     Conversation o = new Conversation();
     o.setConversationId(conversationId);
@@ -35,6 +43,13 @@ class ConversationInConverterTest {
     return o;
   }
 
+  /**
+   * Crea un DTO de conversación para pruebas.
+   *
+   * @param conversationId identificador de la conversación
+   * @param itemId identificador del artículo asociado
+   * @return DTO de conversación configurado
+   */
   private ConversationDTO crearConversationDTO(Integer conversationId, Integer itemId) {
     ConversationDTO o = new ConversationDTO();
     o.setConversationId(conversationId);
@@ -44,6 +59,12 @@ class ConversationInConverterTest {
     return o;
   }
 
+  /**
+   * Crea un DTO de alta de conversación para pruebas.
+   *
+   * @param itemId identificador del artículo asociado
+   * @return DTO de inserción configurado
+   */
   private InsertConversationDTO crearInsertConversationDTO(Integer itemId) {
     InsertConversationDTO o = new InsertConversationDTO();
     o.setItemId(itemId);
@@ -51,6 +72,7 @@ class ConversationInConverterTest {
     return o;
   }
 
+  /** Comprueba que {@code toDto} convierte correctamente una conversación de dominio a DTO. */
   @Test
   @DisplayName("Test converter inbound toDto Ok")
   void toDtoOkTest() {
@@ -72,6 +94,7 @@ class ConversationInConverterTest {
         });
   }
 
+  /** Comprueba que {@code toDto} devuelve {@code null} cuando la conversación es nula. */
   @Test
   @DisplayName("Test converter inbound toDto Null")
   void toDtoNullTest() {
@@ -86,6 +109,7 @@ class ConversationInConverterTest {
     assertNull(res);
   }
 
+  /** Comprueba que {@code toDomain} convierte un DTO de inserción en conversación de dominio. */
   @Test
   @DisplayName("Test converter inbound toDomainInsert Ok")
   void toDomainInsertOkTest() {
@@ -107,6 +131,7 @@ class ConversationInConverterTest {
         });
   }
 
+  /** Comprueba que {@code toDomain} devuelve {@code null} cuando el DTO de inserción es nulo. */
   @Test
   @DisplayName("Test converter inbound toDomainInsert Null")
   void toDomainInsertNullTest() {
@@ -121,6 +146,7 @@ class ConversationInConverterTest {
     assertNull(res);
   }
 
+  /** Comprueba que {@code toPageableModel} convierte una paginación sin ordenación. */
   @Test
   @DisplayName("Test converter inbound toPageableModel Ok (sin ordenar)")
   void toPageableModelUnsortedOkTest() {
@@ -140,6 +166,7 @@ class ConversationInConverterTest {
         });
   }
 
+  /** Comprueba que {@code toPageableModel} convierte una paginación con ordenación. */
   @Test
   @DisplayName("Test converter inbound toPageableModel Ok (ordenado)")
   void toPageableModelSortedOkTest() {
@@ -159,6 +186,7 @@ class ConversationInConverterTest {
         });
   }
 
+  /** Comprueba que {@code toConversationsPage} convierte una página sin ordenación. */
   @Test
   @DisplayName("Test converter inbound toConversationsPage Ok (sin ordenar)")
   void toConversationsPageUnsortedOkTest() {
@@ -189,6 +217,7 @@ class ConversationInConverterTest {
         });
   }
 
+  /** Comprueba que {@code toConversationsPage} convierte una página con orden ascendente. */
   @Test
   @DisplayName("Test converter inbound toConversationsPage Ok (orden ascendente)")
   void toConversationsPageAscOkTest() {
@@ -217,6 +246,7 @@ class ConversationInConverterTest {
         });
   }
 
+  /** Comprueba que {@code toConversationsPage} convierte una página con orden descendente. */
   @Test
   @DisplayName("Test converter inbound toConversationsPage Ok (orden descendente)")
   void toConversationsPageDescOkTest() {

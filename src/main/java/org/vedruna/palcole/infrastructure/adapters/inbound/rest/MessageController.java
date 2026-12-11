@@ -38,6 +38,12 @@ import org.vedruna.palcole.infrastructure.adapters.inbound.dto.messages.InsertMe
 import org.vedruna.palcole.infrastructure.adapters.inbound.dto.messages.MessageDTO;
 import org.vedruna.palcole.infrastructure.adapters.inbound.dto.messages.UpdateMessageDTO;
 
+/**
+ * Controlador REST para la gestión de mensajes dentro de las conversaciones entre usuarios.
+ *
+ * <p>Adaptador de entrada que expone los endpoints bajo {@code /api/v1/messages} para listar,
+ * enviar, consultar, actualizar y eliminar mensajes.
+ */
 @Tag(
     name = "Messages",
     description = "Gestión de mensajes dentro de las conversaciones entre usuarios")
@@ -57,6 +63,12 @@ public class MessageController {
   private final UpdateMessageUseCase updateMessageUseCase;
   private final MessageInConverter messageInConverter;
 
+  /**
+   * Lista de forma paginada todos los mensajes registrados (solo administradores).
+   *
+   * @param pageable configuración de paginación y ordenación
+   * @return respuesta 200 con la página de {@link MessageDTO}
+   */
   @Operation(
       summary = "Listar todos los mensajes (paginado)",
       description = "Devuelve una página con los mensajes registrados. Requiere rol USER o ADMIN.")
@@ -87,6 +99,12 @@ public class MessageController {
             selectAllMessagesUseCase.selectAllMessages(pageableModel), pageableModel));
   }
 
+  /**
+   * Envía un nuevo mensaje dentro de una conversación existente.
+   *
+   * @param insertMessageDTO datos validados del mensaje a enviar
+   * @return respuesta 201 con el {@link MessageDTO} creado
+   */
   @Operation(
       summary = "Enviar un nuevo mensaje",
       description =
@@ -162,6 +180,12 @@ public class MessageController {
                 newMessageUseCase.newMessage(messageInConverter.toDomainInsert(insertMessageDTO))));
   }
 
+  /**
+   * Recupera un mensaje por su identificador único.
+   *
+   * @param messageId identificador del mensaje
+   * @return respuesta 200 con el {@link MessageDTO} encontrado
+   */
   @Operation(
       summary = "Obtener un mensaje por su ID",
       description =
@@ -206,6 +230,13 @@ public class MessageController {
         messageInConverter.toDto(selectMessageByIdUseCase.selectMessageById(messageId)));
   }
 
+  /**
+   * Actualiza el contenido de un mensaje existente.
+   *
+   * @param messageId identificador del mensaje a modificar
+   * @param updateMessageDTO nuevo contenido validado del mensaje
+   * @return respuesta 200 con el {@link MessageDTO} actualizado
+   */
   @Operation(
       summary = "Actualizar un mensaje",
       description = "Modifica el contenido de un mensaje existente. Requiere rol USER o ADMIN.")
@@ -279,6 +310,12 @@ public class MessageController {
                 messageId, messageInConverter.toDomainUpdate(updateMessageDTO))));
   }
 
+  /**
+   * Elimina permanentemente un mensaje por su identificador.
+   *
+   * @param messageId identificador del mensaje a eliminar
+   * @return respuesta 204 sin contenido
+   */
   @Operation(
       summary = "Eliminar un mensaje",
       description = "Elimina permanentemente un mensaje por su ID. Requiere rol USER o ADMIN.")

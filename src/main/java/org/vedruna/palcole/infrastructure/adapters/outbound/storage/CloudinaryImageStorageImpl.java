@@ -13,12 +13,18 @@ import org.vedruna.palcole.domain.model.AcademicItemImage;
 import org.vedruna.palcole.domain.model.AcademicItemImageUpload;
 import org.vedruna.palcole.domain.ports.outbound.CloudinaryImageStorage;
 
+/** Implementación del puerto de almacenamiento de imágenes usando Cloudinary. */
 @Component
 public class CloudinaryImageStorageImpl implements CloudinaryImageStorage {
 
   private final String cloudinaryUrl;
   private final Function<String, Cloudinary> cloudinaryFactory;
 
+  /**
+   * Crea una instancia configurada con la URL de conexión de Cloudinary.
+   *
+   * @param cloudinaryUrl URL de configuración de Cloudinary.
+   */
   @Autowired
   public CloudinaryImageStorageImpl(@Value("${cloudinary.url:}") String cloudinaryUrl) {
     this(cloudinaryUrl, Cloudinary::new);
@@ -29,6 +35,15 @@ public class CloudinaryImageStorageImpl implements CloudinaryImageStorage {
     this.cloudinaryFactory = cloudinaryFactory;
   }
 
+  /**
+   * Sube una imagen de artículo académico a Cloudinary.
+   *
+   * @param itemId identificador del artículo académico asociado.
+   * @param imageUpload datos binarios y metadatos de la imagen a subir.
+   * @return modelo de imagen con el identificador público y la URL segura generada.
+   * @throws IllegalStateException si falla la subida o Cloudinary no devuelve la referencia
+   *     completa.
+   */
   @Override
   @SuppressWarnings("unchecked")
   public AcademicItemImage upload(Integer itemId, AcademicItemImageUpload imageUpload) {
@@ -63,6 +78,12 @@ public class CloudinaryImageStorageImpl implements CloudinaryImageStorage {
     return image;
   }
 
+  /**
+   * Elimina una imagen almacenada en Cloudinary a partir de su identificador público.
+   *
+   * @param cloudinaryPublicId identificador público de la imagen en Cloudinary.
+   * @throws IllegalStateException si falla la eliminación o Cloudinary no confirma la operación.
+   */
   @Override
   public void delete(String cloudinaryPublicId) {
     try {

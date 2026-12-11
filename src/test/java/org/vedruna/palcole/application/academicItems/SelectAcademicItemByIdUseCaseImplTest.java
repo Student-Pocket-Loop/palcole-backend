@@ -22,13 +22,28 @@ import org.vedruna.palcole.domain.model.enums.ListingType;
 import org.vedruna.palcole.domain.model.enums.SaleStatus;
 import org.vedruna.palcole.domain.ports.outbound.AcademicItemStorage;
 
+/**
+ * Tests unitarios de {@link SelectAcademicItemByIdUseCaseImpl}.
+ *
+ * <p>Cubren la consulta de un artículo académico por identificador en la capa de aplicación, usando
+ * un mock del puerto de salida {@link AcademicItemStorage}.
+ */
 @ExtendWith(MockitoExtension.class)
 class SelectAcademicItemByIdUseCaseImplTest {
 
+  /** Mock del puerto de salida de persistencia de artículos académicos. */
   @Mock private AcademicItemStorage academicItemStorage;
 
+  /** Caso de uso bajo prueba, con el mock anterior inyectado. */
   @InjectMocks private SelectAcademicItemByIdUseCaseImpl selectAcademicItemByIdUseCaseImpl;
 
+  /**
+   * Crea un artículo académico de prueba con los valores indicados.
+   *
+   * @param itemId identificador del artículo
+   * @param title título del artículo
+   * @return artículo con estudiante y categoría 1, precio 10.00 y estado disponible
+   */
   private AcademicItem crearAcademicItem(Integer itemId, String title) {
     AcademicItem o = new AcademicItem();
     o.setItemId(itemId);
@@ -44,6 +59,12 @@ class SelectAcademicItemByIdUseCaseImplTest {
     return o;
   }
 
+  /**
+   * Verifica que se devuelve el artículo existente cuando el id es válido.
+   *
+   * <p>Entrada: id 1. El mock devuelve el artículo "Calculadora"; se comprueba que el resultado no
+   * es nulo y coincide con el almacenado.
+   */
   @Test
   @DisplayName("Test caso de uso selectAcademicItemById Ok")
   void selectAcademicItemByIdOkTest() {
@@ -69,6 +90,12 @@ class SelectAcademicItemByIdUseCaseImplTest {
     verify(academicItemStorage).findAcademicItemById(itemIdInput);
   }
 
+  /**
+   * Verifica el caso de error cuando el artículo no existe.
+   *
+   * <p>Entrada: id 99. El mock lanza {@link AcademicItemNotFoundException} y se comprueba que el
+   * mensaje es "No se encuentra el artículo con id: 99".
+   */
   @Test
   @DisplayName("Test caso de uso selectAcademicItemById Ko")
   void selectAcademicItemByIdKoTest() {

@@ -45,13 +45,31 @@ import org.vedruna.palcole.domain.exception.ResourceAlreadyExistsException;
 import org.vedruna.palcole.domain.exception.ResourceNotFoundException;
 import org.vedruna.palcole.domain.exception.roles.DefaultRoleNotFoundException;
 
+/**
+ * Tests unitarios de {@link HandlerExceptionController}.
+ *
+ * <p>Verifica que cada método {@code handle*} traduce una excepción concreta a una respuesta {@link
+ * ResponseEntity} con {@link ProblemDetail}, comprobando el estado HTTP, el título, el detalle
+ * (incluidos los textos por defecto cuando el mensaje es nulo o en blanco) y las propiedades
+ * adicionales. Se cubren excepciones de dominio, de validación, de acceso a datos y errores HTTP de
+ * Spring. Usa Mockito para simular {@link WebRequest} y las excepciones cuyo comportamiento depende
+ * de métodos concretos.
+ */
 @ExtendWith(MockitoExtension.class)
 class HandlerExceptionControllerTest {
 
+  /** Petición web simulada requerida por la firma de los manejadores. */
   @Mock private WebRequest request;
 
+  /** Controlador de excepciones bajo prueba con el mock inyectado. */
   @InjectMocks private HandlerExceptionController handlerExceptionController;
 
+  /**
+   * Comprueba el manejo de {@link ResourceNotFoundException} con mensaje.
+   *
+   * <p>Entrada: excepción con detalle {@code "Recurso no encontrado"}. Resultado esperado: estado
+   * {@code 404 Not Found}, título de recurso no encontrado y detalle propagado.
+   */
   @Test
   @DisplayName("Test handler handleResourceNotFound Ok")
   void handleResourceNotFoundOkTest() {
@@ -75,6 +93,13 @@ class HandlerExceptionControllerTest {
         });
   }
 
+  /**
+   * Comprueba el detalle por defecto cuando el mensaje es nulo o en blanco.
+   *
+   * <p>Entrada: {@link ResourceNotFoundException} con mensaje {@code null} y con espacios.
+   * Resultado esperado: en ambos casos el detalle es {@code "El recurso solicitado no fue
+   * encontrado."}.
+   */
   @Test
   @DisplayName("Test handler handleResourceNotFound mensaje null y blanco")
   void handleResourceNotFoundNullAndBlankTest() {
@@ -99,6 +124,12 @@ class HandlerExceptionControllerTest {
         });
   }
 
+  /**
+   * Comprueba el manejo de {@link ResourceAlreadyExistsException} con mensaje.
+   *
+   * <p>Entrada: excepción con detalle {@code "El recurso ya existe en BD"}. Resultado esperado:
+   * estado {@code 409 Conflict}, título de recurso existente y detalle propagado.
+   */
   @Test
   @DisplayName("Test handler handleResourceAlreadyExists Ok")
   void handleResourceAlreadyExistsOkTest() {
@@ -123,6 +154,12 @@ class HandlerExceptionControllerTest {
         });
   }
 
+  /**
+   * Comprueba el detalle por defecto de recurso ya existente sin mensaje útil.
+   *
+   * <p>Entrada: excepción con mensaje {@code null} y con espacios. Resultado esperado: detalle
+   * {@code "El recurso ya existe."} en ambos casos.
+   */
   @Test
   @DisplayName("Test handler handleResourceAlreadyExists mensaje null y blanco")
   void handleResourceAlreadyExistsNullAndBlankTest() {
@@ -147,6 +184,12 @@ class HandlerExceptionControllerTest {
         });
   }
 
+  /**
+   * Comprueba el manejo de {@link DefaultRoleNotFoundException} con rol indicado.
+   *
+   * <p>Entrada: excepción para {@code "ROLE_USER"}. Resultado esperado: estado {@code 500 Internal
+   * Server Error}, título de datos por defecto ausentes y detalle con el rol solicitado.
+   */
   @Test
   @DisplayName("Test handler handleDefaultDataNotFound Ok")
   void handleDefaultDataNotFoundOkTest() {
@@ -171,6 +214,12 @@ class HandlerExceptionControllerTest {
         });
   }
 
+  /**
+   * Comprueba el detalle por defecto de datos iniciales ausentes.
+   *
+   * <p>Entrada: mocks de {@link DefaultRoleNotFoundException} cuyo mensaje es {@code null} o
+   * espacios. Resultado esperado: detalle genérico de error interno por falta de datos iniciales.
+   */
   @Test
   @DisplayName("Test handler handleDefaultDataNotFound mensaje null y blanco")
   void handleDefaultDataNotFoundNullAndBlankTest() {
@@ -203,6 +252,13 @@ class HandlerExceptionControllerTest {
         });
   }
 
+  /**
+   * Comprueba el manejo de {@link MethodArgumentTypeMismatchException}.
+   *
+   * <p>Entrada: excepciones con tipo requerido {@code Integer} y con tipo {@code null}. Resultado
+   * esperado: estado {@code 400 Bad Request}, detalle o bien indicando el tipo {@code Integer} o
+   * bien un tipo genérico, y referencia a la documentación de la excepción como tipo del problema.
+   */
   @Test
   @DisplayName("Test handler handleMethodArgumentTypeMismatch Ok y requiredType null")
   void handleMethodArgumentTypeMismatchOkTest() {
@@ -242,6 +298,12 @@ class HandlerExceptionControllerTest {
         });
   }
 
+  /**
+   * Comprueba el manejo de {@link UnexpectedTypeException}.
+   *
+   * <p>Entrada: excepción de validación. Resultado esperado: estado {@code 400 Bad Request}, título
+   * específico y referencia a la documentación de Bean Validation como tipo del problema.
+   */
   @Test
   @DisplayName("Test handler handleUnexpectedType Ok")
   void handleUnexpectedTypeOkTest() {
@@ -266,6 +328,12 @@ class HandlerExceptionControllerTest {
         });
   }
 
+  /**
+   * Comprueba el manejo de {@link IllegalArgumentException} con mensaje.
+   *
+   * <p>Entrada: excepción con detalle {@code "Argumento inválido"}. Resultado esperado: estado
+   * {@code 400 Bad Request}, título de argumento de negocio inválido y detalle propagado.
+   */
   @Test
   @DisplayName("Test handler handleIllegalArgument Ok")
   void handleIllegalArgumentOkTest() {
@@ -287,6 +355,12 @@ class HandlerExceptionControllerTest {
         });
   }
 
+  /**
+   * Comprueba el detalle por defecto de argumento inválido sin mensaje útil.
+   *
+   * <p>Entrada: excepción con mensaje {@code null} y con espacios. Resultado esperado: detalle
+   * genérico de violación de reglas de negocio en ambos casos.
+   */
   @Test
   @DisplayName("Test handler handleIllegalArgument mensaje null y blanco")
   void handleIllegalArgumentNullAndBlankTest() {
@@ -315,6 +389,12 @@ class HandlerExceptionControllerTest {
         });
   }
 
+  /**
+   * Comprueba el manejo de {@link EmptyResultDataAccessException}.
+   *
+   * <p>Entrada: excepción indicando un resultado esperado. Resultado esperado: estado {@code 404
+   * Not Found} con título de recurso no encontrado.
+   */
   @Test
   @DisplayName("Test handler handleEmptyResultDataAccess Ok")
   void handleEmptyResultDataAccessOkTest() {
@@ -336,6 +416,12 @@ class HandlerExceptionControllerTest {
         });
   }
 
+  /**
+   * Comprueba el manejo de {@link DataIntegrityViolationException}.
+   *
+   * <p>Entrada: excepción por violación de restricciones. Resultado esperado: estado {@code 409
+   * Conflict} con título de conflicto de datos.
+   */
   @Test
   @DisplayName("Test handler handleDataIntegrityViolation Ok")
   void handleDataIntegrityViolationOkTest() {
@@ -358,6 +444,13 @@ class HandlerExceptionControllerTest {
         });
   }
 
+  /**
+   * Comprueba el manejo de {@link HttpMessageNotReadableException}.
+   *
+   * <p>Entrada: una excepción con causa raíz ({@code "JSON malformado"}) y otra sin causa.
+   * Resultado esperado: estado {@code 400 Bad Request}; con causa se propaga su mensaje y sin ella
+   * se devuelve un detalle genérico sobre JSON malformado.
+   */
   @Test
   @DisplayName("Test handler handleHttpMessageNotReadable con y sin rootCause")
   void handleHttpMessageNotReadableOkTest() {
@@ -394,6 +487,13 @@ class HandlerExceptionControllerTest {
         });
   }
 
+  /**
+   * Comprueba el manejo de {@link ConstraintViolationException}.
+   *
+   * <p>Entrada: excepción con dos violaciones de restricción sobre el campo {@code email}.
+   * Resultado esperado: estado {@code 400 Bad Request}, título de violación de restricción y una
+   * propiedad {@code errors} no nula en el {@link ProblemDetail}.
+   */
   @Test
   @DisplayName("Test handler handleConstraintViolation Ok")
   @SuppressWarnings("unchecked")
@@ -428,6 +528,10 @@ class HandlerExceptionControllerTest {
         });
   }
 
+  /**
+   * Verifica el manejo de {@link MethodArgumentNotValidException} agrupando los errores por campo y
+   * aplicando un mensaje por defecto cuando el mensaje del error es nulo.
+   */
   @Test
   @DisplayName("Test handler handleMethodArgumentNotValid Ok")
   @SuppressWarnings("unchecked")
@@ -463,6 +567,10 @@ class HandlerExceptionControllerTest {
         });
   }
 
+  /**
+   * Verifica el manejo de {@link ValidationException} devolviendo código 400 y el detalle del
+   * error.
+   */
   @Test
   @DisplayName("Test handler handleValidation Ok")
   void handleValidationOkTest() {
@@ -484,6 +592,10 @@ class HandlerExceptionControllerTest {
         });
   }
 
+  /**
+   * Verifica que ante una {@link ValidationException} con mensaje nulo o en blanco se devuelve el
+   * detalle por defecto.
+   */
   @Test
   @DisplayName("Test handler handleValidation mensaje null y blanco")
   void handleValidationNullAndBlankTest() {
@@ -510,6 +622,9 @@ class HandlerExceptionControllerTest {
         });
   }
 
+  /**
+   * Verifica el manejo de {@link RollbackException} devolviendo código 500 y el título esperado.
+   */
   @Test
   @DisplayName("Test handler handleRollBack Ok")
   void handleRollBackOkTest() {
@@ -530,6 +645,10 @@ class HandlerExceptionControllerTest {
         });
   }
 
+  /**
+   * Verifica todas las ramas del manejo de {@link HttpRequestMethodNotSupportedException},
+   * incluyendo métodos permitidos y mensajes nulos o en blanco.
+   */
   @Test
   @DisplayName("Test handler handleHttpRequestMethodNotSupported todas las ramas")
   void handleHttpRequestMethodNotSupportedAllBranchesTest() {
@@ -581,6 +700,10 @@ class HandlerExceptionControllerTest {
         });
   }
 
+  /**
+   * Verifica todas las ramas del manejo de {@link PropertyReferenceException}, comprobando la
+   * propiedad inválida y el detalle por defecto cuando el mensaje es nulo o en blanco.
+   */
   @Test
   @DisplayName("Test handler handlePropertyReference todas las ramas")
   void handlePropertyReferenceAllBranchesTest() {
@@ -625,6 +748,9 @@ class HandlerExceptionControllerTest {
         });
   }
 
+  /**
+   * Verifica el manejo genérico de {@link Exception} devolviendo código 500 y un detalle seguro.
+   */
   @Test
   @DisplayName("Test handler handleGenericException Ok")
   void handleGenericExceptionOkTest() {

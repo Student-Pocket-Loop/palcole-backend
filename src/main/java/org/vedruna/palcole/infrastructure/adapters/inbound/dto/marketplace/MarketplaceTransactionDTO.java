@@ -6,6 +6,7 @@ import java.time.LocalDateTime;
 import lombok.Data;
 import org.vedruna.palcole.domain.model.enums.MarketplaceTransactionStatus;
 
+/** DTO de salida que representa una transacción de reserva o compra en el marketplace. */
 @Schema(description = "Reserva o compra de un artículo del marketplace")
 @Data
 public class MarketplaceTransactionDTO {
