@@ -59,11 +59,66 @@ public class AcademicItemStorageImpl implements AcademicItemStorage {
     return academicItemOutConverter.toAcademicItemPageModel(academicItemPage);
   }
 
+  @Override
+  @Transactional(readOnly = true)
+  @Cacheable(
+      value = "academicItemsAvailablePage",
+      key =
+          "#pageableModel.page + '-' + #pageableModel.size + '-' + #pageableModel.sort + '-' + "
+              + "(#excludedStudentId == null ? 'anonymous' : #excludedStudentId) + '-' + "
+              + "(#searchCriteria == null ? 'none' : #searchCriteria.minPrice + '-' + "
+              + "#searchCriteria.maxPrice + '-' + #searchCriteria.saleStatus + '-' + "
+              + "#searchCriteria.categoryId)")
+  public PageModel<AcademicItem> selectAvailableAcademicItems(
+      PageableModel pageableModel,
+      AcademicItemSearchCriteria searchCriteria,
+      Integer excludedStudentId) {
+    Pageable pageable = academicItemOutConverter.toPageable(pageableModel);
+    Page<AcademicItemEntity> academicItemPage =
+        academicItemRepository.findAll(
+            toAvailableSpecification(searchCriteria, excludedStudentId), pageable);
+    return academicItemOutConverter.toAcademicItemPageModel(academicItemPage);
+  }
+
   private Specification<AcademicItemEntity> toSpecification(
       AcademicItemSearchCriteria searchCriteria) {
     Specification<AcademicItemEntity> specification =
         (root, query, criteriaBuilder) -> criteriaBuilder.conjunction();
 
+    specification = applyPriceAndCategoryFilters(specification, searchCriteria);
+
+    if (searchCriteria.getSaleStatus() != null) {
+      specification =
+          specification.and(
+              (root, query, criteriaBuilder) ->
+                  criteriaBuilder.equal(root.get("saleStatus"), searchCriteria.getSaleStatus()));
+    }
+
+    return specification;
+  }
+
+  private Specification<AcademicItemEntity> toAvailableSpecification(
+      AcademicItemSearchCriteria searchCriteria, Integer excludedStudentId) {
+    Specification<AcademicItemEntity> specification =
+        (root, query, criteriaBuilder) ->
+            criteriaBuilder.equal(root.get("saleStatus"), SaleStatus.DISPONIBLE);
+
+    if (excludedStudentId != null) {
+      specification =
+          specification.and(
+              (root, query, criteriaBuilder) ->
+                  criteriaBuilder.notEqual(root.get("student").get("userId"), excludedStudentId));
+    }
+
+    if (searchCriteria != null) {
+      specification = applyPriceAndCategoryFilters(specification, searchCriteria);
+    }
+
+    return specification;
+  }
+
+  private Specification<AcademicItemEntity> applyPriceAndCategoryFilters(
+      Specification<AcademicItemEntity> specification, AcademicItemSearchCriteria searchCriteria) {
     if (searchCriteria.getMinPrice() != null) {
       specification =
           specification.and(
@@ -77,12 +132,6 @@ public class AcademicItemStorageImpl implements AcademicItemStorage {
               (root, query, criteriaBuilder) ->
                   criteriaBuilder.lessThanOrEqualTo(
                       root.<BigDecimal>get("price"), searchCriteria.getMaxPrice()));
-    }
-    if (searchCriteria.getSaleStatus() != null) {
-      specification =
-          specification.and(
-              (root, query, criteriaBuilder) ->
-                  criteriaBuilder.equal(root.get("saleStatus"), searchCriteria.getSaleStatus()));
     }
     if (searchCriteria.getCategoryId() != null) {
       specification =
@@ -110,7 +159,8 @@ public class AcademicItemStorageImpl implements AcademicItemStorage {
   @Caching(
       evict = {
         @CacheEvict(value = "academicItems", key = "#itemId"),
-        @CacheEvict(value = "academicItemsPage", allEntries = true)
+        @CacheEvict(value = "academicItemsPage", allEntries = true),
+        @CacheEvict(value = "academicItemsAvailablePage", allEntries = true)
       })
   public AcademicItem updateAcademicItem(Integer itemId, AcademicItem newAcademicItem) {
     AcademicItemEntity academicItemEntity =
@@ -134,7 +184,11 @@ public class AcademicItemStorageImpl implements AcademicItemStorage {
   }
 
   @Override
-  @CacheEvict(value = "academicItemsPage", allEntries = true)
+  @Caching(
+      evict = {
+        @CacheEvict(value = "academicItemsPage", allEntries = true),
+        @CacheEvict(value = "academicItemsAvailablePage", allEntries = true)
+      })
   public AcademicItem insertAcademicItem(AcademicItem newAcademicItem) {
     AcademicItemEntity academicItemEntity = academicItemOutConverter.toEntity(newAcademicItem);
     academicItemEntity.setStudent(findUser(newAcademicItem.getStudentId()));
@@ -158,7 +212,8 @@ public class AcademicItemStorageImpl implements AcademicItemStorage {
   @Caching(
       evict = {
         @CacheEvict(value = "academicItems", key = "#itemId"),
-        @CacheEvict(value = "academicItemsPage", allEntries = true)
+        @CacheEvict(value = "academicItemsPage", allEntries = true),
+        @CacheEvict(value = "academicItemsAvailablePage", allEntries = true)
       })
   public void deleteAcademicItem(Integer itemId) {
     if (!academicItemRepository.existsById(itemId)) {

@@ -7,10 +7,15 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.doNothing;
+import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
+import jakarta.persistence.criteria.CriteriaBuilder;
+import jakarta.persistence.criteria.CriteriaQuery;
+import jakarta.persistence.criteria.Path;
+import jakarta.persistence.criteria.Root;
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
 import java.util.List;
@@ -18,6 +23,7 @@ import java.util.Optional;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
+import org.mockito.ArgumentCaptor;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
@@ -204,6 +210,195 @@ class AcademicItemStorageImplTest {
 
     assertEquals("Propiedad de ordenación inválida", ex.getMessage());
     verify(academicItemOutConverter, never()).toAcademicItemPageModel(any());
+  }
+
+  @Test
+  @DisplayName("Test storage selectAvailableAcademicItems excluye al usuario y filtra DISPONIBLE")
+  void selectAvailableAcademicItemsWithUserOkTest() {
+
+    // INPUT
+    PageableModel pageableModelInput = new PageableModel(0, 10, "UNSORTED");
+    AcademicItemSearchCriteria searchCriteria = new AcademicItemSearchCriteria();
+
+    // ESPERADO
+    PageModel<AcademicItem> pageModelEsperado =
+        new PageModel<>(List.of(crearAcademicItem(2, "Libro de Matemáticas")), 1, 1, 1, 10, 0);
+
+    // MOCKS
+    Pageable pageableMock = PageRequest.of(0, 10);
+    Page<AcademicItemEntity> pageEntityMock =
+        new PageImpl<>(
+            List.of(crearAcademicItemEntity(2, "Libro de Matemáticas")), pageableMock, 1);
+    PageModel<AcademicItem> pageModelMock =
+        new PageModel<>(List.of(crearAcademicItem(2, "Libro de Matemáticas")), 1, 1, 1, 10, 0);
+
+    when(academicItemOutConverter.toPageable(pageableModelInput)).thenReturn(pageableMock);
+    when(academicItemRepository.findAll(
+            org.mockito.ArgumentMatchers.<Specification<AcademicItemEntity>>any(),
+            eq(pageableMock)))
+        .thenReturn(pageEntityMock);
+    when(academicItemOutConverter.toAcademicItemPageModel(pageEntityMock))
+        .thenReturn(pageModelMock);
+
+    // EJECUCIÓN
+    PageModel<AcademicItem> res =
+        academicItemStorageImpl.selectAvailableAcademicItems(pageableModelInput, searchCriteria, 1);
+
+    // VALIDACIONES
+    assertEquals(pageModelEsperado, res);
+
+    ArgumentCaptor<Specification<AcademicItemEntity>> specCaptor =
+        ArgumentCaptor.forClass(Specification.class);
+    verify(academicItemRepository).findAll(specCaptor.capture(), eq(pageableMock));
+
+    Root<AcademicItemEntity> root = mock(Root.class);
+    CriteriaQuery<?> query = mock(CriteriaQuery.class);
+    CriteriaBuilder criteriaBuilder = mock(CriteriaBuilder.class);
+    Path<Object> saleStatusPath = mock(Path.class);
+    Path<Object> studentPath = mock(Path.class);
+    Path<Object> studentIdPath = mock(Path.class);
+
+    when(root.get("saleStatus")).thenReturn(saleStatusPath);
+    when(root.get("student")).thenReturn(studentPath);
+    when(studentPath.get("userId")).thenReturn(studentIdPath);
+
+    specCaptor.getValue().toPredicate(root, query, criteriaBuilder);
+
+    verify(criteriaBuilder).equal(saleStatusPath, SaleStatus.DISPONIBLE);
+    verify(criteriaBuilder).notEqual(studentIdPath, 1);
+  }
+
+  @Test
+  @DisplayName("Test storage selectAvailableAcademicItems sin excluir usuario (visitante)")
+  void selectAvailableAcademicItemsAnonymousOkTest() {
+
+    // INPUT
+    PageableModel pageableModelInput = new PageableModel(0, 10, "UNSORTED");
+    AcademicItemSearchCriteria searchCriteria = new AcademicItemSearchCriteria();
+
+    // ESPERADO
+    PageModel<AcademicItem> pageModelEsperado =
+        new PageModel<>(
+            List.of(
+                crearAcademicItem(1, "Calculadora"), crearAcademicItem(2, "Libro de Matemáticas")),
+            2,
+            1,
+            2,
+            10,
+            0);
+
+    // MOCKS
+    Pageable pageableMock = PageRequest.of(0, 10);
+    Page<AcademicItemEntity> pageEntityMock =
+        new PageImpl<>(
+            List.of(
+                crearAcademicItemEntity(1, "Calculadora"),
+                crearAcademicItemEntity(2, "Libro de Matemáticas")),
+            pageableMock,
+            2);
+    PageModel<AcademicItem> pageModelMock =
+        new PageModel<>(
+            List.of(
+                crearAcademicItem(1, "Calculadora"), crearAcademicItem(2, "Libro de Matemáticas")),
+            2,
+            1,
+            2,
+            10,
+            0);
+
+    when(academicItemOutConverter.toPageable(pageableModelInput)).thenReturn(pageableMock);
+    when(academicItemRepository.findAll(
+            org.mockito.ArgumentMatchers.<Specification<AcademicItemEntity>>any(),
+            eq(pageableMock)))
+        .thenReturn(pageEntityMock);
+    when(academicItemOutConverter.toAcademicItemPageModel(pageEntityMock))
+        .thenReturn(pageModelMock);
+
+    // EJECUCIÓN
+    PageModel<AcademicItem> res =
+        academicItemStorageImpl.selectAvailableAcademicItems(
+            pageableModelInput, searchCriteria, null);
+
+    // VALIDACIONES
+    assertEquals(pageModelEsperado, res);
+
+    ArgumentCaptor<Specification<AcademicItemEntity>> specCaptor =
+        ArgumentCaptor.forClass(Specification.class);
+    verify(academicItemRepository).findAll(specCaptor.capture(), eq(pageableMock));
+
+    Root<AcademicItemEntity> root = mock(Root.class);
+    CriteriaQuery<?> query = mock(CriteriaQuery.class);
+    CriteriaBuilder criteriaBuilder = mock(CriteriaBuilder.class);
+    Path<Object> saleStatusPath = mock(Path.class);
+
+    when(root.get("saleStatus")).thenReturn(saleStatusPath);
+
+    specCaptor.getValue().toPredicate(root, query, criteriaBuilder);
+
+    verify(criteriaBuilder).equal(saleStatusPath, SaleStatus.DISPONIBLE);
+    verify(root, never()).get("student");
+  }
+
+  @Test
+  @DisplayName("Test storage selectAvailableAcademicItems aplica filtros opcionales")
+  void selectAvailableAcademicItemsWithFiltersTest() {
+
+    // INPUT
+    PageableModel pageableModelInput = new PageableModel(0, 10, "UNSORTED");
+    AcademicItemSearchCriteria searchCriteria = new AcademicItemSearchCriteria();
+    searchCriteria.setMinPrice(new BigDecimal("5.00"));
+    searchCriteria.setMaxPrice(new BigDecimal("20.00"));
+    searchCriteria.setCategoryId(2);
+    searchCriteria.setSaleStatus(SaleStatus.RESERVADO);
+
+    // MOCKS
+    Pageable pageableMock = PageRequest.of(0, 10);
+    Page<AcademicItemEntity> pageEntityMock =
+        new PageImpl<>(
+            List.of(crearAcademicItemEntity(2, "Libro de Matemáticas")), pageableMock, 1);
+    PageModel<AcademicItem> pageModelMock =
+        new PageModel<>(List.of(crearAcademicItem(2, "Libro de Matemáticas")), 1, 1, 1, 10, 0);
+
+    when(academicItemOutConverter.toPageable(pageableModelInput)).thenReturn(pageableMock);
+    when(academicItemRepository.findAll(
+            org.mockito.ArgumentMatchers.<Specification<AcademicItemEntity>>any(),
+            eq(pageableMock)))
+        .thenReturn(pageEntityMock);
+    when(academicItemOutConverter.toAcademicItemPageModel(pageEntityMock))
+        .thenReturn(pageModelMock);
+
+    // EJECUCIÓN
+    academicItemStorageImpl.selectAvailableAcademicItems(pageableModelInput, searchCriteria, 1);
+
+    // VALIDACIONES
+    ArgumentCaptor<Specification<AcademicItemEntity>> specCaptor =
+        ArgumentCaptor.forClass(Specification.class);
+    verify(academicItemRepository).findAll(specCaptor.capture(), eq(pageableMock));
+
+    Root<AcademicItemEntity> root = mock(Root.class);
+    CriteriaQuery<?> query = mock(CriteriaQuery.class);
+    CriteriaBuilder criteriaBuilder = mock(CriteriaBuilder.class);
+    Path<Object> saleStatusPath = mock(Path.class);
+    Path<Object> studentPath = mock(Path.class);
+    Path<Object> studentIdPath = mock(Path.class);
+    Path<BigDecimal> pricePath = mock(Path.class);
+    Path<Object> categoryPath = mock(Path.class);
+    Path<Object> categoryIdPath = mock(Path.class);
+
+    when(root.get("saleStatus")).thenReturn(saleStatusPath);
+    when(root.get("student")).thenReturn(studentPath);
+    when(studentPath.get("userId")).thenReturn(studentIdPath);
+    when(root.<BigDecimal>get("price")).thenReturn(pricePath);
+    when(root.get("category")).thenReturn(categoryPath);
+    when(categoryPath.get("categoryId")).thenReturn(categoryIdPath);
+
+    specCaptor.getValue().toPredicate(root, query, criteriaBuilder);
+
+    verify(criteriaBuilder).equal(saleStatusPath, SaleStatus.DISPONIBLE);
+    verify(criteriaBuilder).greaterThanOrEqualTo(pricePath, new BigDecimal("5.00"));
+    verify(criteriaBuilder).lessThanOrEqualTo(pricePath, new BigDecimal("20.00"));
+    verify(criteriaBuilder).equal(categoryIdPath, 2);
+    verify(criteriaBuilder, never()).equal(saleStatusPath, SaleStatus.RESERVADO);
   }
 
   @Test
