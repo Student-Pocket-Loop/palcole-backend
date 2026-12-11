@@ -67,11 +67,12 @@ class SecurityAuthorizationTest {
   void keepsOtherUserOperationsProtected() throws Exception {
     mockMvc.perform(get("/api/v1/users/")).andExpect(status().isForbidden());
     mockMvc.perform(put("/api/v1/users/1")).andExpect(status().isForbidden());
+    mockMvc.perform(put("/api/v1/users/1/admin")).andExpect(status().isForbidden());
     mockMvc.perform(delete("/api/v1/users/1")).andExpect(status().isForbidden());
   }
 
   @Test
-  void corsAllowsOnlyTheLocalFrontendOrigin() throws Exception {
+  void corsAllowsConfiguredLocalFrontendOrigins() throws Exception {
     mockMvc
         .perform(
             options("/api/v1/users/public/1")
@@ -79,6 +80,14 @@ class SecurityAuthorizationTest {
                 .header("Access-Control-Request-Method", "GET"))
         .andExpect(status().isOk())
         .andExpect(header().string("Access-Control-Allow-Origin", "http://localhost:4321"));
+
+    mockMvc
+        .perform(
+            options("/api/v1/users/public/1")
+                .header("Origin", "http://localhost:5173")
+                .header("Access-Control-Request-Method", "GET"))
+        .andExpect(status().isOk())
+        .andExpect(header().string("Access-Control-Allow-Origin", "http://localhost:5173"));
 
     mockMvc
         .perform(

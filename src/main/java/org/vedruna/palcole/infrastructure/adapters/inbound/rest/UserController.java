@@ -28,6 +28,7 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 import org.vedruna.palcole.domain.modelutils.PageableModel;
+import org.vedruna.palcole.domain.ports.inbound.user.AdminUpdateUserUseCase;
 import org.vedruna.palcole.domain.ports.inbound.user.ChangePasswordUseCase;
 import org.vedruna.palcole.domain.ports.inbound.user.DeleteUserUseCase;
 import org.vedruna.palcole.domain.ports.inbound.user.NewUserUseCase;
@@ -36,7 +37,9 @@ import org.vedruna.palcole.domain.ports.inbound.user.SelectUserByIdUseCase;
 import org.vedruna.palcole.domain.ports.inbound.user.UpdateUserUseCase;
 import org.vedruna.palcole.infrastructure.adapters.inbound.converter.UserInConverter;
 import org.vedruna.palcole.infrastructure.adapters.inbound.dto.ChangePasswordDTO;
+import org.vedruna.palcole.infrastructure.adapters.inbound.dto.user.AdminUpdateUserDTO;
 import org.vedruna.palcole.infrastructure.adapters.inbound.dto.user.InsertUserDTO;
+import org.vedruna.palcole.infrastructure.adapters.inbound.dto.user.UpdateOwnProfileDTO;
 import org.vedruna.palcole.infrastructure.adapters.inbound.dto.user.UserDTO;
 import org.vedruna.palcole.persistance.model.UserEntity;
 
@@ -56,6 +59,7 @@ public class UserController {
   private final SelectAllUsersUseCase selectAllUsersUseCase;
   private final SelectUserByIdUseCase selectUserByIdUseCase;
   private final UpdateUserUseCase updateUserUseCase;
+  private final AdminUpdateUserUseCase adminUpdateUserUseCase;
   private final UserInConverter userInConverter;
   private final ChangePasswordUseCase changePasswordUseCase;
 
@@ -155,6 +159,7 @@ public class UserController {
                                     "username": "alumno1",
                                     "email": "alumno1@localhost.es",
                                     "password": "Abcd1234",
+                                    "rolesRoleId": 2,
                                     "educationalCenter": "Santa Joaquina de Vedruna"
                                 }
                                 """)
@@ -238,21 +243,22 @@ public class UserController {
   }
 
   @Operation(
-      summary = "Actualizar un usuario",
-      description = "Modifica los datos de un usuario existente. Requiere rol USER o ADMIN.")
+      summary = "Actualizar el perfil propio",
+      description =
+          "Modifica únicamente el nombre, el email y, opcionalmente, la contraseña del propio usuario. No permite cambiar el rol ni el estado de la cuenta.")
   @ApiResponses(
       value = {
         @ApiResponse(
             responseCode = "200",
-            description = "Usuario actualizado correctamente",
+            description = "Perfil actualizado correctamente",
             content =
                 @Content(
                     mediaType = "application/json",
                     schema = @Schema(implementation = UserDTO.class),
                     examples = {
                       @ExampleObject(
-                          name = "Usuario actualizado (alumno1_editado)",
-                          summary = "Respuesta tras actualizar perfil y estado de cuenta",
+                          name = "Perfil actualizado (alumno1_editado)",
+                          summary = "Respuesta tras actualizar el perfil propio",
                           value =
                               """
                               {
@@ -276,7 +282,7 @@ public class UserController {
         @ApiResponse(responseCode = "401", description = "No autenticado", content = @Content),
         @ApiResponse(
             responseCode = "403",
-            description = "No autorizado (se requiere rol USER o ADMIN)",
+            description = "No autorizado (solo el propio usuario o ADMIN)",
             content = @Content),
         @ApiResponse(
             responseCode = "404",
@@ -289,40 +295,127 @@ public class UserController {
       @Parameter(description = "ID único del usuario a actualizar", example = "2") @PathVariable
           Integer userId,
       @io.swagger.v3.oas.annotations.parameters.RequestBody(
-              description = "Datos actualizados del usuario",
+              description = "Datos del perfil propio que se desean actualizar",
               required = true,
               content =
                   @Content(
                       mediaType = "application/json",
-                      schema = @Schema(implementation = InsertUserDTO.class),
+                      schema = @Schema(implementation = UpdateOwnProfileDTO.class),
                       examples = {
                         @ExampleObject(
-                            name = "Editar Alumno (alumno1_editado)",
-                            summary = "Ejemplo de actualización desde request.http",
+                            name = "Editar perfil (alumno1_editado)",
+                            summary = "La contraseña es opcional",
                             value =
                                 """
                                 {
-                                    "roleId": 2,
                                     "username": "alumno1_editado",
                                     "email": "alumno1@localhost.es",
-                                    "password": "Abcd1234",
-                                    "educationalCenter": "Santa Joaquina de Vedruna",
-                                    "isLocked": false,
-                                    "isEnabled": true
+                                    "password": "Abcd1234"
                                 }
                                 """)
                       }))
           @RequestBody
           @Valid
-          InsertUserDTO insertUserDTO) {
+          UpdateOwnProfileDTO updateOwnProfileDTO) {
     return ResponseEntity.ok(
         userInConverter.toDto(
-            updateUserUseCase.updateUser(userId, userInConverter.toDomainInsert(insertUserDTO))));
+            updateUserUseCase.updateUser(
+                userId, userInConverter.toDomainOwnProfile(updateOwnProfileDTO))));
+  }
+
+  @Operation(
+      summary = "Actualizar un usuario desde administración",
+      description =
+          "Permite a un ADMIN modificar el nombre, email, rol, centro educativo y estado de una cuenta. La contraseña es opcional: si no se envía se conserva la actual. La fecha de creación y las fechas de expiración no se modifican.")
+  @ApiResponses(
+      value = {
+        @ApiResponse(
+            responseCode = "200",
+            description = "Usuario actualizado correctamente",
+            content =
+                @Content(
+                    mediaType = "application/json",
+                    schema = @Schema(implementation = UserDTO.class),
+                    examples = {
+                      @ExampleObject(
+                          name = "Usuario actualizado desde administración",
+                          summary = "Respuesta con el rol y estado reales",
+                          value =
+                              """
+                              {
+                                "userId": 2,
+                                "rolesRoleId": 2,
+                                "username": "alumno1_editado",
+                                "email": "alumno1@localhost.es",
+                                "educationalCenter": "Santa Joaquina de Vedruna",
+                                "createDate": "2026-09-01T15:00:00",
+                                "accountExpirationDate": null,
+                                "isLocked": false,
+                                "credentialsExpirationDate": null,
+                                "isEnabled": true
+                              }
+                              """)
+                    })),
+        @ApiResponse(
+            responseCode = "400",
+            description = "Datos de actualización inválidos o rol inexistente",
+            content = @Content),
+        @ApiResponse(responseCode = "401", description = "No autenticado", content = @Content),
+        @ApiResponse(
+            responseCode = "403",
+            description = "No autorizado (se requiere rol ADMIN)",
+            content = @Content),
+        @ApiResponse(
+            responseCode = "404",
+            description = "No existe el usuario o el rol indicado",
+            content = @Content),
+        @ApiResponse(
+            responseCode = "409",
+            description = "La operación dejaría el sistema sin administradores disponibles",
+            content = @Content)
+      })
+  @PreAuthorize("hasRole('ADMIN')")
+  @PutMapping("/{userId}/admin")
+  public ResponseEntity<UserDTO> updateUserAsAdmin(
+      @Parameter(description = "ID único del usuario a actualizar", example = "2") @PathVariable
+          Integer userId,
+      @io.swagger.v3.oas.annotations.parameters.RequestBody(
+              description = "Datos completos de la cuenta editados desde administración",
+              required = true,
+              content =
+                  @Content(
+                      mediaType = "application/json",
+                      schema = @Schema(implementation = AdminUpdateUserDTO.class),
+                      examples = {
+                        @ExampleObject(
+                            name = "Editar usuario desde administración",
+                            summary = "La contraseña es opcional",
+                            value =
+                                """
+                                {
+                                    "username": "alumno1_editado",
+                                    "email": "alumno1@localhost.es",
+                                    "rolesRoleId": 2,
+                                    "educationalCenter": "Santa Joaquina de Vedruna",
+                                    "isEnabled": true,
+                                    "isLocked": false,
+                                    "password": "Abcd1234"
+                                }
+                                """)
+                      }))
+          @RequestBody
+          @Valid
+          AdminUpdateUserDTO adminUpdateUserDTO) {
+    return ResponseEntity.ok(
+        userInConverter.toDto(
+            adminUpdateUserUseCase.updateUserAsAdmin(
+                userId, userInConverter.toDomainAdminUpdate(adminUpdateUserDTO))));
   }
 
   @Operation(
       summary = "Eliminar un usuario",
-      description = "Elimina permanentemente un usuario por su ID. Requiere rol USER o ADMIN.")
+      description =
+          "Elimina permanentemente un usuario por su ID (ADMIN o el propio usuario). No se puede eliminar al último administrador disponible.")
   @ApiResponses(
       value = {
         @ApiResponse(
@@ -337,6 +430,10 @@ public class UserController {
         @ApiResponse(
             responseCode = "404",
             description = "No existe ningún usuario con el ID proporcionado",
+            content = @Content),
+        @ApiResponse(
+            responseCode = "409",
+            description = "La operación dejaría el sistema sin administradores disponibles",
             content = @Content)
       })
   @PreAuthorize("hasRole('ADMIN') or #userId == principal.userId")

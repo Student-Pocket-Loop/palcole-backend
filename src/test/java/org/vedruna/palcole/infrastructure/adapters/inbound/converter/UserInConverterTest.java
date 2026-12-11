@@ -18,7 +18,9 @@ import org.springframework.data.domain.Sort;
 import org.vedruna.palcole.domain.model.User;
 import org.vedruna.palcole.domain.modelutils.PageModel;
 import org.vedruna.palcole.domain.modelutils.PageableModel;
+import org.vedruna.palcole.infrastructure.adapters.inbound.dto.user.AdminUpdateUserDTO;
 import org.vedruna.palcole.infrastructure.adapters.inbound.dto.user.InsertUserDTO;
+import org.vedruna.palcole.infrastructure.adapters.inbound.dto.user.UpdateOwnProfileDTO;
 import org.vedruna.palcole.infrastructure.adapters.inbound.dto.user.UserDTO;
 
 class UserInConverterTest {
@@ -82,6 +84,8 @@ class UserInConverterTest {
     insertDtoInput.setUsername("juan.perez");
     insertDtoInput.setEmail("juan.perez@vedruna.org");
     insertDtoInput.setPassword("password123");
+    insertDtoInput.setRolesRoleId(2);
+    insertDtoInput.setEducationalCenter("Santa Joaquina de Vedruna");
 
     // EJECUCIÓN
     User res = converter.toDomainInsert(insertDtoInput);
@@ -91,9 +95,67 @@ class UserInConverterTest {
         () -> {
           assertNotNull(res);
           assertNull(res.getUserId());
+          assertEquals(2, res.getRolesRoleId());
+          assertEquals("juan.perez", res.getUsername());
+          assertEquals("juan.perez@vedruna.org", res.getEmail());
+          assertEquals("Santa Joaquina de Vedruna", res.getEducationalCenter());
+        });
+  }
+
+  @Test
+  @DisplayName("Test converter inbound toDomainOwnProfile Ok")
+  void toDomainOwnProfileOkTest() {
+
+    // INPUT
+    UpdateOwnProfileDTO dtoInput = new UpdateOwnProfileDTO();
+    dtoInput.setUsername("juan.perez");
+    dtoInput.setEmail("juan.perez@vedruna.org");
+    dtoInput.setPassword("password123");
+
+    // EJECUCIÓN
+    User res = converter.toDomainOwnProfile(dtoInput);
+
+    // VALIDACIONES
+    assertAll(
+        () -> {
+          assertNotNull(res);
+          assertNull(res.getUserId());
           assertNull(res.getRolesRoleId());
           assertEquals("juan.perez", res.getUsername());
           assertEquals("juan.perez@vedruna.org", res.getEmail());
+          assertEquals("password123", res.getPassword());
+        });
+  }
+
+  @Test
+  @DisplayName("Test converter inbound toDomainAdminUpdate Ok")
+  void toDomainAdminUpdateOkTest() {
+
+    // INPUT
+    AdminUpdateUserDTO dtoInput = new AdminUpdateUserDTO();
+    dtoInput.setUsername("juan.perez");
+    dtoInput.setEmail("juan.perez@vedruna.org");
+    dtoInput.setRolesRoleId(1);
+    dtoInput.setEducationalCenter("Santa Joaquina de Vedruna");
+    dtoInput.setIsEnabled(false);
+    dtoInput.setIsLocked(true);
+    dtoInput.setPassword("password123");
+
+    // EJECUCIÓN
+    User res = converter.toDomainAdminUpdate(dtoInput);
+
+    // VALIDACIONES
+    assertAll(
+        () -> {
+          assertNotNull(res);
+          assertNull(res.getUserId());
+          assertEquals(1, res.getRolesRoleId());
+          assertEquals("juan.perez", res.getUsername());
+          assertEquals("juan.perez@vedruna.org", res.getEmail());
+          assertEquals("Santa Joaquina de Vedruna", res.getEducationalCenter());
+          assertEquals(false, res.getIsEnabled());
+          assertEquals(true, res.getIsLocked());
+          assertEquals("password123", res.getPassword());
         });
   }
 

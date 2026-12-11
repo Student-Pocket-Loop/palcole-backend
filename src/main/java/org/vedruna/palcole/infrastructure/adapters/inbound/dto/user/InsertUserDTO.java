@@ -2,11 +2,12 @@ package org.vedruna.palcole.infrastructure.adapters.inbound.dto.user;
 
 import io.swagger.v3.oas.annotations.media.Schema;
 import jakarta.validation.constraints.Email;
+import jakarta.validation.constraints.Min;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Size;
 import lombok.Data;
 
-@Schema(description = "Datos requeridos para crear o actualizar una cuenta de usuario")
+@Schema(description = "Datos requeridos para crear una cuenta de usuario desde administración")
 @Data
 public class InsertUserDTO {
 
@@ -36,4 +37,17 @@ public class InsertUserDTO {
   @NotBlank(message = "La contraseña no puede estar vacio")
   @Size(max = 255, message = "La contraseña no puede superar los 255 caracteres")
   String password;
+
+  @Schema(
+      description =
+          "Identificador del rol a asignar. Si no se informa se asigna el rol USER por defecto.",
+      example = "2")
+  @Min(value = 1, message = "El identificador del rol debe ser mayor que cero")
+  Integer rolesRoleId;
+
+  @Schema(
+      description = "Centro educativo al que pertenece el usuario (máximo 150 caracteres)",
+      example = "Santa Joaquina de Vedruna")
+  @Size(max = 150, message = "El centro educativo no puede superar los 150 caracteres")
+  String educationalCenter;
 }

@@ -33,6 +33,7 @@ import org.vedruna.palcole.domain.exception.users.UserNotFoundException;
 import org.vedruna.palcole.domain.model.User;
 import org.vedruna.palcole.domain.modelutils.PageModel;
 import org.vedruna.palcole.domain.modelutils.PageableModel;
+import org.vedruna.palcole.domain.ports.inbound.user.AdminUpdateUserUseCase;
 import org.vedruna.palcole.domain.ports.inbound.user.ChangePasswordUseCase;
 import org.vedruna.palcole.domain.ports.inbound.user.DeleteUserUseCase;
 import org.vedruna.palcole.domain.ports.inbound.user.NewUserUseCase;
@@ -41,7 +42,9 @@ import org.vedruna.palcole.domain.ports.inbound.user.SelectUserByIdUseCase;
 import org.vedruna.palcole.domain.ports.inbound.user.UpdateUserUseCase;
 import org.vedruna.palcole.infrastructure.adapters.inbound.converter.UserInConverter;
 import org.vedruna.palcole.infrastructure.adapters.inbound.dto.ChangePasswordDTO;
+import org.vedruna.palcole.infrastructure.adapters.inbound.dto.user.AdminUpdateUserDTO;
 import org.vedruna.palcole.infrastructure.adapters.inbound.dto.user.InsertUserDTO;
+import org.vedruna.palcole.infrastructure.adapters.inbound.dto.user.UpdateOwnProfileDTO;
 import org.vedruna.palcole.infrastructure.adapters.inbound.dto.user.UserDTO;
 import org.vedruna.palcole.persistance.model.UserEntity;
 
@@ -57,6 +60,8 @@ class UserControllerTest {
   @Mock private SelectUserByIdUseCase selectUserByIdUseCase;
 
   @Mock private UpdateUserUseCase updateUserUseCase;
+
+  @Mock private AdminUpdateUserUseCase adminUpdateUserUseCase;
 
   @Mock private ChangePasswordUseCase changePasswordUseCase;
 
@@ -93,6 +98,26 @@ class UserControllerTest {
     InsertUserDTO dto = new InsertUserDTO();
     dto.setUsername(username);
     dto.setEmail(username.toLowerCase() + "@vedruna.org");
+    dto.setPassword("password123");
+    return dto;
+  }
+
+  private UpdateOwnProfileDTO crearUpdateOwnProfileDTO(String username) {
+    UpdateOwnProfileDTO dto = new UpdateOwnProfileDTO();
+    dto.setUsername(username);
+    dto.setEmail(username.toLowerCase() + "@vedruna.org");
+    dto.setPassword("password123");
+    return dto;
+  }
+
+  private AdminUpdateUserDTO crearAdminUpdateUserDTO(String username) {
+    AdminUpdateUserDTO dto = new AdminUpdateUserDTO();
+    dto.setUsername(username);
+    dto.setEmail(username.toLowerCase() + "@vedruna.org");
+    dto.setRolesRoleId(2);
+    dto.setEducationalCenter("Santa Joaquina de Vedruna");
+    dto.setIsEnabled(true);
+    dto.setIsLocked(false);
     dto.setPassword("password123");
     return dto;
   }
@@ -302,7 +327,7 @@ class UserControllerTest {
 
     // INPUT
     Integer userIdInput = 1;
-    InsertUserDTO insertUserDTOInput = crearInsertUserDTO("maria.garcia");
+    UpdateOwnProfileDTO updateOwnProfileDTOInput = crearUpdateOwnProfileDTO("maria.garcia");
 
     // ESPERADO
     UserDTO dtoEsperado = crearUserDTO(1, "maria.garcia", fechaFija);
@@ -313,14 +338,15 @@ class UserControllerTest {
     User userNuevosDatosMock = crearUser(null, "maria.garcia", fechaFija);
     User userActualizadoMock = crearUser(1, "maria.garcia", fechaFija);
 
-    when(userInConverter.toDomainInsert(insertUserDTOInput)).thenReturn(userNuevosDatosMock);
+    when(userInConverter.toDomainOwnProfile(updateOwnProfileDTOInput))
+        .thenReturn(userNuevosDatosMock);
     when(updateUserUseCase.updateUser(userIdInput, userNuevosDatosMock))
         .thenReturn(userActualizadoMock);
     when(userInConverter.toDto(userActualizadoMock))
         .thenReturn(crearUserDTO(1, "maria.garcia", fechaFija));
 
     // EJECUCIÓN
-    ResponseEntity<UserDTO> res = userController.updateUser(userIdInput, insertUserDTOInput);
+    ResponseEntity<UserDTO> res = userController.updateUser(userIdInput, updateOwnProfileDTOInput);
 
     // VALIDACIONES
     assertAll(
@@ -340,12 +366,13 @@ class UserControllerTest {
 
     // INPUT
     Integer userIdInput = 99;
-    InsertUserDTO insertUserDTOInput = crearInsertUserDTO("maria.garcia");
+    UpdateOwnProfileDTO updateOwnProfileDTOInput = crearUpdateOwnProfileDTO("maria.garcia");
 
     // MOCKS
     User userNuevosDatosMock = crearUser(null, "maria.garcia", fechaFija);
 
-    when(userInConverter.toDomainInsert(insertUserDTOInput)).thenReturn(userNuevosDatosMock);
+    when(userInConverter.toDomainOwnProfile(updateOwnProfileDTOInput))
+        .thenReturn(userNuevosDatosMock);
     when(updateUserUseCase.updateUser(userIdInput, userNuevosDatosMock))
         .thenThrow(new UserNotFoundException(userIdInput));
 
@@ -353,7 +380,71 @@ class UserControllerTest {
     UserNotFoundException ex =
         assertThrows(
             UserNotFoundException.class,
-            () -> userController.updateUser(userIdInput, insertUserDTOInput));
+            () -> userController.updateUser(userIdInput, updateOwnProfileDTOInput));
+
+    assertEquals("No se encuentra el usuario con id: 99", ex.getMessage());
+    verify(userInConverter, never()).toDto(any(User.class));
+  }
+
+  @Test
+  @DisplayName("Test controlador updateUserAsAdmin Ok")
+  void updateUserAsAdminOkTest() {
+
+    LocalDateTime fechaFija = LocalDateTime.of(2026, 1, 1, 10, 0);
+
+    // INPUT
+    Integer userIdInput = 2;
+    AdminUpdateUserDTO adminUpdateUserDTOInput = crearAdminUpdateUserDTO("maria.garcia");
+
+    // ESPERADO
+    UserDTO dtoEsperado = crearUserDTO(2, "maria.garcia", fechaFija);
+
+    // MOCKS
+    User userNuevosDatosMock = crearUser(null, "maria.garcia", fechaFija);
+    User userActualizadoMock = crearUser(2, "maria.garcia", fechaFija);
+
+    when(userInConverter.toDomainAdminUpdate(adminUpdateUserDTOInput))
+        .thenReturn(userNuevosDatosMock);
+    when(adminUpdateUserUseCase.updateUserAsAdmin(userIdInput, userNuevosDatosMock))
+        .thenReturn(userActualizadoMock);
+    when(userInConverter.toDto(userActualizadoMock)).thenReturn(dtoEsperado);
+
+    // EJECUCIÓN
+    ResponseEntity<UserDTO> res =
+        userController.updateUserAsAdmin(userIdInput, adminUpdateUserDTOInput);
+
+    // VALIDACIONES
+    assertAll(
+        () -> {
+          assertNotNull(res);
+          assertEquals(HttpStatus.OK, res.getStatusCode());
+          assertEquals(dtoEsperado, res.getBody());
+        });
+  }
+
+  @Test
+  @DisplayName("Test controlador updateUserAsAdmin Ko")
+  void updateUserAsAdminKoTest() {
+
+    LocalDateTime fechaFija = LocalDateTime.of(2026, 1, 1, 10, 0);
+
+    // INPUT
+    Integer userIdInput = 99;
+    AdminUpdateUserDTO adminUpdateUserDTOInput = crearAdminUpdateUserDTO("maria.garcia");
+
+    // MOCKS
+    User userNuevosDatosMock = crearUser(null, "maria.garcia", fechaFija);
+
+    when(userInConverter.toDomainAdminUpdate(adminUpdateUserDTOInput))
+        .thenReturn(userNuevosDatosMock);
+    when(adminUpdateUserUseCase.updateUserAsAdmin(userIdInput, userNuevosDatosMock))
+        .thenThrow(new UserNotFoundException(userIdInput));
+
+    // EJECUCIÓN Y VALIDACIONES
+    UserNotFoundException ex =
+        assertThrows(
+            UserNotFoundException.class,
+            () -> userController.updateUserAsAdmin(userIdInput, adminUpdateUserDTOInput));
 
     assertEquals("No se encuentra el usuario con id: 99", ex.getMessage());
     verify(userInConverter, never()).toDto(any(User.class));

@@ -12,6 +12,8 @@ public interface UserStorage {
 
   User updateUser(Integer userId, User newUser);
 
+  User updateUserAsAdmin(Integer userId, User newUser);
+
   User insertUser(User newUser);
 
   void deleteUser(Integer userId);

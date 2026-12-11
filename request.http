@@ -136,22 +136,37 @@ Authorization: Bearer {{loginAdmin.response.body.$.access_token}}
     "username": "alumno1",
     "email": "alumno1@localhost.es",
     "password": "Abcd1234",
+    "rolesRoleId": 2,
     "educationalCenter": "Santa Joaquina de Vedruna"
 }
 
-### USERS (solo ADMIN) - PUT
+### USERS (ADMIN o el propio usuario) - PUT (perfil propio)
+# Solo permite cambiar username, email y, opcionalmente, password.
 PUT {{baseUrl}}/users/2
 Content-Type: application/json
 Authorization: Bearer {{loginAdmin.response.body.$.access_token}}
 
 {
-    "roleId": 2,
     "username": "alumno1_editado",
     "email": "alumno1@localhost.es",
-    "password": "Abcd1234",
+    "password": "Abcd1234"
+}
+
+### USERS (solo ADMIN) - PUT ADMIN
+# Actualización completa desde el panel de administración.
+# La contraseña es opcional: si se omite se conserva la actual.
+PUT {{baseUrl}}/users/2/admin
+Content-Type: application/json
+Authorization: Bearer {{loginAdmin.response.body.$.access_token}}
+
+{
+    "username": "alumno1_editado",
+    "email": "alumno1@localhost.es",
+    "rolesRoleId": 2,
     "educationalCenter": "Santa Joaquina de Vedruna",
+    "isEnabled": true,
     "isLocked": false,
-    "isEnabled": true
+    "password": "Abcd1234"
 }
 
 ### USERS (solo ADMIN) - DELETE

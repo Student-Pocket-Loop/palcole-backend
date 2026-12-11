@@ -34,6 +34,7 @@ import org.vedruna.palcole.domain.exception.ResourceAlreadyExistsException;
 import org.vedruna.palcole.domain.exception.ResourceNotFoundException;
 import org.vedruna.palcole.domain.exception.roles.DefaultRoleNotFoundException;
 import org.vedruna.palcole.domain.exception.users.DefaultUserNotFoundException;
+import org.vedruna.palcole.domain.exception.users.LastAdminException;
 
 /**
  * Controlador de Asesoramiento REST (Global Exception Handler) para gestionar las excepciones
@@ -82,6 +83,20 @@ public class HandlerExceptionController extends ResponseEntityExceptionHandler {
                 ? ex.getMessage()
                 : "El recurso ya existe.");
     problemDetail.setTitle(ex.getClass().getSimpleName() + ": Resource Already Exists");
+    log.warn("{} (409 Conflict): {}", ex.getClass().getSimpleName(), ex.getMessage());
+    return handleExceptionInternal(
+        ex, problemDetail, new HttpHeaders(), HttpStatus.CONFLICT, request);
+  }
+
+  /**
+   * Maneja el intento de dejar el sistema sin administradores disponibles. Genera una respuesta 409
+   * Conflict.
+   */
+  @ExceptionHandler(LastAdminException.class)
+  protected ResponseEntity<Object> handleLastAdmin(LastAdminException ex, WebRequest request) {
+    ProblemDetail problemDetail =
+        ProblemDetail.forStatusAndDetail(HttpStatus.CONFLICT, ex.getMessage());
+    problemDetail.setTitle("LastAdminException: Last Available Administrator");
     log.warn("{} (409 Conflict): {}", ex.getClass().getSimpleName(), ex.getMessage());
     return handleExceptionInternal(
         ex, problemDetail, new HttpHeaders(), HttpStatus.CONFLICT, request);
