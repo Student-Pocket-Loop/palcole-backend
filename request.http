@@ -1,0 +1,570 @@
+# =====================================================================
+#  PALCOLE BACKEND - Peticiones de ejemplo (REST Client / IntelliJ HTTP)
+#  Ejecuta primero LOGIN ADMIN (y LOGIN USER si pruebas con ese rol).
+#  El token se reutiliza solo: {{loginAdmin.response.body.$.access_token}}
+#  Datos de ejemplo en src/main/resources/db/mysql/data.sql
+# =====================================================================
+
+@baseUrl = http://localhost:8080/api/v1
+
+### REGISTER
+POST {{baseUrl}}/auth/register
+Content-Type: application/json
+
+{
+    "username": "lucia2",
+    "password": "Abcd1234",
+    "email": "lucia@localhost.com"
+}
+
+### LOGIN ADMIN JOAQUIN
+# @name loginAdmin
+POST {{baseUrl}}/auth/login
+Content-Type: application/json
+
+{
+    "username": "joaquin",
+    "password": "Abcd1234"
+}
+
+### LOGIN USER MANUEL
+# @name loginUser
+POST {{baseUrl}}/auth/login
+Content-Type: application/json
+
+{
+    "username": "manuel",
+    "password": "Abcd1234"
+}
+
+### LOGIN USER LUCIA
+# @name loginLucia
+POST {{baseUrl}}/auth/login
+Content-Type: application/json
+
+{
+    "username": "lucia2",
+    "password": "Abcd1234"
+}
+
+### REFRESH
+POST {{baseUrl}}/auth/refresh
+Content-Type: application/json
+
+{
+    "refreshToken": "{{loginAdmin.response.body.$.refresh_token}}"
+}
+
+### PUBLIC
+GET {{baseUrl}}/main/public
+
+### PRIVATE
+GET {{baseUrl}}/main/private
+Authorization: Bearer {{loginUser.response.body.$.access_token}}
+
+### PROTECTED (solo ADMIN)
+GET {{baseUrl}}/main/admin
+Authorization: Bearer {{loginAdmin.response.body.$.access_token}}
+
+### ME
+GET {{baseUrl}}/auth/me
+Authorization: Bearer {{loginUser.response.body.$.access_token}}
+
+# =====================================================================
+#  ROLES (solo ADMIN)
+# =====================================================================
+
+### ROLES (solo ADMIN) - GET ALL
+GET {{baseUrl}}/roles/
+Authorization: Bearer {{loginAdmin.response.body.$.access_token}}
+
+### ROLES (solo ADMIN) - GET ALL (paginado y ordenado)
+GET {{baseUrl}}/roles/?page=0&size=5&sort=name,asc
+Authorization: Bearer {{loginAdmin.response.body.$.access_token}}
+
+### ROLES (solo ADMIN) - GET BY ID
+GET {{baseUrl}}/roles/2
+Authorization: Bearer {{loginAdmin.response.body.$.access_token}}
+
+### ROLES (solo ADMIN) - POST
+POST {{baseUrl}}/roles/
+Content-Type: application/json
+Authorization: Bearer {{loginAdmin.response.body.$.access_token}}
+
+{
+    "name": "NUEVO"
+}
+
+### ROLES (solo ADMIN) - PUT
+PUT {{baseUrl}}/roles/3
+Content-Type: application/json
+Authorization: Bearer {{loginAdmin.response.body.$.access_token}}
+
+{
+    "name": "ANTIGUO"
+}
+
+### ROLES (solo ADMIN) - DELETE
+DELETE {{baseUrl}}/roles/3
+Authorization: Bearer {{loginAdmin.response.body.$.access_token}}
+
+# =====================================================================
+#  USERS (solo ADMIN)
+# =====================================================================
+
+### PUBLIC USERS - GET PUBLIC PROFILE (no authentication)
+GET {{baseUrl}}/users/public/2
+
+### USERS (solo ADMIN) - GET ALL
+GET {{baseUrl}}/users/
+Authorization: Bearer {{loginAdmin.response.body.$.access_token}}
+
+### USERS (solo ADMIN) - GET ALL (paginado y ordenado)
+GET {{baseUrl}}/users/?page=0&size=5&sort=username,asc
+Authorization: Bearer {{loginAdmin.response.body.$.access_token}}
+
+### USERS (solo ADMIN) - GET BY ID
+GET {{baseUrl}}/users/1
+Authorization: Bearer {{loginAdmin.response.body.$.access_token}}
+
+### USERS (solo ADMIN) - POST
+POST {{baseUrl}}/users/
+Content-Type: application/json
+Authorization: Bearer {{loginAdmin.response.body.$.access_token}}
+
+{
+    "username": "alumno1",
+    "email": "alumno1@localhost.es",
+    "password": "Abcd1234",
+    "rolesRoleId": 2,
+    "educationalCenter": "Santa Joaquina de Vedruna"
+}
+
+### USERS (ADMIN o el propio usuario) - PUT (perfil propio)
+# Solo permite cambiar username, email y, opcionalmente, password.
+PUT {{baseUrl}}/users/2
+Content-Type: application/json
+Authorization: Bearer {{loginAdmin.response.body.$.access_token}}
+
+{
+    "username": "alumno1_editado",
+    "email": "alumno1@localhost.es",
+    "password": "Abcd1234"
+}
+
+### USERS (solo ADMIN) - PUT ADMIN
+# Actualización completa desde el panel de administración.
+# La contraseña es opcional: si se omite se conserva la actual.
+PUT {{baseUrl}}/users/2/admin
+Content-Type: application/json
+Authorization: Bearer {{loginAdmin.response.body.$.access_token}}
+
+{
+    "username": "alumno1_editado",
+    "email": "alumno1@localhost.es",
+    "rolesRoleId": 2,
+    "educationalCenter": "Santa Joaquina de Vedruna",
+    "isEnabled": true,
+    "isLocked": false,
+    "password": "Abcd1234"
+}
+
+### USERS (solo ADMIN) - DELETE
+DELETE {{baseUrl}}/users/3
+Authorization: Bearer {{loginAdmin.response.body.$.access_token}}
+
+### USERS (USER/ADMIN) - CAMBIAR CONTRASEÑA
+PUT {{baseUrl}}/users/me/password
+Content-Type: application/json
+Authorization: Bearer {{loginUser.response.body.$.access_token}}
+
+{
+    "currentPassword": "Abcd1234",
+    "newPassword": "NuevaPass2026"
+}
+
+# =====================================================================
+#  CATEGORIES (lectura: cualquier usuario; escritura: ADMIN)
+# =====================================================================
+
+### CATEGORIES (lectura: cualquier usuario; escritura: ADMIN) - GET ALL
+GET {{baseUrl}}/categories/
+Authorization: Bearer {{loginAdmin.response.body.$.access_token}}
+
+### CATEGORIES (lectura: cualquier usuario; escritura: ADMIN) - GET ALL (paginado y ordenado)
+GET {{baseUrl}}/categories/?page=0&size=5&sort=name,asc
+Authorization: Bearer {{loginAdmin.response.body.$.access_token}}
+
+### CATEGORIES (lectura: cualquier usuario; escritura: ADMIN) - GET BY ID
+GET {{baseUrl}}/categories/1
+Authorization: Bearer {{loginAdmin.response.body.$.access_token}}
+
+### CATEGORIES (lectura: cualquier usuario; escritura: ADMIN) - POST
+POST {{baseUrl}}/categories/
+Content-Type: application/json
+Authorization: Bearer {{loginAdmin.response.body.$.access_token}}
+
+{
+    "name": "Idiomas"
+}
+
+### CATEGORIES (lectura: cualquier usuario; escritura: ADMIN) - PUT
+PUT {{baseUrl}}/categories/1
+Content-Type: application/json
+Authorization: Bearer {{loginAdmin.response.body.$.access_token}}
+
+{
+    "name": "Idiomas y diccionarios"
+}
+
+### CATEGORIES (lectura: cualquier usuario; escritura: ADMIN) - DELETE
+DELETE {{baseUrl}}/categories/1
+Authorization: Bearer {{loginAdmin.response.body.$.access_token}}
+
+# =====================================================================
+#  PROMOTIONS (lectura: cualquier usuario; escritura: ADMIN)
+# =====================================================================
+
+### PROMOTIONS (lectura: cualquier usuario; escritura: ADMIN) - GET ALL (sin filtros)
+GET {{baseUrl}}/promotions/
+Authorization: Bearer {{loginAdmin.response.body.$.access_token}}
+
+### PROMOTIONS (lectura: cualquier usuario; escritura: ADMIN) - GET ALL (paginado y ordenado)
+GET {{baseUrl}}/promotions/?page=0&size=5&sort=title,asc
+Authorization: Bearer {{loginAdmin.response.body.$.access_token}}
+
+### PROMOTIONS (lectura: cualquier usuario; escritura: ADMIN) - GET ALL (filtrado)
+# Los criterios son opcionales y se combinan con AND.
+GET {{baseUrl}}/promotions/?minDiscountPercentage=20&maxDiscountPercentage=25&minDiscountAmount=5.00&maxDiscountAmount=10.00&categoryId=3&page=0&size=5&sort=title,asc
+Authorization: Bearer {{loginAdmin.response.body.$.access_token}}
+
+### PROMOTIONS (lectura: cualquier usuario; escritura: ADMIN) - GET BY ID
+GET {{baseUrl}}/promotions/1
+Authorization: Bearer {{loginAdmin.response.body.$.access_token}}
+
+### PROMOTIONS (lectura: cualquier usuario; escritura: ADMIN) - POST
+POST {{baseUrl}}/promotions/
+Content-Type: application/json
+Authorization: Bearer {{loginAdmin.response.body.$.access_token}}
+
+{
+    "categoryId": 3,
+    "title": "Mochilas escolares",
+    "description": "Descuento en mochilas",
+    "originalPrice": 40.00,
+    "discountPrice": 30.00,
+    "discountPercentage": 25,
+    "promoCode": "MOCHI25",
+    "startDate": "2026-09-01",
+    "endDate": "2026-10-15"
+}
+
+### PROMOTIONS (lectura: cualquier usuario; escritura: ADMIN) - PUT
+PUT {{baseUrl}}/promotions/3
+Content-Type: application/json
+Authorization: Bearer {{loginAdmin.response.body.$.access_token}}
+
+{
+    "categoryId": 3,
+    "title": "Mochilas escolares (ampliada)",
+    "description": "Descuento en mochilas",
+    "originalPrice": 40.00,
+    "discountPrice": 28.00,
+    "discountPercentage": 30,
+    "promoCode": "MOCHI30",
+    "startDate": "2026-09-01",
+    "endDate": "2026-10-31"
+}
+
+### PROMOTIONS (lectura: cualquier usuario; escritura: ADMIN) - DELETE
+DELETE {{baseUrl}}/promotions/3
+Authorization: Bearer {{loginAdmin.response.body.$.access_token}}
+
+# =====================================================================
+#  ACADEMIC ITEMS (cualquier usuario autenticado)
+# =====================================================================
+
+### ACADEMIC ITEMS (cualquier usuario autenticado) - GET ALL (sin filtros)
+GET {{baseUrl}}/academic-items/
+Authorization: Bearer {{loginAdmin.response.body.$.access_token}}
+
+### ACADEMIC ITEMS (cualquier usuario autenticado) - GET ALL (paginado y ordenado)
+GET {{baseUrl}}/academic-items/?page=0&size=5&sort=title,asc
+Authorization: Bearer {{loginAdmin.response.body.$.access_token}}
+
+### ACADEMIC ITEMS (cualquier usuario autenticado) - GET ALL (filtrado)
+# Los criterios son opcionales y se combinan con AND.
+GET {{baseUrl}}/academic-items/?minPrice=5.00&maxPrice=20.00&saleStatus=DISPONIBLE&categoryId=1&page=0&size=5&sort=price,asc
+Authorization: Bearer {{loginAdmin.response.body.$.access_token}}
+
+# ====================================================================
+#  ACADEMIC ITEMS - EXPLORE (catálogo disponible)
+#  Solo devuelve artículos DISPONIBLE. Si se envía token, excluye los
+#  artículos publicados por el usuario autenticado. Sin token (visitante)
+#  no excluye a nadie. El parámetro saleStatus se ignora.
+# =====================================================================
+
+### EXPLORE - CREAR ARTÍCULO DISPONIBLE PARA PROBAR (como manuel)
+# @name createExploreItem
+# Se crea con studentId=2 (manuel). Al no enviar saleStatus, se guarda DISPONIBLE.
+POST {{baseUrl}}/academic-items/
+Content-Type: application/json
+Authorization: Bearer {{loginUser.response.body.$.access_token}}
+
+{
+    "studentId": 2,
+    "categoryId": 1,
+    "title": "Artículo disponible para probar /explore",
+    "description": "Artículo de prueba creado por manuel para comprobar el catálogo disponible.",
+    "price": 9.99,
+    "itemCondition": "COMO_NUEVO",
+    "listingType": "VENTA"
+}
+
+### EXPLORE - VISITANTE (sin token)
+# Debe incluir el artículo creado (createExploreItem) y solo estados DISPONIBLE.
+GET {{baseUrl}}/academic-items/explore?page=0&size=10&sort=publishedAt,desc
+
+### EXPLORE - USUARIO AUTENTICADO (manuel)
+# No debe incluir el artículo creado por manuel (createExploreItem).
+GET {{baseUrl}}/academic-items/explore?page=0&size=10&sort=publishedAt,desc
+Authorization: Bearer {{loginUser.response.body.$.access_token}}
+
+### EXPLORE - ADMIN CON FILTROS OPCIONALES
+# El admin (joaquin, id=1) no es el propietario, así que sí debe ver el artículo.
+# saleStatus=RESERVADO se ignora: el endpoint siempre filtra por DISPONIBLE.
+GET {{baseUrl}}/academic-items/explore?minPrice=1.00&maxPrice=100.00&categoryId=1&saleStatus=RESERVADO&page=0&size=5&sort=price,asc
+Authorization: Bearer {{loginAdmin.response.body.$.access_token}}
+
+### EXPLORE - ELIMINAR ARTÍCULO DE PRUEBA
+DELETE {{baseUrl}}/academic-items/{{createExploreItem.response.body.$.itemId}}
+Authorization: Bearer {{loginAdmin.response.body.$.access_token}}
+
+### ACADEMIC ITEMS (cualquier usuario autenticado) - GET BY ID
+GET {{baseUrl}}/academic-items/1
+Authorization: Bearer {{loginAdmin.response.body.$.access_token}}
+
+### ACADEMIC ITEMS (cualquier usuario autenticado) - POST
+POST {{baseUrl}}/academic-items/
+Content-Type: application/json
+Authorization: Bearer {{loginAdmin.response.body.$.access_token}}
+
+{
+    "studentId": 1,
+    "categoryId": 1,
+    "title": "Libro de Programación",
+    "description": "Apenas usado",
+    "price": 12.50,
+    "itemCondition": "COMO_NUEVO",
+    "listingType": "VENTA"
+}
+
+### ACADEMIC ITEMS (cualquier usuario autenticado) - PUT
+PUT {{baseUrl}}/academic-items/1
+Content-Type: application/json
+Authorization: Bearer {{loginAdmin.response.body.$.access_token}}
+
+{
+    "categoryId": 1,
+    "title": "Libro de Programación",
+    "description": "Apenas usado",
+    "price": 10.00,
+    "itemCondition": "COMO_NUEVO"
+}
+
+### ACADEMIC ITEMS - CREATE AN ITEM FOR IMAGE CRUD TEST
+# Ejecuta primero LOGIN ADMIN. Devuelve itemId para las siguientes peticiones.
+# @name createImageCrudItem
+POST {{baseUrl}}/academic-items/
+Content-Type: application/json
+Authorization: Bearer {{loginAdmin.response.body.$.access_token}}
+
+{
+    "studentId": 1,
+    "categoryId": 1,
+    "title": "Artículo temporal para probar imágenes",
+    "description": "Anuncio de prueba para añadir, consultar, reemplazar y borrar imágenes.",
+    "price": 1.00,
+    "itemCondition": "NUEVO",
+    "listingType": "VENTA"
+}
+
+# En las siguientes peticiones, usa una imagen JPEG/PNG/WebP local de menos de 10 MB.
+# Puedes usar este PNG de prueba o cambiarlo por una foto real.
+
+### ACADEMIC ITEM IMAGES - ADD (CREATE)
+# @name addImageToCrudItem
+POST {{baseUrl}}/academic-items/{{createImageCrudItem.response.body.$.itemId}}/images
+Authorization: Bearer {{loginAdmin.response.body.$.access_token}}
+Content-Type: multipart/form-data; boundary=PalcoleImageBoundary
+
+--PalcoleImageBoundary
+Content-Disposition: form-data; name="images"; filename="test-image.png"
+Content-Type: image/png
+
+< ./src/test/resources/test-image.png
+--PalcoleImageBoundary--
+
+### ACADEMIC ITEM IMAGES - GET ALL
+GET {{baseUrl}}/academic-items/{{createImageCrudItem.response.body.$.itemId}}/images
+Authorization: Bearer {{loginAdmin.response.body.$.access_token}}
+
+### ACADEMIC ITEM IMAGES - GET BY ID
+GET {{baseUrl}}/academic-items/{{createImageCrudItem.response.body.$.itemId}}/images/{{addImageToCrudItem.response.body.$[0].imageId}}
+Authorization: Bearer {{loginAdmin.response.body.$.access_token}}
+
+### ACADEMIC ITEM IMAGES - UPDATE (REPLACE)
+PUT {{baseUrl}}/academic-items/{{createImageCrudItem.response.body.$.itemId}}/images/{{addImageToCrudItem.response.body.$[0].imageId}}
+Authorization: Bearer {{loginAdmin.response.body.$.access_token}}
+Content-Type: multipart/form-data; boundary=PalcoleReplaceImageBoundary
+
+--PalcoleReplaceImageBoundary
+Content-Disposition: form-data; name="image"; filename="replacement.png"
+Content-Type: image/png
+
+< ./src/test/resources/test-image.png
+--PalcoleReplaceImageBoundary--
+
+### ACADEMIC ITEM IMAGES - DELETE
+DELETE {{baseUrl}}/academic-items/{{createImageCrudItem.response.body.$.itemId}}/images/{{addImageToCrudItem.response.body.$[0].imageId}}
+Authorization: Bearer {{loginAdmin.response.body.$.access_token}}
+
+### ACADEMIC ITEMS - GET TEST ITEM AFTER IMAGE CRUD
+GET {{baseUrl}}/academic-items/{{createImageCrudItem.response.body.$.itemId}}
+Authorization: Bearer {{loginAdmin.response.body.$.access_token}}
+
+### ACADEMIC ITEMS (cualquier usuario autenticado) - DELETE
+DELETE {{baseUrl}}/academic-items/1
+Authorization: Bearer {{loginAdmin.response.body.$.access_token}}
+
+### PUBLIC REVIEWS - GET REVIEWS FOR USER (no authentication)
+GET {{baseUrl}}/reviews/users/2
+
+# =====================================================================
+#  MARKETPLACE TRANSACTIONS
+# =====================================================================
+
+### RESERVAR ARTÍCULO 1 (Lucia compra a Manuel)
+# @name reserveItem
+POST {{baseUrl}}/marketplace-transactions/items/1/reserve
+Authorization: Bearer {{loginLucia.response.body.$.access_token}}
+
+### VER MIS RESERVAS Y COMPRAS
+GET {{baseUrl}}/marketplace-transactions/mine
+Authorization: Bearer {{loginLucia.response.body.$.access_token}}
+
+### VER DETALLE DE LA RESERVA
+GET {{baseUrl}}/marketplace-transactions/{{reserveItem.response.body.$.transactionId}}
+Authorization: Bearer {{loginUser.response.body.$.access_token}}
+
+### COMPLETAR COMPRA (solo vendedor, confirmar entrega)
+POST {{baseUrl}}/marketplace-transactions/{{reserveItem.response.body.$.transactionId}}/complete
+Authorization: Bearer {{loginUser.response.body.$.access_token}}
+
+### CANCELAR RESERVA (alternativa a completar; comprador o vendedor)
+POST {{baseUrl}}/marketplace-transactions/{{reserveItem.response.body.$.transactionId}}/cancel
+Authorization: Bearer {{loginLucia.response.body.$.access_token}}
+
+# =====================================================================
+#  CONVERSATIONS (GET ALL y DELETE: ADMIN; sin PUT)
+# =====================================================================
+
+### CONVERSATIONS (GET ALL y DELETE: ADMIN; sin PUT) - GET ALL
+GET {{baseUrl}}/conversations/
+Authorization: Bearer {{loginAdmin.response.body.$.access_token}}
+
+### CONVERSATIONS (GET ALL y DELETE: ADMIN; sin PUT) - GET ALL (paginado y ordenado)
+GET {{baseUrl}}/conversations/?page=0&size=5&sort=conversationId,asc
+Authorization: Bearer {{loginAdmin.response.body.$.access_token}}
+
+### CONVERSATIONS (GET ALL y DELETE: ADMIN; sin PUT) - GET BY ID
+GET {{baseUrl}}/conversations/1
+Authorization: Bearer {{loginAdmin.response.body.$.access_token}}
+
+### CONVERSATIONS (GET ALL y DELETE: ADMIN; sin PUT) - POST
+POST {{baseUrl}}/conversations/
+Content-Type: application/json
+Authorization: Bearer {{loginAdmin.response.body.$.access_token}}
+
+{
+    "itemId": 1,
+    "buyerId": 1
+}
+
+### CONVERSATIONS (GET ALL y DELETE: ADMIN; sin PUT) - DELETE
+DELETE {{baseUrl}}/conversations/1
+Authorization: Bearer {{loginAdmin.response.body.$.access_token}}
+
+# =====================================================================
+#  MESSAGES (GET ALL: ADMIN)
+# =====================================================================
+
+### MESSAGES (GET ALL: ADMIN) - GET ALL
+GET {{baseUrl}}/messages/
+Authorization: Bearer {{loginAdmin.response.body.$.access_token}}
+
+### MESSAGES (GET ALL: ADMIN) - GET ALL (paginado y ordenado)
+GET {{baseUrl}}/messages/?page=0&size=5&sort=sentAt,asc
+Authorization: Bearer {{loginAdmin.response.body.$.access_token}}
+
+### MESSAGES (GET ALL: ADMIN) - GET BY ID
+GET {{baseUrl}}/messages/4
+Authorization: Bearer {{loginAdmin.response.body.$.access_token}}
+
+### MESSAGES (GET ALL: ADMIN) - POST
+POST {{baseUrl}}/messages/
+Content-Type: application/json
+Authorization: Bearer {{loginAdmin.response.body.$.access_token}}
+
+{
+    "conversationId": 1,
+    "senderId": 1,
+    "content": "Hola, ¿sigue disponible?"
+}
+
+### MESSAGES (GET ALL: ADMIN) - PUT
+PUT {{baseUrl}}/messages/4
+Content-Type: application/json
+Authorization: Bearer {{loginAdmin.response.body.$.access_token}}
+
+{
+    "content": "Hola, ¿sigue disponible el libro?"
+}
+
+### MESSAGES (GET ALL: ADMIN) - DELETE
+DELETE {{baseUrl}}/messages/4
+Authorization: Bearer {{loginAdmin.response.body.$.access_token}}
+
+# =====================================================================
+#  FAVORITE ITEMS (sin PUT: solo hay clave)
+# =====================================================================
+
+### FAVORITE ITEMS (sin PUT: solo hay clave) - GET ALL
+GET {{baseUrl}}/favorite-items/
+Authorization: Bearer {{loginAdmin.response.body.$.access_token}}
+
+### FAVORITE ITEMS (sin PUT: solo hay clave) - GET ALL (paginado y ordenado)
+GET {{baseUrl}}/favorite-items/?page=0&size=5&sort=itemId,asc
+Authorization: Bearer {{loginAdmin.response.body.$.access_token}}
+
+### FAVORITE ITEMS (sin PUT: solo hay clave) - GET BY ID
+GET {{baseUrl}}/favorite-items/3/1
+Authorization: Bearer {{loginAdmin.response.body.$.access_token}}
+
+### FAVORITE ITEMS (sin PUT: solo hay clave) - POST
+POST {{baseUrl}}/favorite-items/
+Content-Type: application/json
+Authorization: Bearer {{loginAdmin.response.body.$.access_token}}
+
+{
+    "userId": 1,
+    "itemId": 1
+}
+
+### FAVORITE ITEMS (sin PUT: solo hay clave) - DELETE
+DELETE {{baseUrl}}/favorite-items/1/1
+Authorization: Bearer {{loginAdmin.response.body.$.access_token}}
+
+### SWAGGER
+http://localhost:8080/swagger-ui/index.html
+Authorization: Bearer {{loginAdmin.response.body.$.access_token}}

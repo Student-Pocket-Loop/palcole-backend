@@ -2,10 +2,20 @@ spring:
   application:
     name: palcole
 
+  servlet:
+    multipart:
+      max-file-size: 10MB
+      max-request-size: 55MB
+
+  cache:
+    type: caffeine
+    caffeine:
+      spec: maximumSize=500,expireAfterWrite=10m
+
   datasource:
     # Cadena de conexion a la bbdd.
     # Al poner el valor entre ${key:value} priorizamos la variable de entorno de nombre key. Si no la encuentra, toma el valor value.
-    url: jdbc:mysql://localhost:3306/palcole
+    url: jdbc:mysql://localhost:3306/palcole?createDatabaseIfNotExist=true
     username: root
     password: root
 
@@ -22,6 +32,9 @@ spring:
 
     # Mostrar en la consola las consultas SQL (false no las muestra, true las muestra).
     show-sql: true
+
+cloudinary:
+  url: ${CLOUDINARY_URL:}
 
 springdoc:
   # Asegura que el JSON de la especificación esté bien ordenado.
@@ -54,6 +67,14 @@ management:
 
 auth:
   access-token-secret-key: TlTIvl1NEveRzk2B0mBo7tjgrmzTu+p+eZ51XjGZ6es=
-  access-token-expiration: 180000
+  access-token-expiration: 3600000
   refresh-token-secret-key: vtOOzscw8YTmfExujYAnG/riprsNbnpsBmYywhQgJkU=
   refresh-token-expiration: 604800000 
+
+  springdoc:
+    swagger-ui:
+      tags-sorter: alpha
+      operations-sorter: method
+      persist-authorization: true
+      display-request-duration: true
+      filter: true
