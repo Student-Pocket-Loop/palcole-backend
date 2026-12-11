@@ -10,13 +10,28 @@ import org.vedruna.palcole.domain.modelutils.PageableModel;
 import org.vedruna.palcole.infrastructure.adapters.outbound.storage.entity.ConversationEntity;
 import org.vedruna.palcole.infrastructure.adapters.util.PageableUtils;
 
+/**
+ * Conversor MapStruct entre {@link ConversationEntity} y el modelo de dominio {@link Conversation}.
+ */
 @Mapper(componentModel = "spring")
 public interface ConversationOutConverter {
 
+  /**
+   * Convierte una entidad de conversación en su modelo de dominio.
+   *
+   * @param conversationEntity entidad JPA de la conversación.
+   * @return modelo de dominio {@link Conversation}.
+   */
   @Mapping(source = "item.itemId", target = "itemId")
   @Mapping(source = "buyer.userId", target = "buyerId")
   Conversation toDomain(ConversationEntity conversationEntity);
 
+  /**
+   * Convierte un modelo de dominio de conversación en su entidad JPA.
+   *
+   * @param conversation modelo de dominio de la conversación.
+   * @return entidad JPA {@link ConversationEntity}.
+   */
   @Mapping(target = "item", ignore = true)
   @Mapping(target = "buyer", ignore = true)
   ConversationEntity toEntity(Conversation conversation);

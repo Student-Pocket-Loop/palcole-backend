@@ -32,13 +32,24 @@ import org.springframework.security.core.userdetails.UsernameNotFoundException;
 import org.springframework.web.context.request.WebRequest;
 import org.vedruna.palcole.domain.exception.users.TooManyLoginAttemptsException;
 
+/**
+ * Tests unitarios de {@link HandlerSecurityExController}.
+ *
+ * <p>Verifican el manejo de excepciones de seguridad y autenticación, comprobando los códigos HTTP,
+ * títulos, detalles y propiedades adicionales devueltas en cada {@link ProblemDetail}.
+ */
 @ExtendWith(MockitoExtension.class)
 class HandlerSecurityExControllerTest {
 
+  /** Mock de la petición web asociada al error. */
   @Mock private WebRequest request;
 
+  /** Controlador de excepciones de seguridad bajo prueba. */
   @InjectMocks private HandlerSecurityExController handlerSecurityExController;
 
+  /**
+   * Verifica el manejo de {@link AccessDeniedException} devolviendo código 403 y acceso denegado.
+   */
   @Test
   @DisplayName("Test handler handleAccessDenied Ok")
   void handleAccessDeniedOkTest() {
@@ -68,6 +79,10 @@ class HandlerSecurityExControllerTest {
         });
   }
 
+  /**
+   * Verifica el manejo de {@link BadCredentialsException} devolviendo código 401 y error de
+   * credenciales inválidas.
+   */
   @Test
   @DisplayName("Test handler handleBadCredentials Ok")
   void handleBadCredentialsOkTest() {
@@ -97,6 +112,9 @@ class HandlerSecurityExControllerTest {
         });
   }
 
+  /**
+   * Verifica el manejo de {@link UsernameNotFoundException} cuando incluye mensaje personalizado.
+   */
   @Test
   @DisplayName("Test handler handleUsernameNotFound Ok")
   void handleUsernameNotFoundOkTest() {
@@ -125,6 +143,10 @@ class HandlerSecurityExControllerTest {
         });
   }
 
+  /**
+   * Verifica que ante {@link UsernameNotFoundException} con mensaje nulo o en blanco se devuelve el
+   * detalle por defecto.
+   */
   @Test
   @DisplayName("Test handler handleUsernameNotFound mensaje null y blanco")
   void handleUsernameNotFoundNullAndBlankTest() {
@@ -149,6 +171,10 @@ class HandlerSecurityExControllerTest {
         });
   }
 
+  /**
+   * Verifica el manejo de {@link LockedException} devolviendo código 401 y estado de cuenta
+   * bloqueada.
+   */
   @Test
   @DisplayName("Test handler handleLocked Ok")
   void handleLockedOkTest() {
@@ -178,6 +204,10 @@ class HandlerSecurityExControllerTest {
         });
   }
 
+  /**
+   * Verifica el manejo de {@link DisabledException} devolviendo código 401 y estado de cuenta
+   * deshabilitada.
+   */
   @Test
   @DisplayName("Test handler handleDisabled Ok")
   void handleDisabledOkTest() {
@@ -207,6 +237,10 @@ class HandlerSecurityExControllerTest {
         });
   }
 
+  /**
+   * Verifica el manejo de {@link AccountExpiredException} devolviendo código 401 y estado de cuenta
+   * expirada.
+   */
   @Test
   @DisplayName("Test handler handleAccountExpired Ok")
   void handleAccountExpiredOkTest() {
@@ -236,6 +270,10 @@ class HandlerSecurityExControllerTest {
         });
   }
 
+  /**
+   * Verifica el manejo de {@link CredentialsExpiredException} devolviendo código 401 y estado de
+   * credenciales expiradas.
+   */
   @Test
   @DisplayName("Test handler handleCredentialsExpired Ok")
   void handleCredentialsExpiredOkTest() {
@@ -267,6 +305,7 @@ class HandlerSecurityExControllerTest {
         });
   }
 
+  /** Verifica el manejo de {@link AccountStatusException} cuando incluye un mensaje específico. */
   @Test
   @DisplayName("Test handler handleAccountStatus Ok")
   void handleAccountStatusOkTest() {
@@ -296,6 +335,10 @@ class HandlerSecurityExControllerTest {
         });
   }
 
+  /**
+   * Verifica que ante {@link AccountStatusException} con mensaje nulo o en blanco se devuelve el
+   * detalle por defecto.
+   */
   @Test
   @DisplayName("Test handler handleAccountStatus mensaje null y blanco")
   void handleAccountStatusNullAndBlankTest() {
@@ -328,6 +371,10 @@ class HandlerSecurityExControllerTest {
         });
   }
 
+  /**
+   * Verifica el manejo de {@link InsufficientAuthenticationException} devolviendo código 401 por
+   * autenticación insuficiente.
+   */
   @Test
   @DisplayName("Test handler handleInsufficientAuthentication Ok")
   void handleInsufficientAuthenticationOkTest() {
@@ -360,6 +407,10 @@ class HandlerSecurityExControllerTest {
         });
   }
 
+  /**
+   * Verifica el manejo de {@link AuthenticationCredentialsNotFoundException} devolviendo código 401
+   * por ausencia de credenciales.
+   */
   @Test
   @DisplayName("Test handler handleAuthenticationCredentialsNotFound Ok")
   void handleAuthenticationCredentialsNotFoundOkTest() {
@@ -392,6 +443,10 @@ class HandlerSecurityExControllerTest {
         });
   }
 
+  /**
+   * Verifica el manejo de {@link JwtException} devolviendo código 401 por token inválido o
+   * expirado.
+   */
   @Test
   @DisplayName("Test handler handleJwtException Ok")
   void handleJwtExceptionOkTest() {
@@ -421,6 +476,7 @@ class HandlerSecurityExControllerTest {
         });
   }
 
+  /** Verifica el manejo de {@link AuthenticationException} cuando incluye un mensaje específico. */
   @Test
   @DisplayName("Test handler handleAuthentication Ok")
   void handleAuthenticationOkTest() {
@@ -451,6 +507,10 @@ class HandlerSecurityExControllerTest {
         });
   }
 
+  /**
+   * Verifica que ante {@link AuthenticationException} con mensaje nulo o en blanco se devuelve el
+   * detalle por defecto.
+   */
   @Test
   @DisplayName("Test handler handleAuthentication mensaje null y blanco")
   void handleAuthenticationNullAndBlankTest() {
@@ -483,6 +543,10 @@ class HandlerSecurityExControllerTest {
         });
   }
 
+  /**
+   * Verifica el manejo de {@link TooManyLoginAttemptsException} devolviendo código 429 y el mensaje
+   * de bloqueo temporal.
+   */
   @Test
   @DisplayName("Test handler handleTooManyLoginAttempts Ok")
   void handleTooManyLoginAttemptsOkTest() {
@@ -510,6 +574,10 @@ class HandlerSecurityExControllerTest {
         });
   }
 
+  /**
+   * Verifica que ante {@link TooManyLoginAttemptsException} con mensaje nulo o en blanco se
+   * devuelve el detalle por defecto.
+   */
   @Test
   @DisplayName("Test handler handleTooManyLoginAttempts mensaje null y blanco")
   void handleTooManyLoginAttemptsNullAndBlankTest() {

@@ -12,6 +12,7 @@ import org.vedruna.palcole.domain.model.enums.ItemCondition;
 import org.vedruna.palcole.domain.model.enums.ListingType;
 import org.vedruna.palcole.domain.model.enums.SaleStatus;
 
+/** DTO de entrada con los datos editables para actualizar un artículo académico existente. */
 @Schema(description = "Datos requeridos para actualizar un artículo académico existente")
 @Data
 public class UpdateAcademicItemDTO {

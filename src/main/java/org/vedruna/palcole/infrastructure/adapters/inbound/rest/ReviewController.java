@@ -35,6 +35,12 @@ import org.vedruna.palcole.infrastructure.adapters.inbound.dto.reviews.CreateRev
 import org.vedruna.palcole.infrastructure.adapters.inbound.dto.reviews.ReviewDTO;
 import org.vedruna.palcole.persistance.model.UserEntity;
 
+/**
+ * Controlador REST para la gestión de valoraciones de pedidos entregados.
+ *
+ * <p>Adaptador de entrada que expone los endpoints bajo {@code /api/v1/reviews} para listar, crear,
+ * consultar y eliminar lógicamente valoraciones entre compradores y vendedores.
+ */
 @Tag(name = "Reviews", description = "Valoraciones de pedidos entregados")
 @SecurityRequirement(name = "bearerAuth")
 @AllArgsConstructor
@@ -46,6 +52,13 @@ public class ReviewController {
   private final ReviewUseCase reviewUseCase;
   private final ReviewInConverter reviewInConverter;
 
+  /**
+   * Lista de forma paginada todas las valoraciones, incluidas las eliminadas (solo
+   * administradores).
+   *
+   * @param pageable configuración de paginación y ordenación
+   * @return respuesta 200 con la página de {@link ReviewDTO}
+   */
   @Operation(
       summary = "Listar todas las valoraciones",
       description =
@@ -59,6 +72,13 @@ public class ReviewController {
             reviewUseCase.selectAllReviews(pageableModel), pageableModel));
   }
 
+  /**
+   * Crea una valoración sobre la contraparte de un pedido ya entregado.
+   *
+   * @param createReviewDTO datos validados de la valoración (pedido, puntuación y comentario)
+   * @param user usuario autenticado que emite la valoración
+   * @return respuesta 201 con la {@link ReviewDTO} creada
+   */
   @Operation(
       summary = "Crear una valoración",
       description =
@@ -89,6 +109,12 @@ public class ReviewController {
     return ResponseEntity.status(HttpStatus.CREATED).body(reviewInConverter.toDto(review));
   }
 
+  /**
+   * Consulta las valoraciones recibidas por un usuario concreto.
+   *
+   * @param revieweeId identificador del usuario valorado
+   * @return respuesta 200 con la lista de {@link ReviewDTO} recibidas
+   */
   @Operation(
       summary = "Consultar valoraciones de un usuario",
       description = "Devuelve las valoraciones recibidas por el usuario indicado.")
@@ -105,6 +131,12 @@ public class ReviewController {
     return ResponseEntity.ok(reviewDTOs);
   }
 
+  /**
+   * Consulta una valoración por su identificador, incluidas las eliminadas (solo administradores).
+   *
+   * @param reviewId identificador de la valoración
+   * @return respuesta 200 con la {@link ReviewDTO} encontrada
+   */
   @Operation(
       summary = "Consultar una valoración",
       description = "Permite consultar una valoración, incluidas las eliminadas. Solo ADMIN.")
@@ -121,6 +153,12 @@ public class ReviewController {
     return ResponseEntity.ok(reviewInConverter.toDto(reviewUseCase.findReviewById(reviewId)));
   }
 
+  /**
+   * Elimina lógicamente una valoración desde administración conservando el historial.
+   *
+   * @param reviewId identificador de la valoración a eliminar
+   * @return respuesta 204 sin contenido
+   */
   @Operation(
       summary = "Eliminar una valoración",
       description =

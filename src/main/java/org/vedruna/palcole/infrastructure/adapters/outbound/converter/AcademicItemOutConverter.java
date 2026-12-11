@@ -12,16 +12,37 @@ import org.vedruna.palcole.infrastructure.adapters.outbound.storage.entity.Acade
 import org.vedruna.palcole.infrastructure.adapters.outbound.storage.entity.AcademicItemImageEntity;
 import org.vedruna.palcole.infrastructure.adapters.util.PageableUtils;
 
+/**
+ * Conversor MapStruct entre {@link AcademicItemEntity} y el modelo de dominio {@link AcademicItem}.
+ */
 @Mapper(componentModel = "spring")
 public interface AcademicItemOutConverter {
 
+  /**
+   * Convierte una entidad de artículo académico en su modelo de dominio.
+   *
+   * @param academicItemEntity entidad JPA del artículo académico.
+   * @return modelo de dominio {@link AcademicItem}.
+   */
   @Mapping(source = "student.userId", target = "studentId")
   @Mapping(source = "category.categoryId", target = "categoryId")
   AcademicItem toDomain(AcademicItemEntity academicItemEntity);
 
+  /**
+   * Convierte una entidad de imagen de artículo académico en su modelo de dominio.
+   *
+   * @param academicItemImageEntity entidad JPA de la imagen.
+   * @return modelo de dominio {@link AcademicItemImage}.
+   */
   @Mapping(source = "academicItem.itemId", target = "itemId")
   AcademicItemImage toDomain(AcademicItemImageEntity academicItemImageEntity);
 
+  /**
+   * Convierte un modelo de dominio de artículo académico en su entidad JPA.
+   *
+   * @param academicItem modelo de dominio del artículo académico.
+   * @return entidad JPA {@link AcademicItemEntity}.
+   */
   @Mapping(target = "student", ignore = true)
   @Mapping(target = "category", ignore = true)
   @Mapping(target = "conversations", ignore = true)

@@ -7,6 +7,9 @@ import jakarta.persistence.IdClass;
 import jakarta.persistence.Table;
 import lombok.Data;
 
+/**
+ * Entidad JPA que representa la relación de artículo favorito en la tabla {@code favorite_items}.
+ */
 @Data
 @Entity
 @Table(name = "favorite_items")

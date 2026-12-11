@@ -13,16 +13,42 @@ import org.vedruna.palcole.domain.modelutils.PageableModel;
 import org.vedruna.palcole.infrastructure.adapters.inbound.dto.reviews.ReviewDTO;
 import org.vedruna.palcole.infrastructure.adapters.util.PageableUtils;
 
+/**
+ * Converter MapStruct del adaptador de entrada para las valoraciones.
+ *
+ * <p>Traduce valoraciones del dominio a DTO de respuesta y compone páginas de valoraciones para los
+ * endpoints de listado administrativo.
+ */
 @Mapper(componentModel = "spring")
 public interface ReviewInConverter {
 
+  /**
+   * Convierte una valoración de dominio en su DTO de respuesta.
+   *
+   * @param review valoración de dominio
+   * @return el DTO que se expone a través de la API
+   */
   ReviewDTO toDto(Review review);
 
+  /**
+   * Adapta la paginación de Spring Data al modelo de paginación del dominio.
+   *
+   * @param pageable paginación recibida en la petición HTTP
+   * @return el modelo de paginación del dominio
+   */
   default PageableModel toPageableModel(Pageable pageable) {
     return new PageableModel(
         pageable.getPageNumber(), pageable.getPageSize(), pageable.getSort().toString());
   }
 
+  /**
+   * Convierte una página de valoraciones del dominio en una {@link Page} de {@link ReviewDTO},
+   * conservando la ordenación y el total de elementos.
+   *
+   * @param pageModel página de valoraciones del dominio
+   * @param pageableModel paginación original, puede ser {@code null}
+   * @return la página de DTOs lista para serializarse
+   */
   default Page<ReviewDTO> toReviewsPage(PageModel<Review> pageModel, PageableModel pageableModel) {
     List<ReviewDTO> reviews = new ArrayList<>(pageModel.getContent().size());
     for (Review review : pageModel.getContent()) {

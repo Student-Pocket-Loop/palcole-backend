@@ -20,10 +20,18 @@ import org.vedruna.palcole.domain.modelutils.PageableModel;
 import org.vedruna.palcole.infrastructure.adapters.inbound.dto.role.InsertRoleDTO;
 import org.vedruna.palcole.infrastructure.adapters.inbound.dto.role.RoleDTO;
 
+/** Tests unitarios de {@link RoleInConverter}, conversor de entrada para roles. */
 class RoleInConverterTest {
 
   private final RoleInConverter converter = Mappers.getMapper(RoleInConverter.class);
 
+  /**
+   * Crea un rol de dominio para pruebas.
+   *
+   * @param roleId identificador del rol
+   * @param name nombre del rol
+   * @return rol de dominio configurado
+   */
   private Role crearRole(Integer roleId, String name) {
     Role role = new Role();
     role.setRoleId(roleId);
@@ -31,6 +39,13 @@ class RoleInConverterTest {
     return role;
   }
 
+  /**
+   * Crea un DTO de rol para pruebas.
+   *
+   * @param roleId identificador del rol
+   * @param name nombre del rol
+   * @return DTO de rol configurado
+   */
   private RoleDTO crearRoleDTO(Integer roleId, String name) {
     RoleDTO dto = new RoleDTO();
     dto.setRoleId(roleId);
@@ -38,6 +53,7 @@ class RoleInConverterTest {
     return dto;
   }
 
+  /** Comprueba que {@code toDomain} convierte correctamente un DTO de rol a modelo de dominio. */
   @Test
   @DisplayName("Test converter inbound toDomain Ok")
   void toDomainOkTest() {
@@ -57,6 +73,7 @@ class RoleInConverterTest {
         });
   }
 
+  /** Comprueba que {@code toDomain} convierte un DTO de alta de rol a modelo de dominio. */
   @Test
   @DisplayName("Test converter inbound toDomainInsert Ok")
   void toDomainInsertOkTest() {
@@ -77,6 +94,7 @@ class RoleInConverterTest {
         });
   }
 
+  /** Comprueba que {@code toDto} convierte correctamente un rol de dominio a DTO. */
   @Test
   @DisplayName("Test converter inbound toDto Ok")
   void toDtoOkTest() {
@@ -96,6 +114,7 @@ class RoleInConverterTest {
         });
   }
 
+  /** Comprueba que {@code toPageableModel} convierte una paginación sin ordenación. */
   @Test
   @DisplayName("Test converter inbound toPageableModel Ok (sin ordenar)")
   void toPageableModelUnsortedOkTest() {
@@ -115,6 +134,7 @@ class RoleInConverterTest {
         });
   }
 
+  /** Comprueba que {@code toPageableModel} convierte una paginación con ordenación. */
   @Test
   @DisplayName("Test converter inbound toPageableModel Ok (ordenado)")
   void toPageableModelSortedOkTest() {
@@ -134,6 +154,7 @@ class RoleInConverterTest {
         });
   }
 
+  /** Comprueba que {@code toRolesPage} convierte una página sin ordenación. */
   @Test
   @DisplayName("Test converter inbound toRolesPage Ok (sin ordenar)")
   void toRolesPageUnsortedOkTest() {
@@ -161,6 +182,7 @@ class RoleInConverterTest {
         });
   }
 
+  /** Comprueba que {@code toRolesPage} convierte una página con orden ascendente. */
   @Test
   @DisplayName("Test converter inbound toRolesPage Ok (orden ascendente)")
   void toRolesPageAscOkTest() {
@@ -189,6 +211,7 @@ class RoleInConverterTest {
         });
   }
 
+  /** Comprueba que {@code toRolesPage} convierte una página con orden descendente. */
   @Test
   @DisplayName("Test converter inbound toRolesPage Ok (orden descendente)")
   void toRolesPageDescOkTest() {

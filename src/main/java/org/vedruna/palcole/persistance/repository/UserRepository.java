@@ -7,8 +7,15 @@ import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
 import org.vedruna.palcole.persistance.model.UserEntity;
 
+/** Repositorio JPA para la gestión de entidades {@link UserEntity}. */
 @Repository
 public interface UserRepository extends JpaRepository<UserEntity, Integer> {
+  /**
+   * Busca un usuario por su nombre de usuario.
+   *
+   * @param username nombre de usuario único.
+   * @return un {@link Optional} con el usuario encontrado, o vacío si no existe.
+   */
   Optional<UserEntity> findByUsername(String username);
 
   /**

@@ -12,6 +12,7 @@ import java.math.BigDecimal;
 import java.time.LocalDate;
 import lombok.Data;
 
+/** DTO de entrada con los datos necesarios para crear o actualizar una promoción. */
 @Schema(description = "Datos requeridos para crear o actualizar una promoción")
 @Data
 public class InsertPromotionDTO {

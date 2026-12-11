@@ -6,6 +6,7 @@ import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Size;
 import lombok.Data;
 
+/** DTO de entrada con los datos editables del perfil propio de un usuario. */
 @Schema(description = "Datos que un usuario puede modificar de su propio perfil")
 @Data
 public class UpdateOwnProfileDTO {

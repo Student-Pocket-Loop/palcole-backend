@@ -8,6 +8,10 @@ import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Size;
 import lombok.Data;
 
+/**
+ * DTO de entrada con los datos completos que un administrador puede modificar en una cuenta de
+ * usuario.
+ */
 @Schema(description = "Datos completos que un administrador puede modificar de una cuenta")
 @Data
 public class AdminUpdateUserDTO {

@@ -18,15 +18,25 @@ import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.cache.Cache;
 import org.springframework.cache.CacheManager;
 
+/**
+ * Tests unitarios de {@link LoginAttemptService}.
+ *
+ * <p>Verifican el registro de intentos fallidos, el reinicio tras un inicio de sesión exitoso y la
+ * comprobación de bloqueo usando un mock de {@link CacheManager}.
+ */
 @ExtendWith(MockitoExtension.class)
 class LoginAttemptServiceTest {
 
+  /** Mock del gestor de caché. */
   @Mock private CacheManager cacheManager;
 
+  /** Mock de la caché de intentos de inicio de sesión. */
   @Mock private Cache cache;
 
+  /** Servicio de control de intentos de inicio de sesión bajo prueba. */
   @InjectMocks private LoginAttemptService loginAttemptService;
 
+  /** Verifica que el primer intento fallido normaliza la clave y almacena el contador en 1. */
   @Test
   @DisplayName("Test service loginFailed primer intento Ok")
   void loginFailedPrimerIntentoOkTest() {
@@ -49,6 +59,7 @@ class LoginAttemptServiceTest {
         });
   }
 
+  /** Verifica que un nuevo intento fallido incrementa el contador existente en la caché. */
   @Test
   @DisplayName("Test service loginFailed incremento intento existente Ok")
   void loginFailedIncrementoIntentoOkTest() {
@@ -70,6 +81,7 @@ class LoginAttemptServiceTest {
         });
   }
 
+  /** Verifica que {@code loginFailed} ignora claves nulas o en blanco sin consultar la caché. */
   @Test
   @DisplayName("Test service loginFailed clave nula o en blanco")
   void loginFailedKeyNullOrBlankTest() {
@@ -87,6 +99,7 @@ class LoginAttemptServiceTest {
         });
   }
 
+  /** Verifica que {@code loginFailed} no falla cuando la caché no está disponible. */
   @Test
   @DisplayName("Test service loginFailed cache nula")
   void loginFailedCacheNullTest() {
@@ -105,6 +118,7 @@ class LoginAttemptServiceTest {
         });
   }
 
+  /** Verifica que {@code loginSucceeded} normaliza la clave y elimina la entrada de la caché. */
   @Test
   @DisplayName("Test service loginSucceeded Ok")
   void loginSucceededOkTest() {
@@ -125,6 +139,7 @@ class LoginAttemptServiceTest {
         });
   }
 
+  /** Verifica que {@code loginSucceeded} ignora claves nulas o en blanco sin consultar la caché. */
   @Test
   @DisplayName("Test service loginSucceeded clave nula o en blanco")
   void loginSucceededKeyNullOrBlankTest() {
@@ -142,6 +157,7 @@ class LoginAttemptServiceTest {
         });
   }
 
+  /** Verifica que {@code loginSucceeded} no falla cuando la caché no está disponible. */
   @Test
   @DisplayName("Test service loginSucceeded cache nula")
   void loginSucceededCacheNullTest() {
@@ -160,6 +176,7 @@ class LoginAttemptServiceTest {
         });
   }
 
+  /** Verifica que {@code isBlocked} devuelve {@code true} al alcanzar el máximo de intentos. */
   @Test
   @DisplayName("Test service isBlocked True")
   void isBlockedTrueTest() {
@@ -184,6 +201,9 @@ class LoginAttemptServiceTest {
         });
   }
 
+  /**
+   * Verifica que {@code isBlocked} devuelve {@code false} si los intentos no alcanzan el máximo.
+   */
   @Test
   @DisplayName("Test service isBlocked False por intentos insuficientes")
   void isBlockedFalsePorIntentosInsuficientesTest() {
@@ -207,6 +227,9 @@ class LoginAttemptServiceTest {
         });
   }
 
+  /**
+   * Verifica que {@code isBlocked} devuelve {@code false} cuando no existen intentos registrados.
+   */
   @Test
   @DisplayName("Test service isBlocked False cuando no hay intentos previos")
   void isBlockedFalseSinIntentosTest() {
@@ -230,6 +253,7 @@ class LoginAttemptServiceTest {
         });
   }
 
+  /** Verifica que {@code isBlocked} devuelve {@code false} para claves nulas o en blanco. */
   @Test
   @DisplayName("Test service isBlocked False clave nula o en blanco")
   void isBlockedFalseKeyNullOrBlankTest() {
@@ -251,6 +275,7 @@ class LoginAttemptServiceTest {
         });
   }
 
+  /** Verifica que {@code isBlocked} devuelve {@code false} cuando la caché no está disponible. */
   @Test
   @DisplayName("Test service isBlocked False cache nula")
   void isBlockedFalseCacheNullTest() {

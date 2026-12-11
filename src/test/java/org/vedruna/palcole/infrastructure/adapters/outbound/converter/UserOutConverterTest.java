@@ -22,10 +22,19 @@ import org.vedruna.palcole.domain.modelutils.PageableModel;
 import org.vedruna.palcole.persistance.model.RoleEntity;
 import org.vedruna.palcole.persistance.model.UserEntity;
 
+/** Tests unitarios de {@link UserOutConverter}, conversor de salida para usuarios. */
 class UserOutConverterTest {
 
   private final UserOutConverter userOutConverter = Mappers.getMapper(UserOutConverter.class);
 
+  /**
+   * Crea un usuario de dominio para pruebas.
+   *
+   * @param userId identificador del usuario
+   * @param username nombre de usuario
+   * @param fechaFija fecha fija de creación
+   * @return usuario de dominio configurado
+   */
   private User crearUser(Integer userId, String username, LocalDateTime fechaFija) {
     User user = new User();
     user.setUserId(userId);
@@ -37,6 +46,14 @@ class UserOutConverterTest {
     return user;
   }
 
+  /**
+   * Crea una entidad de persistencia de usuario para pruebas.
+   *
+   * @param userId identificador del usuario
+   * @param username nombre de usuario
+   * @param fechaFija fecha fija de creación
+   * @return entidad de usuario configurada
+   */
   private UserEntity crearUserEntity(Integer userId, String username, LocalDateTime fechaFija) {
     RoleEntity role = new RoleEntity();
     role.setUserId(1);
@@ -54,6 +71,7 @@ class UserOutConverterTest {
     return entity;
   }
 
+  /** Comprueba que {@code toDomain} convierte correctamente una entidad de usuario a dominio. */
   @Test
   @DisplayName("Test converter toDomain Ok")
   void toDomainOkTest() {
@@ -82,6 +100,7 @@ class UserOutConverterTest {
         });
   }
 
+  /** Comprueba que {@code toDomain} devuelve {@code null} cuando la entidad es nula. */
   @Test
   @DisplayName("Test converter toDomain Null")
   void toDomainNullTest() {
@@ -96,6 +115,7 @@ class UserOutConverterTest {
     assertNull(res);
   }
 
+  /** Comprueba que {@code toEntity} convierte correctamente un usuario de dominio a entidad. */
   @Test
   @DisplayName("Test converter toEntity Ok")
   void toEntityOkTest() {
@@ -124,6 +144,7 @@ class UserOutConverterTest {
         });
   }
 
+  /** Comprueba que {@code toEntity} devuelve {@code null} cuando el modelo de dominio es nulo. */
   @Test
   @DisplayName("Test converter toEntity Null")
   void toEntityNullTest() {
@@ -138,6 +159,7 @@ class UserOutConverterTest {
     assertNull(res);
   }
 
+  /** Comprueba que {@code toPageable} convierte una paginación sin ordenación. */
   @Test
   @DisplayName("Test converter toPageable Unsorted Ok")
   void toPageableUnsortedOkTest() {
@@ -159,6 +181,7 @@ class UserOutConverterTest {
         });
   }
 
+  /** Comprueba que {@code toPageable} convierte una paginación con ordenación ascendente. */
   @Test
   @DisplayName("Test converter toPageable Sorted ASC Ok")
   void toPageableSortedAscOkTest() {
@@ -180,6 +203,7 @@ class UserOutConverterTest {
         });
   }
 
+  /** Comprueba que {@code toPageable} convierte una paginación con ordenación descendente. */
   @Test
   @DisplayName("Test converter toPageable Sorted DESC Ok")
   void toPageableSortedDescOkTest() {
@@ -201,6 +225,7 @@ class UserOutConverterTest {
         });
   }
 
+  /** Comprueba que {@code toPageable} devuelve {@code null} cuando la entrada es nula. */
   @Test
   @DisplayName("Test converter toPageable Ko")
   void toPageableKoTest() {
@@ -213,6 +238,9 @@ class UserOutConverterTest {
     assertEquals(PageRequest.of(0, 10, Sort.by("FORMATO_INVALIDO").ascending()), res);
   }
 
+  /**
+   * Comprueba que {@code toUserPageModel} convierte una página de entidades a página de dominio.
+   */
   @Test
   @DisplayName("Test converter toUserPageModel Ok")
   void toUserPageModelOkTest() {
@@ -251,6 +279,7 @@ class UserOutConverterTest {
         });
   }
 
+  /** Comprueba que {@code toUserPageModel} devuelve {@code null} cuando la página es nula. */
   @Test
   @DisplayName("Test converter toUserPageModel Ko")
   void toUserPageModelKoTest() {

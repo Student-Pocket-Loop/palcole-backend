@@ -31,6 +31,10 @@ import org.vedruna.palcole.infrastructure.adapters.inbound.dto.marketplace.Inser
 import org.vedruna.palcole.infrastructure.adapters.inbound.dto.marketplace.MarketplaceTransactionDTO;
 import org.vedruna.palcole.persistance.model.UserEntity;
 
+/**
+ * Tests unitarios de {@link MarketplaceTransactionController}, controlador REST para transacciones
+ * del mercado.
+ */
 @ExtendWith(MockitoExtension.class)
 class MarketplaceTransactionControllerTest {
 
@@ -47,12 +51,25 @@ class MarketplaceTransactionControllerTest {
 
   @InjectMocks private MarketplaceTransactionController marketplaceTransactionController;
 
+  /**
+   * Crea una entidad de usuario con el identificador indicado.
+   *
+   * @param userId identificador del usuario
+   * @return entidad de usuario para pruebas
+   */
   private UserEntity createUser(Integer userId) {
     UserEntity user = new UserEntity();
     user.setUserId(userId);
     return user;
   }
 
+  /**
+   * Crea un modelo de dominio de transacción para pruebas.
+   *
+   * @param transactionId identificador de la transacción
+   * @param status estado de la transacción
+   * @return transacción de dominio configurada
+   */
   private MarketplaceTransaction createTransaction(
       MarketplaceTransactionStatus status, LocalDateTime completedAt, LocalDateTime cancelledAt) {
     MarketplaceTransaction transaction = new MarketplaceTransaction();
@@ -68,6 +85,13 @@ class MarketplaceTransactionControllerTest {
     return transaction;
   }
 
+  /**
+   * Crea un DTO de transacción para pruebas.
+   *
+   * @param transactionId identificador de la transacción
+   * @param status estado de la transacción
+   * @return DTO de transacción configurado
+   */
   private MarketplaceTransactionDTO createDto(
       MarketplaceTransactionStatus status, LocalDateTime completedAt, LocalDateTime cancelledAt) {
     MarketplaceTransactionDTO dto = new MarketplaceTransactionDTO();
@@ -83,6 +107,7 @@ class MarketplaceTransactionControllerTest {
     return dto;
   }
 
+  /** Comprueba que {@code getAllMarketplaceTransactions} devuelve la página de transacciones. */
   @Test
   @DisplayName("Test controlador getAllMarketplaceTransactions Ok")
   void getAllMarketplaceTransactionsOkTest() {
@@ -108,6 +133,9 @@ class MarketplaceTransactionControllerTest {
     verify(marketplaceTransactionUseCase).selectAllMarketplaceTransactions(pageableModel);
   }
 
+  /**
+   * Comprueba que {@code insertMarketplaceTransaction} crea una transacción y devuelve HTTP 201.
+   */
   @Test
   @DisplayName("Test controlador insertMarketplaceTransaction Ok")
   void insertMarketplaceTransactionOkTest() {
@@ -127,6 +155,10 @@ class MarketplaceTransactionControllerTest {
     verify(marketplaceTransactionUseCase).insertMarketplaceTransaction(ITEM_ID, BUYER_ID);
   }
 
+  /**
+   * Comprueba que {@code insertMarketplaceTransaction} propaga la excepción cuando falla la
+   * reserva.
+   */
   @Test
   @DisplayName("Test controlador insertMarketplaceTransaction Ko")
   void insertMarketplaceTransactionKoTest() {
@@ -144,6 +176,9 @@ class MarketplaceTransactionControllerTest {
     assertEquals("Artículo no disponible", exception.getMessage());
   }
 
+  /**
+   * Comprueba que {@code deleteMarketplaceTransaction} cancela la transacción y devuelve HTTP 204.
+   */
   @Test
   @DisplayName("Test controlador deleteMarketplaceTransaction Ok")
   void deleteMarketplaceTransactionOkTest() {
@@ -154,6 +189,10 @@ class MarketplaceTransactionControllerTest {
     verify(marketplaceTransactionUseCase).deleteMarketplaceTransaction(TRANSACTION_ID);
   }
 
+  /**
+   * Comprueba que {@code deleteMarketplaceTransaction} propaga la excepción cuando falla la
+   * cancelación.
+   */
   @Test
   @DisplayName("Test controlador deleteMarketplaceTransaction Ko")
   void deleteMarketplaceTransactionKoTest() {
@@ -169,6 +208,7 @@ class MarketplaceTransactionControllerTest {
     assertEquals("La reserva ya no está activa", exception.getMessage());
   }
 
+  /** Comprueba que {@code reserveItem} reserva el artículo y devuelve HTTP 201. */
   @Test
   @DisplayName("Test controlador reserveItem Ok")
   void reserveItemOkTest() {
@@ -187,6 +227,7 @@ class MarketplaceTransactionControllerTest {
     verify(marketplaceTransactionUseCase).reserveItem(ITEM_ID, BUYER_ID);
   }
 
+  /** Comprueba que {@code reserveItem} propaga la excepción cuando falla la reserva. */
   @Test
   @DisplayName("Test controlador reserveItem Ko")
   void reserveItemKoTest() {
@@ -201,6 +242,7 @@ class MarketplaceTransactionControllerTest {
     assertEquals("Artículo no disponible", exception.getMessage());
   }
 
+  /** Comprueba que {@code getMyTransactions} devuelve las transacciones del usuario autenticado. */
   @Test
   @DisplayName("Test controlador getMyTransactions Ok")
   void getMyTransactionsOkTest() {
@@ -227,6 +269,7 @@ class MarketplaceTransactionControllerTest {
     verify(marketplaceTransactionUseCase).findTransactionsForUser(BUYER_ID);
   }
 
+  /** Comprueba que {@code getMyTransactions} propaga la excepción cuando falla la consulta. */
   @Test
   @DisplayName("Test controlador getMyTransactions Ko")
   void getMyTransactionsKoTest() {
@@ -241,6 +284,9 @@ class MarketplaceTransactionControllerTest {
     assertEquals("Error consultando historial", exception.getMessage());
   }
 
+  /**
+   * Comprueba que {@code getMyPurchases} devuelve únicamente el historial de compras completadas.
+   */
   @Test
   void getMyPurchasesReturnsOnlyCompletedPurchaseHistory() {
     MarketplaceTransaction completed =
@@ -263,6 +309,7 @@ class MarketplaceTransactionControllerTest {
     verify(marketplaceTransactionUseCase).findCompletedPurchasesForUser(BUYER_ID);
   }
 
+  /** Comprueba que {@code getMySales} devuelve únicamente el historial de ventas completadas. */
   @Test
   void getMySalesReturnsOnlyCompletedSalesHistory() {
     MarketplaceTransaction completed =
@@ -285,6 +332,7 @@ class MarketplaceTransactionControllerTest {
     verify(marketplaceTransactionUseCase).findCompletedSalesForUser(SELLER_ID);
   }
 
+  /** Comprueba que {@code getTransaction} devuelve la transacción solicitada al participante. */
   @Test
   @DisplayName("Test controlador getTransaction Ok")
   void getTransactionOkTest() {
@@ -305,6 +353,10 @@ class MarketplaceTransactionControllerTest {
     verify(marketplaceTransactionUseCase).findMarketplaceTransactionById(TRANSACTION_ID);
   }
 
+  /**
+   * Comprueba que {@code getTransaction} propaga la excepción cuando la transacción no existe o no
+   * es accesible.
+   */
   @Test
   @DisplayName("Test controlador getTransaction Ko")
   void getTransactionKoTest() {
@@ -319,6 +371,10 @@ class MarketplaceTransactionControllerTest {
     assertEquals("Transacción no encontrada", exception.getMessage());
   }
 
+  /**
+   * Comprueba que {@code completeTransaction} completa la transacción y devuelve el DTO
+   * actualizado.
+   */
   @Test
   @DisplayName("Test controlador completeTransaction Ok")
   void completeTransactionOkTest() {
@@ -339,6 +395,7 @@ class MarketplaceTransactionControllerTest {
     verify(marketplaceTransactionUseCase).completeTransaction(TRANSACTION_ID, SELLER_ID);
   }
 
+  /** Comprueba que {@code completeTransaction} propaga la excepción cuando falla el cierre. */
   @Test
   @DisplayName("Test controlador completeTransaction Ko")
   void completeTransactionKoTest() {
@@ -355,6 +412,9 @@ class MarketplaceTransactionControllerTest {
     assertEquals("La reserva ya no está activa", exception.getMessage());
   }
 
+  /**
+   * Comprueba que {@code cancelTransaction} cancela la transacción y devuelve el DTO actualizado.
+   */
   @Test
   @DisplayName("Test controlador cancelTransaction Ok")
   void cancelTransactionOkTest() {
@@ -374,6 +434,7 @@ class MarketplaceTransactionControllerTest {
     verify(marketplaceTransactionUseCase).cancelTransaction(TRANSACTION_ID, BUYER_ID);
   }
 
+  /** Comprueba que {@code cancelTransaction} propaga la excepción cuando falla la cancelación. */
   @Test
   @DisplayName("Test controlador cancelTransaction Ko")
   void cancelTransactionKoTest() {

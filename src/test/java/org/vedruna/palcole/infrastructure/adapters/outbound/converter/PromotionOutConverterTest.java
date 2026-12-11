@@ -23,11 +23,19 @@ import org.vedruna.palcole.domain.modelutils.PageableModel;
 import org.vedruna.palcole.infrastructure.adapters.outbound.storage.entity.CategoryEntity;
 import org.vedruna.palcole.infrastructure.adapters.outbound.storage.entity.PromotionEntity;
 
+/** Tests unitarios de {@link PromotionOutConverter}, conversor de salida para promociones. */
 class PromotionOutConverterTest {
 
   private final PromotionOutConverter promotionOutConverter =
       Mappers.getMapper(PromotionOutConverter.class);
 
+  /**
+   * Crea una promoción de dominio para pruebas.
+   *
+   * @param promotionId identificador de la promoción
+   * @param title título de la promoción
+   * @return promoción de dominio configurada
+   */
   private Promotion crearPromotion(Integer promotionId, String title) {
     Promotion o = new Promotion();
     o.setPromotionId(promotionId);
@@ -43,6 +51,13 @@ class PromotionOutConverterTest {
     return o;
   }
 
+  /**
+   * Crea una entidad de persistencia de promoción para pruebas.
+   *
+   * @param promotionId identificador de la promoción
+   * @param title título de la promoción
+   * @return entidad de promoción configurada
+   */
   private PromotionEntity crearPromotionEntity(Integer promotionId, String title) {
     PromotionEntity o = new PromotionEntity();
     o.setPromotionId(promotionId);
@@ -60,6 +75,7 @@ class PromotionOutConverterTest {
     return o;
   }
 
+  /** Comprueba que {@code toDomain} convierte correctamente una entidad de promoción a dominio. */
   @Test
   @DisplayName("Test converter toDomain Ok")
   void toDomainOkTest() {
@@ -81,6 +97,7 @@ class PromotionOutConverterTest {
         });
   }
 
+  /** Comprueba que {@code toDomain} devuelve {@code null} cuando la entidad es nula. */
   @Test
   @DisplayName("Test converter toDomain Null")
   void toDomainNullTest() {
@@ -95,6 +112,7 @@ class PromotionOutConverterTest {
     assertNull(res);
   }
 
+  /** Comprueba que {@code toEntity} convierte correctamente una promoción de dominio a entidad. */
   @Test
   @DisplayName("Test converter toEntity Ok")
   void toEntityOkTest() {
@@ -117,6 +135,7 @@ class PromotionOutConverterTest {
         });
   }
 
+  /** Comprueba que {@code toEntity} devuelve {@code null} cuando el modelo de dominio es nulo. */
   @Test
   @DisplayName("Test converter toEntity Null")
   void toEntityNullTest() {
@@ -131,6 +150,7 @@ class PromotionOutConverterTest {
     assertNull(res);
   }
 
+  /** Comprueba que {@code toPageable} convierte una paginación sin ordenación. */
   @Test
   @DisplayName("Test converter toPageable Unsorted Ok")
   void toPageableUnsortedOkTest() {
@@ -152,6 +172,7 @@ class PromotionOutConverterTest {
         });
   }
 
+  /** Comprueba que {@code toPageable} convierte una paginación con ordenación ascendente. */
   @Test
   @DisplayName("Test converter toPageable Sorted ASC Ok")
   void toPageableSortedAscOkTest() {
@@ -173,6 +194,7 @@ class PromotionOutConverterTest {
         });
   }
 
+  /** Comprueba que {@code toPageable} convierte una paginación con ordenación descendente. */
   @Test
   @DisplayName("Test converter toPageable Sorted DESC Ok")
   void toPageableSortedDescOkTest() {
@@ -194,6 +216,7 @@ class PromotionOutConverterTest {
         });
   }
 
+  /** Comprueba que {@code toPageable} devuelve {@code null} cuando la entrada es nula. */
   @Test
   @DisplayName("Test converter toPageable Ko")
   void toPageableKoTest() {
@@ -206,6 +229,10 @@ class PromotionOutConverterTest {
     assertEquals(PageRequest.of(0, 10, Sort.by("FORMATO_INVALIDO").ascending()), res);
   }
 
+  /**
+   * Comprueba que {@code toPromotionPageModel} convierte una página de entidades a página de
+   * dominio.
+   */
   @Test
   @DisplayName("Test converter toPromotionPageModel Ok")
   void toPromotionPageModelOkTest() {
@@ -235,6 +262,7 @@ class PromotionOutConverterTest {
         });
   }
 
+  /** Comprueba que {@code toPromotionPageModel} devuelve {@code null} cuando la página es nula. */
   @Test
   @DisplayName("Test converter toPromotionPageModel Ko")
   void toPromotionPageModelKoTest() {

@@ -35,6 +35,12 @@ import org.vedruna.palcole.infrastructure.adapters.inbound.converter.FavoritePro
 import org.vedruna.palcole.infrastructure.adapters.inbound.dto.favoritePromotions.FavoritePromotionDTO;
 import org.vedruna.palcole.infrastructure.adapters.inbound.dto.favoritePromotions.InsertFavoritePromotionDTO;
 
+/**
+ * Controlador REST para la gestión de promociones marcadas como favoritas por los usuarios.
+ *
+ * <p>Adaptador de entrada que expone los endpoints bajo {@code /api/v1/favorite-promotions} para
+ * listar, añadir, consultar y eliminar promociones favoritas.
+ */
 @Tag(
     name = "Favorite Promotions",
     description = "Gestión de promociones marcadas como favoritas por los usuarios")
@@ -53,6 +59,12 @@ public class FavoritePromotionController {
   private final SelectFavoritePromotionByIdUseCase selectFavoritePromotionByIdUseCase;
   private final FavoritePromotionInConverter favoritePromotionInConverter;
 
+  /**
+   * Lista de forma paginada todas las relaciones de promociones favoritas (solo administradores).
+   *
+   * @param pageable configuración de paginación y ordenación
+   * @return respuesta 200 con la página de {@link FavoritePromotionDTO}
+   */
   @Operation(
       summary = "Listar todas las promociones favoritas (paginado)",
       description =
@@ -86,6 +98,12 @@ public class FavoritePromotionController {
             pageableModel));
   }
 
+  /**
+   * Marca una promoción como favorita para un usuario.
+   *
+   * @param insertFavoritePromotionDTO identificadores validados del usuario y de la promoción
+   * @return respuesta 201 con el {@link FavoritePromotionDTO} creado
+   */
   @Operation(
       summary = "Añadir una promoción a favoritos",
       description =
@@ -179,6 +197,13 @@ public class FavoritePromotionController {
                     favoritePromotionInConverter.toDomainInsert(insertFavoritePromotionDTO))));
   }
 
+  /**
+   * Recupera una promoción favorita concreta por identificador de usuario y de promoción.
+   *
+   * @param userId identificador del usuario
+   * @param promotionId identificador de la promoción
+   * @return respuesta 200 con el {@link FavoritePromotionDTO} encontrado
+   */
   @Operation(
       summary = "Obtener una promoción favorita por usuario y promoción",
       description =
@@ -237,6 +262,13 @@ public class FavoritePromotionController {
             selectFavoritePromotionByIdUseCase.selectFavoritePromotionById(userId, promotionId)));
   }
 
+  /**
+   * Elimina una promoción de la lista de favoritos de un usuario.
+   *
+   * @param userId identificador del usuario
+   * @param promotionId identificador de la promoción
+   * @return respuesta 204 sin contenido
+   */
   @Operation(
       summary = "Eliminar una promoción de favoritos",
       description =

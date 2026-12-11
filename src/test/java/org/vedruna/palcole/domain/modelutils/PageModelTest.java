@@ -7,8 +7,21 @@ import java.util.List;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
+/**
+ * Tests unitarios de {@link PageModel}.
+ *
+ * <p>Verifica la construcción mediante el constructor completo, así como la asignación de valores
+ * por medio de setters y su lectura mediante getters. Se comprueba que todos los campos (contenido,
+ * totales, tamaño y número de página) se conservan correctamente.
+ */
 class PageModelTest {
 
+  /**
+   * Comprueba el constructor con todos los campos.
+   *
+   * <p>Entrada: lista de dos elementos y valores de paginación. Resultado esperado: cada getter
+   * devuelve el valor proporcionado al constructor.
+   */
   @Test
   @DisplayName("Test PageModel constructor con todos los campos Ok")
   void allArgsConstructorOkTest() {
@@ -31,6 +44,12 @@ class PageModelTest {
         });
   }
 
+  /**
+   * Comprueba setters y getters de {@link PageModel}.
+   *
+   * <p>Entrada: lista de un elemento y valores de paginación asignados por setters. Resultado
+   * esperado: los getters devuelven exactamente esos valores.
+   */
   @Test
   @DisplayName("Test PageModel setters Ok")
   void settersOkTest() {

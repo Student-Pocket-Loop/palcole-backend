@@ -3,6 +3,7 @@ package org.vedruna.palcole.infrastructure.adapters.inbound.dto.role;
 import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Data;
 
+/** DTO de salida que representa un rol y su nivel de permisos en el sistema. */
 @Schema(description = "Representación de un rol y nivel de permisos en el sistema")
 @Data
 public class RoleDTO {

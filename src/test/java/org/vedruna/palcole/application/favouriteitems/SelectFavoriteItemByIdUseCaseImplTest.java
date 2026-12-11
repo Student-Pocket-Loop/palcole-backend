@@ -17,13 +17,28 @@ import org.vedruna.palcole.domain.exception.favoriteItems.FavoriteItemNotFoundEx
 import org.vedruna.palcole.domain.model.FavoriteItem;
 import org.vedruna.palcole.domain.ports.outbound.FavoriteItemStorage;
 
+/**
+ * Tests unitarios de {@link SelectFavoriteItemByIdUseCaseImpl}.
+ *
+ * <p>Cubren la consulta de un artículo favorito por la clave compuesta usuario-artículo, usando un
+ * mock del puerto de salida {@link FavoriteItemStorage}.
+ */
 @ExtendWith(MockitoExtension.class)
 class SelectFavoriteItemByIdUseCaseImplTest {
 
+  /** Mock del puerto de salida de persistencia de artículos favoritos. */
   @Mock private FavoriteItemStorage favoriteItemStorage;
 
+  /** Caso de uso bajo prueba, con el mock anterior inyectado. */
   @InjectMocks private SelectFavoriteItemByIdUseCaseImpl selectFavoriteItemByIdUseCaseImpl;
 
+  /**
+   * Crea un artículo favorito de prueba.
+   *
+   * @param userId identificador del usuario
+   * @param itemId identificador del artículo
+   * @return favorito con la clave compuesta indicada
+   */
   private FavoriteItem crearFavoriteItem(Integer userId, Integer itemId) {
     FavoriteItem o = new FavoriteItem();
     o.setUserId(userId);
@@ -31,6 +46,12 @@ class SelectFavoriteItemByIdUseCaseImplTest {
     return o;
   }
 
+  /**
+   * Verifica que se devuelve el favorito existente para el usuario y el artículo dados.
+   *
+   * <p>Entrada: usuario 1 y artículo 10. El mock devuelve el favorito esperado y se comprueba que
+   * el resultado no es nulo y coincide con él.
+   */
   @Test
   @DisplayName("Test caso de uso selectFavoriteItemById Ok")
   void selectFavoriteItemByIdOkTest() {
@@ -59,6 +80,12 @@ class SelectFavoriteItemByIdUseCaseImplTest {
     verify(favoriteItemStorage).findFavoriteItemById(userIdInput, itemIdInput);
   }
 
+  /**
+   * Verifica el caso de error cuando el favorito no existe.
+   *
+   * <p>Entrada: usuario 99 y artículo 98. El mock lanza {@link FavoriteItemNotFoundException} y se
+   * comprueba el mensaje "No se encuentra el favorito de artículo con userId: 99 e itemId: 98".
+   */
   @Test
   @DisplayName("Test caso de uso selectFavoriteItemById Ko")
   void selectFavoriteItemByIdKoTest() {

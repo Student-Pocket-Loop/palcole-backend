@@ -7,6 +7,10 @@ import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Size;
 import lombok.Data;
 
+/**
+ * DTO de entrada con los datos requeridos para dar de alta una cuenta de usuario desde
+ * administración.
+ */
 @Schema(description = "Datos requeridos para crear una cuenta de usuario desde administración")
 @Data
 public class InsertUserDTO {

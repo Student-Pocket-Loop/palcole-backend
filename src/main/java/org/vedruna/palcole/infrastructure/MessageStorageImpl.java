@@ -23,15 +23,37 @@ import org.vedruna.palcole.infrastructure.adapters.outbound.storage.repository.M
 import org.vedruna.palcole.persistance.model.UserEntity;
 import org.vedruna.palcole.persistance.repository.UserRepository;
 
+/**
+ * Adaptador de salida de los mensajes. Implementa el puerto {@link MessageStorage} sobre el
+ * repositorio JPA {@link MessageRepository}, el repositorio de conversaciones y el repositorio de
+ * usuarios.
+ *
+ * <p>Al crear un mensaje resuelve la conversación y el remitente, y fija la fecha de envío si no
+ * viene informada. Cachea las lecturas e invalida las cachés en las escrituras.
+ */
 @Component
 @AllArgsConstructor
 public class MessageStorageImpl implements MessageStorage {
 
+  /** Repositorio JPA de mensajes. */
   private final MessageRepository messageRepository;
+
+  /** Conversor entre entidades de mensaje y modelos de dominio. */
   private final MessageOutConverter messageOutConverter;
+
+  /** Repositorio JPA de conversaciones. */
   private final ConversationRepository conversationRepository;
+
+  /** Repositorio JPA de usuarios, usado para resolver el remitente. */
   private final UserRepository userRepository;
 
+  /**
+   * Recupera todos los mensajes de forma paginada. El resultado se cachea por página, tamaño y
+   * orden.
+   *
+   * @param pageableModel página y orden solicitados por la capa de dominio
+   * @return página de mensajes de dominio con sus metadatos de paginación
+   */
   @Override
   @Cacheable(
       value = "messagesPage",
@@ -42,6 +64,13 @@ public class MessageStorageImpl implements MessageStorage {
     return messageOutConverter.toMessagePageModel(messagePage);
   }
 
+  /**
+   * Busca un mensaje por su identificador. El resultado se cachea por identificador.
+   *
+   * @param messageId identificador del mensaje
+   * @return el mensaje de dominio encontrado
+   * @throws MessageNotFoundException si no existe ningún mensaje con ese identificador
+   */
   @Override
   @Cacheable(value = "messages", key = "#messageId")
   public Message findMessageById(Integer messageId) {
@@ -52,6 +81,14 @@ public class MessageStorageImpl implements MessageStorage {
     return messageOutConverter.toDomain(messageEntity);
   }
 
+  /**
+   * Actualiza el contenido de un mensaje e invalida las cachés del mensaje y del listado.
+   *
+   * @param messageId identificador del mensaje a actualizar
+   * @param newMessage datos de dominio con el nuevo contenido
+   * @return el mensaje actualizado convertido a dominio
+   * @throws MessageNotFoundException si el mensaje no existe
+   */
   @Override
   @Caching(
       evict = {
@@ -69,6 +106,17 @@ public class MessageStorageImpl implements MessageStorage {
     return messageOutConverter.toDomain(messageRepository.save(messageEntity));
   }
 
+  /**
+   * Crea un mensaje nuevo resolviendo la conversación y el remitente.
+   *
+   * <p>Si la fecha de envío no viene informada se fija en el momento actual. Invalida la caché del
+   * listado paginado.
+   *
+   * @param newMessage datos de dominio del mensaje a crear
+   * @return el mensaje persistido convertido a dominio
+   * @throws ConversationNotFoundException si la conversación indicada no existe
+   * @throws UserNotFoundException si el remitente no existe
+   */
   @Override
   @CacheEvict(value = "messagesPage", allEntries = true)
   public Message insertMessage(Message newMessage) {
@@ -93,6 +141,12 @@ public class MessageStorageImpl implements MessageStorage {
     return messageOutConverter.toDomain(messageRepository.save(messageEntity));
   }
 
+  /**
+   * Elimina un mensaje existente e invalida las cachés del mensaje y del listado.
+   *
+   * @param messageId identificador del mensaje a eliminar
+   * @throws MessageNotFoundException si no existe ningún mensaje con ese identificador
+   */
   @Override
   @Caching(
       evict = {

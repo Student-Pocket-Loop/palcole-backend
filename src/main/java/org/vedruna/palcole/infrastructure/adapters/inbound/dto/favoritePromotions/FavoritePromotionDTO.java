@@ -3,6 +3,7 @@ package org.vedruna.palcole.infrastructure.adapters.inbound.dto.favoritePromotio
 import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Data;
 
+/** DTO de salida que representa una promoción marcada como favorita por un usuario. */
 @Schema(description = "Representación de una promoción marcada como favorita por un usuario")
 @Data
 public class FavoritePromotionDTO {

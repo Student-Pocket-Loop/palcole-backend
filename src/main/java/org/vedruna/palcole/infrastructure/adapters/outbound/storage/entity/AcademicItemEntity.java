@@ -30,6 +30,9 @@ import org.vedruna.palcole.infrastructure.adapters.outbound.converter.ListingTyp
 import org.vedruna.palcole.infrastructure.adapters.outbound.converter.SaleStatusConverter;
 import org.vedruna.palcole.persistance.model.UserEntity;
 
+/**
+ * Entidad JPA que representa un artículo académico publicado en la tabla {@code academic_items}.
+ */
 @Data
 @Entity
 @Table(name = "academic_items")

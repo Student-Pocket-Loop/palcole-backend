@@ -5,6 +5,7 @@ import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Size;
 import lombok.Data;
 
+/** DTO de entrada con la contraseña actual y la nueva para el cambio de contraseña. */
 @Schema(description = "Datos para cambiar la contraseña del usuario autenticado")
 @Data
 public class ChangePasswordDTO {

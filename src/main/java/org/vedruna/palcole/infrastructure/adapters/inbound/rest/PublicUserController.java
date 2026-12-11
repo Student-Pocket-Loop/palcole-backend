@@ -17,6 +17,12 @@ import org.vedruna.palcole.domain.ports.inbound.user.SelectPublicUserProfileUseC
 import org.vedruna.palcole.infrastructure.adapters.inbound.converter.AcademicItemInConverter;
 import org.vedruna.palcole.infrastructure.adapters.inbound.dto.user.PublicUserProfileDTO;
 
+/**
+ * Controlador REST público para la consulta de perfiles de usuario.
+ *
+ * <p>Adaptador de entrada que expone el endpoint bajo {@code /api/v1/users/public} sin requerir
+ * autenticación.
+ */
 @Tag(name = "Public Users", description = "Perfiles públicos de usuario")
 @AllArgsConstructor
 @Validated
@@ -27,6 +33,12 @@ public class PublicUserController {
   private final SelectPublicUserProfileUseCase selectPublicUserProfileUseCase;
   private final AcademicItemInConverter academicItemInConverter;
 
+  /**
+   * Consulta el perfil público de un usuario junto con sus artículos académicos activos.
+   *
+   * @param userId identificador único del usuario
+   * @return respuesta 200 con el {@link PublicUserProfileDTO} del usuario
+   */
   @Operation(
       summary = "Consultar un perfil público",
       description =

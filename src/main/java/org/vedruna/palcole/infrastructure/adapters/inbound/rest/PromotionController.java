@@ -39,6 +39,12 @@ import org.vedruna.palcole.infrastructure.adapters.inbound.converter.PromotionIn
 import org.vedruna.palcole.infrastructure.adapters.inbound.dto.promotions.InsertPromotionDTO;
 import org.vedruna.palcole.infrastructure.adapters.inbound.dto.promotions.PromotionDTO;
 
+/**
+ * Controlador REST para la gestión de promociones y descuentos en la plataforma.
+ *
+ * <p>Adaptador de entrada que expone los endpoints bajo {@code /api/v1/promotions} para listar,
+ * crear, consultar, actualizar y eliminar promociones.
+ */
 @Tag(
     name = "Promotions",
     description = "Gestión de promociones y descuentos disponibles en la plataforma")
@@ -56,6 +62,13 @@ public class PromotionController {
   private final UpdatePromotionUseCase updatePromotionUseCase;
   private final PromotionInConverter promotionInConverter;
 
+  /**
+   * Lista de forma paginada todas las promociones aplicando filtros opcionales.
+   *
+   * @param pageable configuración de paginación y ordenación
+   * @param searchCriteria criterios opcionales de filtrado por descuento o categoría
+   * @return respuesta 200 con la página de {@link PromotionDTO}
+   */
   @Operation(
       summary = "Listar todas las promociones (paginado)",
       description =
@@ -81,6 +94,12 @@ public class PromotionController {
             pageableModel));
   }
 
+  /**
+   * Crea una nueva promoción en el sistema.
+   *
+   * @param insertPromotionDTO datos validados de la nueva promoción
+   * @return respuesta 201 con la {@link PromotionDTO} creada
+   */
   @Operation(
       summary = "Crear una nueva promoción",
       description = "Registra una nueva promoción en el sistema. Requiere rol ADMIN.")
@@ -166,6 +185,12 @@ public class PromotionController {
                     promotionInConverter.toDomainInsert(insertPromotionDTO))));
   }
 
+  /**
+   * Recupera una promoción por su identificador único.
+   *
+   * @param promotionId identificador de la promoción
+   * @return respuesta 200 con la {@link PromotionDTO} encontrada
+   */
   @Operation(
       summary = "Obtener una promoción por su ID",
       description =
@@ -213,6 +238,13 @@ public class PromotionController {
         promotionInConverter.toDto(selectPromotionByIdUseCase.selectPromotionById(promotionId)));
   }
 
+  /**
+   * Actualiza los datos de una promoción existente.
+   *
+   * @param promotionId identificador de la promoción a modificar
+   * @param insertPromotionDTO datos validados con la información actualizada
+   * @return respuesta 200 con la {@link PromotionDTO} actualizada
+   */
   @Operation(
       summary = "Actualizar una promoción",
       description = "Modifica los datos de una promoción existente. Requiere rol ADMIN.")
@@ -300,6 +332,12 @@ public class PromotionController {
                 promotionId, promotionInConverter.toDomainInsert(insertPromotionDTO))));
   }
 
+  /**
+   * Elimina permanentemente una promoción por su identificador.
+   *
+   * @param promotionId identificador de la promoción a eliminar
+   * @return respuesta 204 sin contenido
+   */
   @Operation(
       summary = "Eliminar una promoción",
       description = "Elimina permanentemente una promoción por su ID. Requiere rol ADMIN.")

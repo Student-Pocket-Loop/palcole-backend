@@ -40,6 +40,14 @@ import org.vedruna.palcole.domain.exception.users.TooManyLoginAttemptsException;
 @Order(Ordered.HIGHEST_PRECEDENCE)
 public class HandlerSecurityExController {
 
+  /**
+   * Convierte una denegación de acceso por falta de permisos o roles en una respuesta 403
+   * Forbidden.
+   *
+   * @param ex excepción de acceso denegado lanzada por Spring Security.
+   * @param request contexto de la petición web que originó el error.
+   * @return respuesta con un {@link ProblemDetail} descriptivo y estado 403.
+   */
   @ExceptionHandler(AccessDeniedException.class)
   protected ResponseEntity<Object> handleAccessDenied(
       AccessDeniedException ex, WebRequest request) {
@@ -56,6 +64,13 @@ public class HandlerSecurityExController {
     return ResponseEntity.status(HttpStatus.FORBIDDEN).body(problemDetail);
   }
 
+  /**
+   * Convierte unas credenciales inválidas en una respuesta 401 Unauthorized.
+   *
+   * @param ex excepción de credenciales incorrectas.
+   * @param request contexto de la petición web que originó el error.
+   * @return respuesta con un {@link ProblemDetail} descriptivo y estado 401.
+   */
   @ExceptionHandler(BadCredentialsException.class)
   protected ResponseEntity<Object> handleBadCredentials(
       BadCredentialsException ex, WebRequest request) {
@@ -72,6 +87,13 @@ public class HandlerSecurityExController {
     return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body(problemDetail);
   }
 
+  /**
+   * Convierte un usuario no encontrado en una respuesta 401 Unauthorized.
+   *
+   * @param ex excepción de usuario inexistente.
+   * @param request contexto de la petición web que originó el error.
+   * @return respuesta con un {@link ProblemDetail} descriptivo y estado 401.
+   */
   @ExceptionHandler(UsernameNotFoundException.class)
   protected ResponseEntity<Object> handleUsernameNotFound(
       UsernameNotFoundException ex, WebRequest request) {
@@ -90,6 +112,13 @@ public class HandlerSecurityExController {
     return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body(problemDetail);
   }
 
+  /**
+   * Convierte una cuenta bloqueada en una respuesta 401 Unauthorized.
+   *
+   * @param ex excepción de cuenta bloqueada.
+   * @param request contexto de la petición web que originó el error.
+   * @return respuesta con un {@link ProblemDetail} descriptivo y estado 401.
+   */
   @ExceptionHandler(LockedException.class)
   protected ResponseEntity<Object> handleLocked(LockedException ex, WebRequest request) {
     ProblemDetail problemDetail =
@@ -105,6 +134,13 @@ public class HandlerSecurityExController {
     return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body(problemDetail);
   }
 
+  /**
+   * Convierte una cuenta deshabilitada en una respuesta 401 Unauthorized.
+   *
+   * @param ex excepción de cuenta deshabilitada.
+   * @param request contexto de la petición web que originó el error.
+   * @return respuesta con un {@link ProblemDetail} descriptivo y estado 401.
+   */
   @ExceptionHandler(DisabledException.class)
   protected ResponseEntity<Object> handleDisabled(DisabledException ex, WebRequest request) {
     ProblemDetail problemDetail =
@@ -120,6 +156,13 @@ public class HandlerSecurityExController {
     return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body(problemDetail);
   }
 
+  /**
+   * Convierte una cuenta expirada en una respuesta 401 Unauthorized.
+   *
+   * @param ex excepción de cuenta caducada.
+   * @param request contexto de la petición web que originó el error.
+   * @return respuesta con un {@link ProblemDetail} descriptivo y estado 401.
+   */
   @ExceptionHandler(AccountExpiredException.class)
   protected ResponseEntity<Object> handleAccountExpired(
       AccountExpiredException ex, WebRequest request) {
@@ -136,6 +179,13 @@ public class HandlerSecurityExController {
     return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body(problemDetail);
   }
 
+  /**
+   * Convierte unas credenciales expiradas en una respuesta 401 Unauthorized.
+   *
+   * @param ex excepción de credenciales caducadas.
+   * @param request contexto de la petición web que originó el error.
+   * @return respuesta con un {@link ProblemDetail} descriptivo y estado 401.
+   */
   @ExceptionHandler(CredentialsExpiredException.class)
   protected ResponseEntity<Object> handleCredentialsExpired(
       CredentialsExpiredException ex, WebRequest request) {
@@ -152,6 +202,13 @@ public class HandlerSecurityExController {
     return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body(problemDetail);
   }
 
+  /**
+   * Convierte un error genérico del estado de la cuenta en una respuesta 401 Unauthorized.
+   *
+   * @param ex excepción de estado de cuenta no válido.
+   * @param request contexto de la petición web que originó el error.
+   * @return respuesta con un {@link ProblemDetail} descriptivo y estado 401.
+   */
   @ExceptionHandler(AccountStatusException.class)
   protected ResponseEntity<Object> handleAccountStatus(
       AccountStatusException ex, WebRequest request) {
@@ -169,6 +226,16 @@ public class HandlerSecurityExController {
     return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body(problemDetail);
   }
 
+  /**
+   * Convierte una autenticación insuficiente en una respuesta 401 Unauthorized.
+   *
+   * <p>Se produce cuando el recurso exige autenticación completa y no se ha proporcionado un token
+   * Bearer válido.
+   *
+   * @param ex excepción de autenticación insuficiente.
+   * @param request contexto de la petición web que originó el error.
+   * @return respuesta con un {@link ProblemDetail} descriptivo y estado 401.
+   */
   @ExceptionHandler(InsufficientAuthenticationException.class)
   protected ResponseEntity<Object> handleInsufficientAuthentication(
       InsufficientAuthenticationException ex, WebRequest request) {
@@ -185,6 +252,14 @@ public class HandlerSecurityExController {
     return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body(problemDetail);
   }
 
+  /**
+   * Convierte la ausencia de credenciales en el contexto de seguridad en una respuesta 401
+   * Unauthorized.
+   *
+   * @param ex excepción de credenciales de autenticación no encontradas.
+   * @param request contexto de la petición web que originó el error.
+   * @return respuesta con un {@link ProblemDetail} descriptivo y estado 401.
+   */
   @ExceptionHandler(AuthenticationCredentialsNotFoundException.class)
   protected ResponseEntity<Object> handleAuthenticationCredentialsNotFound(
       AuthenticationCredentialsNotFoundException ex, WebRequest request) {
@@ -202,6 +277,13 @@ public class HandlerSecurityExController {
     return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body(problemDetail);
   }
 
+  /**
+   * Convierte un token JWT inválido, mal formado o expirado en una respuesta 401 Unauthorized.
+   *
+   * @param ex excepción de la librería JJWT.
+   * @param request contexto de la petición web que originó el error.
+   * @return respuesta con un {@link ProblemDetail} descriptivo y estado 401.
+   */
   @ExceptionHandler(JwtException.class)
   protected ResponseEntity<Object> handleJwtException(JwtException ex, WebRequest request) {
     ProblemDetail problemDetail =
@@ -217,6 +299,14 @@ public class HandlerSecurityExController {
     return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body(problemDetail);
   }
 
+  /**
+   * Maneja de forma genérica cualquier error de autenticación no cubierto por los métodos
+   * anteriores, devolviendo una respuesta 401 Unauthorized.
+   *
+   * @param ex excepción de autenticación.
+   * @param request contexto de la petición web que originó el error.
+   * @return respuesta con un {@link ProblemDetail} descriptivo y estado 401.
+   */
   @ExceptionHandler(AuthenticationException.class)
   protected ResponseEntity<Object> handleAuthentication(
       AuthenticationException ex, WebRequest request) {
@@ -235,6 +325,16 @@ public class HandlerSecurityExController {
     return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body(problemDetail);
   }
 
+  /**
+   * Convierte un exceso de intentos fallidos de login en una respuesta 429 Too Many Requests.
+   *
+   * <p>Indica que la cuenta ha sido bloqueada temporalmente por superar el máximo de intentos
+   * permitidos; el bloqueo se libera automáticamente al expirar la entrada en caché.
+   *
+   * @param ex excepción de demasiados intentos de inicio de sesión.
+   * @param request contexto de la petición web que originó el error.
+   * @return respuesta con un {@link ProblemDetail} descriptivo y estado 429.
+   */
   @ExceptionHandler(TooManyLoginAttemptsException.class)
   protected ResponseEntity<Object> handleTooManyLoginAttempts(
       TooManyLoginAttemptsException ex, WebRequest request) {

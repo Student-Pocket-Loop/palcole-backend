@@ -23,10 +23,18 @@ import org.vedruna.palcole.infrastructure.adapters.inbound.dto.messages.InsertMe
 import org.vedruna.palcole.infrastructure.adapters.inbound.dto.messages.MessageDTO;
 import org.vedruna.palcole.infrastructure.adapters.inbound.dto.messages.UpdateMessageDTO;
 
+/** Tests unitarios de {@link MessageInConverter}, conversor de entrada para mensajes. */
 class MessageInConverterTest {
 
   private final MessageInConverter messageInConverter = Mappers.getMapper(MessageInConverter.class);
 
+  /**
+   * Crea un mensaje de dominio para pruebas.
+   *
+   * @param messageId identificador del mensaje
+   * @param content contenido del mensaje
+   * @return mensaje de dominio configurado
+   */
   private Message crearMessage(Integer messageId, String content) {
     Message o = new Message();
     o.setMessageId(messageId);
@@ -37,6 +45,13 @@ class MessageInConverterTest {
     return o;
   }
 
+  /**
+   * Crea un DTO de mensaje para pruebas.
+   *
+   * @param messageId identificador del mensaje
+   * @param content contenido del mensaje
+   * @return DTO de mensaje configurado
+   */
   private MessageDTO crearMessageDTO(Integer messageId, String content) {
     MessageDTO o = new MessageDTO();
     o.setMessageId(messageId);
@@ -47,6 +62,12 @@ class MessageInConverterTest {
     return o;
   }
 
+  /**
+   * Crea un DTO de alta de mensaje para pruebas.
+   *
+   * @param content contenido del mensaje
+   * @return DTO de inserción configurado
+   */
   private InsertMessageDTO crearInsertMessageDTO(String content) {
     InsertMessageDTO o = new InsertMessageDTO();
     o.setConversationId(1);
@@ -55,12 +76,19 @@ class MessageInConverterTest {
     return o;
   }
 
+  /**
+   * Crea un DTO de actualización de mensaje para pruebas.
+   *
+   * @param content contenido del mensaje
+   * @return DTO de actualización configurado
+   */
   private UpdateMessageDTO crearUpdateMessageDTO(String content) {
     UpdateMessageDTO o = new UpdateMessageDTO();
     o.setContent(content);
     return o;
   }
 
+  /** Comprueba que {@code toDto} convierte correctamente un mensaje de dominio a DTO. */
   @Test
   @DisplayName("Test converter toDto Ok")
   void toDtoOkTest() {
@@ -82,6 +110,7 @@ class MessageInConverterTest {
         });
   }
 
+  /** Comprueba que {@code toDto} devuelve {@code null} cuando el mensaje es nulo. */
   @Test
   @DisplayName("Test converter toDto Null")
   void toDtoNullTest() {
@@ -96,6 +125,7 @@ class MessageInConverterTest {
     assertNull(res);
   }
 
+  /** Comprueba que {@code toDomain} convierte un DTO de inserción en mensaje de dominio. */
   @Test
   @DisplayName("Test converter toDomainInsert Ok")
   void toDomainInsertOkTest() {
@@ -121,6 +151,7 @@ class MessageInConverterTest {
         });
   }
 
+  /** Comprueba que {@code toDomain} devuelve {@code null} cuando el DTO de inserción es nulo. */
   @Test
   @DisplayName("Test converter toDomainInsert Null")
   void toDomainInsertNullTest() {
@@ -135,6 +166,7 @@ class MessageInConverterTest {
     assertNull(res);
   }
 
+  /** Comprueba que {@code toDomain} convierte un DTO de actualización en mensaje de dominio. */
   @Test
   @DisplayName("Test converter toDomainUpdate Ok")
   void toDomainUpdateOkTest() {
@@ -162,6 +194,9 @@ class MessageInConverterTest {
         });
   }
 
+  /**
+   * Comprueba que {@code toDomain} devuelve {@code null} cuando el DTO de actualización es nulo.
+   */
   @Test
   @DisplayName("Test converter toDomainUpdate Null")
   void toDomainUpdateNullTest() {
@@ -176,6 +211,7 @@ class MessageInConverterTest {
     assertNull(res);
   }
 
+  /** Comprueba que {@code toPageableModel} convierte una paginación sin ordenación. */
   @Test
   @DisplayName("Test converter toPageableModel Unsorted Ok")
   void toPageableModelUnsortedOkTest() {
@@ -197,6 +233,7 @@ class MessageInConverterTest {
         });
   }
 
+  /** Comprueba que {@code toPageableModel} convierte una paginación con ordenación. */
   @Test
   @DisplayName("Test converter toPageableModel Sorted Ok")
   void toPageableModelSortedOkTest() {
@@ -218,6 +255,7 @@ class MessageInConverterTest {
         });
   }
 
+  /** Comprueba que {@code toPageableModel} devuelve {@code null} cuando la entrada es nula. */
   @Test
   @DisplayName("Test converter toPageableModel Ko")
   void toPageableModelKoTest() {
@@ -230,6 +268,7 @@ class MessageInConverterTest {
         NullPointerException.class, () -> messageInConverter.toPageableModel(pageableInput));
   }
 
+  /** Comprueba que {@code toMessagesPage} convierte una página sin ordenación. */
   @Test
   @DisplayName("Test converter toMessagesPage Unsorted Ok")
   void toMessagesPageUnsortedOkTest() {
@@ -268,6 +307,7 @@ class MessageInConverterTest {
         });
   }
 
+  /** Comprueba que {@code toMessagesPage} convierte una página con orden ascendente. */
   @Test
   @DisplayName("Test converter toMessagesPage Sorted ASC Ok")
   void toMessagesPageSortedAscOkTest() {
@@ -306,6 +346,7 @@ class MessageInConverterTest {
         });
   }
 
+  /** Comprueba que {@code toMessagesPage} convierte una página con orden descendente. */
   @Test
   @DisplayName("Test converter toMessagesPage Sorted DESC Ok")
   void toMessagesPageSortedDescOkTest() {
@@ -344,6 +385,9 @@ class MessageInConverterTest {
         });
   }
 
+  /**
+   * Comprueba que {@code toMessagesPage} devuelve {@code null} cuando la página de dominio es nula.
+   */
   @Test
   @DisplayName("Test converter toMessagesPage Ko")
   void toMessagesPageKoTest() {

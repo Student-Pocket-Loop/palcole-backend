@@ -20,6 +20,10 @@ import org.vedruna.palcole.infrastructure.adapters.inbound.converter.AcademicIte
 import org.vedruna.palcole.infrastructure.adapters.inbound.dto.academicItems.AcademicItemDTO;
 import org.vedruna.palcole.infrastructure.adapters.inbound.dto.user.PublicUserProfileDTO;
 
+/**
+ * Tests unitarios de {@link PublicUserController}, controlador REST para la consulta del perfil
+ * público de usuarios.
+ */
 @ExtendWith(MockitoExtension.class)
 class PublicUserControllerTest {
 
@@ -29,6 +33,10 @@ class PublicUserControllerTest {
 
   @InjectMocks private PublicUserController publicUserController;
 
+  /**
+   * Comprueba que la respuesta incluye únicamente los campos públicos del perfil y los artículos
+   * activos del usuario.
+   */
   @Test
   void returnsOnlyPublicProfileFieldsAndActiveItems() {
     AcademicItem item = new AcademicItem();
@@ -54,6 +62,10 @@ class PublicUserControllerTest {
     verify(academicItemInConverter).toDto(item);
   }
 
+  /**
+   * Comprueba que devuelve una lista vacía de artículos cuando el usuario no tiene anuncios
+   * activos.
+   */
   @Test
   void returnsEmptyItemListWhenUserHasNoActiveItems() {
     when(selectPublicUserProfileUseCase.selectPublicUserProfile(5))

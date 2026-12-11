@@ -31,6 +31,13 @@ import org.vedruna.palcole.infrastructure.adapters.outbound.converter.RoleOutCon
 import org.vedruna.palcole.persistance.model.RoleEntity;
 import org.vedruna.palcole.persistance.repository.RoleRepository;
 
+/**
+ * Tests unitarios de {@link RoleStorageImpl}, adaptador de persistencia de roles.
+ *
+ * <p>La prueba aísla el adaptador con Mockito: se simulan {@link RoleRepository} y {@link
+ * RoleOutConverter} para comprobar la orquestación entre repositorio y conversión, y la traducción
+ * de errores de persistencia a excepciones de dominio.
+ */
 @ExtendWith(MockitoExtension.class)
 class RoleStorageImplTest {
 
@@ -40,6 +47,13 @@ class RoleStorageImplTest {
 
   @InjectMocks private RoleStorageImpl roleStorageImpl;
 
+  /**
+   * Crea un rol de dominio con el identificador y el nombre indicados.
+   *
+   * @param roleId identificador del rol; puede ser {@code null} para simular un alta
+   * @param name nombre del rol
+   * @return rol de dominio listo para usar en las pruebas
+   */
   private Role crearRole(Integer roleId, String name) {
     Role role = new Role();
     role.setRoleId(roleId);
@@ -47,6 +61,13 @@ class RoleStorageImplTest {
     return role;
   }
 
+  /**
+   * Crea una entidad de persistencia de rol con el identificador y el nombre indicados.
+   *
+   * @param roleId identificador de la entidad; puede ser {@code null} antes de persistir
+   * @param name nombre del rol
+   * @return entidad de rol lista para usar como mock o dato de entrada
+   */
   private RoleEntity crearRoleEntity(Integer roleId, String name) {
     RoleEntity entity = new RoleEntity();
     entity.setUserId(roleId);
@@ -54,6 +75,13 @@ class RoleStorageImplTest {
     return entity;
   }
 
+  /**
+   * Comprueba que {@code selectAllRoles} devuelve la página de roles entregada por el repositorio
+   * tras convertir la paginación y las entidades de dominio.
+   *
+   * <p>Entrada: paginación {@code (0, 10, "UNSORTED")}. Resultado esperado: {@link PageModel} con
+   * los dos roles simulados y metadatos de paginación coherentes.
+   */
   @Test
   @DisplayName("Test storage selectAllRoles Ok")
   void selectAllRolesOkTest() {
@@ -89,6 +117,13 @@ class RoleStorageImplTest {
         });
   }
 
+  /**
+   * Verifica que un fallo del repositorio al ordenar se propaga sin intentar convertir la página.
+   *
+   * <p>Entrada: paginación con ordenación inválida; el repositorio lanza {@link
+   * IllegalArgumentException}. Resultado esperado: la misma excepción con el mensaje {@code
+   * "Propiedad de ordenación inválida"} y ninguna llamada a la conversión de página.
+   */
   @Test
   @DisplayName("Test storage selectAllRoles Ko")
   void selectAllRolesKoTest() {
@@ -113,6 +148,12 @@ class RoleStorageImplTest {
     verify(roleOutConverter, never()).toRolePageModel(any());
   }
 
+  /**
+   * Comprueba que {@code findRoleById} convierte la entidad encontrada al rol de dominio.
+   *
+   * <p>Entrada: identificador {@code 1} existente en el repositorio. Resultado esperado: rol de
+   * dominio con id 1 y nombre {@code "ADMIN"}.
+   */
   @Test
   @DisplayName("Test storage findRoleById Ok")
   void findRoleByIdOkTest() {
@@ -141,6 +182,13 @@ class RoleStorageImplTest {
         });
   }
 
+  /**
+   * Verifica el error cuando el rol solicitado no existe.
+   *
+   * <p>Entrada: identificador {@code 99} inexistente. Resultado esperado: {@link
+   * RoleNotFoundException} con el mensaje {@code "No se encuentra el role con id: 99"} y sin
+   * invocar al converter.
+   */
   @Test
   @DisplayName("Test storage findRoleById Ko")
   void findRoleByIdKoTest() {
@@ -159,6 +207,12 @@ class RoleStorageImplTest {
     verify(roleOutConverter, never()).toDomain(any(RoleEntity.class));
   }
 
+  /**
+   * Comprueba que {@code updateRole} modifica la entidad existente y la persiste.
+   *
+   * <p>Entrada: id {@code 1} y rol con nombre {@code "TEACHER"}. Resultado esperado: la entidad
+   * recuperada queda con el nuevo nombre y se devuelve el rol actualizado con id 1.
+   */
   @Test
   @DisplayName("Test storage updateRole Ok")
   void updateRoleOkTest() {
@@ -191,6 +245,13 @@ class RoleStorageImplTest {
         });
   }
 
+  /**
+   * Verifica que actualizar un rol inexistente falla antes de guardar.
+   *
+   * <p>Entrada: id {@code 99} inexistente. Resultado esperado: {@link RoleNotFoundException} con el
+   * mensaje {@code "No se encuentra el role con id: 99"}; no se invoca {@code save} ni el
+   * converter.
+   */
   @Test
   @DisplayName("Test storage updateRole Ko")
   void updateRoleKoTest() {
@@ -213,6 +274,12 @@ class RoleStorageImplTest {
     verify(roleOutConverter, never()).toDomain(any(RoleEntity.class));
   }
 
+  /**
+   * Comprueba que {@code insertRole} convierte, guarda y devuelve el rol creado.
+   *
+   * <p>Entrada: rol sin id y nombre {@code "MODERATOR"}. Resultado esperado: rol de dominio con el
+   * id {@code 3} asignado por el repositorio.
+   */
   @Test
   @DisplayName("Test storage insertRole Ok")
   void insertRoleOkTest() {
@@ -243,6 +310,13 @@ class RoleStorageImplTest {
         });
   }
 
+  /**
+   * Verifica que un conflicto de integridad al insertar se propaga al llamador.
+   *
+   * <p>Entrada: rol duplicado {@code "ADMIN"}; {@code save} lanza {@link
+   * DataIntegrityViolationException}. Resultado esperado: la excepción con el mensaje {@code "El
+   * rol ya existe en base de datos"} y sin conversión posterior a dominio.
+   */
   @Test
   @DisplayName("Test storage insertRole Ko")
   void insertRoleKoTest() {
@@ -266,6 +340,12 @@ class RoleStorageImplTest {
     verify(roleOutConverter, never()).toDomain(any(RoleEntity.class));
   }
 
+  /**
+   * Comprueba que {@code deleteRole} elimina el rol cuando existe.
+   *
+   * <p>Entrada: id {@code 1} existente. Resultado esperado: se consulta {@code existsById} y se
+   * invoca {@code deleteById} con ese identificador.
+   */
   @Test
   @DisplayName("Test storage deleteRole Ok")
   void deleteRoleOkTest() {
@@ -285,6 +365,12 @@ class RoleStorageImplTest {
     verify(roleRepository).deleteById(roleIdInput);
   }
 
+  /**
+   * Verifica que eliminar un rol inexistente lanza la excepción de dominio.
+   *
+   * <p>Entrada: id {@code 99} inexistente. Resultado esperado: {@link RoleNotFoundException} con el
+   * mensaje {@code "No se encuentra el role con id: 99"} y ninguna llamada a {@code deleteById}.
+   */
   @Test
   @DisplayName("Test storage deleteRole Ko")
   void deleteRoleKoTest() {

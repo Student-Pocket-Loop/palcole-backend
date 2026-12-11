@@ -8,6 +8,10 @@ import jakarta.persistence.Table;
 import lombok.Data;
 import org.vedruna.palcole.infrastructure.adapters.outbound.storage.FavoritePromotionId;
 
+/**
+ * Entidad JPA que representa la relación de promoción favorita en la tabla {@code
+ * favorite_promotions}.
+ */
 @Data
 @Entity
 @Table(name = "favorite_promotions")

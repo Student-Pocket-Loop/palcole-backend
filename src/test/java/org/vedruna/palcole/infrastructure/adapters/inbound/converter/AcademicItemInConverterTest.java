@@ -27,11 +27,22 @@ import org.vedruna.palcole.infrastructure.adapters.inbound.dto.academicItems.Aca
 import org.vedruna.palcole.infrastructure.adapters.inbound.dto.academicItems.InsertAcademicItemDTO;
 import org.vedruna.palcole.infrastructure.adapters.inbound.dto.academicItems.UpdateAcademicItemDTO;
 
+/**
+ * Tests unitarios de {@link AcademicItemInConverter}, conversor de entrada para artículos
+ * académicos.
+ */
 class AcademicItemInConverterTest {
 
   private final AcademicItemInConverter converter =
       Mappers.getMapper(AcademicItemInConverter.class);
 
+  /**
+   * Crea un artículo académico de dominio para pruebas.
+   *
+   * @param itemId identificador del artículo
+   * @param title título del artículo
+   * @return artículo de dominio configurado
+   */
   private AcademicItem crearAcademicItem(Integer itemId, String title) {
     AcademicItem o = new AcademicItem();
     o.setItemId(itemId);
@@ -48,6 +59,13 @@ class AcademicItemInConverterTest {
     return o;
   }
 
+  /**
+   * Crea un DTO de artículo académico para pruebas.
+   *
+   * @param itemId identificador del artículo
+   * @param title título del artículo
+   * @return DTO de artículo configurado
+   */
   private AcademicItemDTO crearAcademicItemDTO(Integer itemId, String title) {
     AcademicItemDTO o = new AcademicItemDTO();
     o.setItemId(itemId);
@@ -64,6 +82,12 @@ class AcademicItemInConverterTest {
     return o;
   }
 
+  /**
+   * Crea un DTO de alta de artículo académico para pruebas.
+   *
+   * @param title título del artículo
+   * @return DTO de inserción configurado
+   */
   private InsertAcademicItemDTO crearInsertAcademicItemDTO(String title) {
     InsertAcademicItemDTO o = new InsertAcademicItemDTO();
     o.setStudentId(1);
@@ -77,6 +101,12 @@ class AcademicItemInConverterTest {
     return o;
   }
 
+  /**
+   * Crea un DTO de actualización de artículo académico para pruebas.
+   *
+   * @param title título del artículo
+   * @return DTO de actualización configurado
+   */
   private UpdateAcademicItemDTO crearUpdateAcademicItemDTO(String title) {
     UpdateAcademicItemDTO o = new UpdateAcademicItemDTO();
     o.setCategoryId(1);
@@ -89,6 +119,7 @@ class AcademicItemInConverterTest {
     return o;
   }
 
+  /** Comprueba que {@code toDto} convierte correctamente un artículo de dominio a DTO. */
   @Test
   @DisplayName("Test converter inbound toDto Ok")
   void toDtoOkTest() {
@@ -110,6 +141,7 @@ class AcademicItemInConverterTest {
         });
   }
 
+  /** Comprueba que {@code toDto} devuelve {@code null} cuando la entrada es nula. */
   @Test
   @DisplayName("Test converter inbound toDto Null")
   void toDtoNullTest() {
@@ -124,6 +156,7 @@ class AcademicItemInConverterTest {
     assertNull(res);
   }
 
+  /** Comprueba que {@code toDto} incluye todas las imágenes ordenadas del artículo. */
   @Test
   @DisplayName("toDto includes all ordered item images")
   void toDtoIncludesImages() {
@@ -142,6 +175,7 @@ class AcademicItemInConverterTest {
     assertEquals(0, result.getImages().get(0).getPosition());
   }
 
+  /** Comprueba que {@code toDomain} convierte un DTO de inserción en modelo de dominio. */
   @Test
   @DisplayName("Test converter inbound toDomainInsert Ok")
   void toDomainInsertOkTest() {
@@ -169,6 +203,7 @@ class AcademicItemInConverterTest {
         });
   }
 
+  /** Comprueba que {@code toDomain} devuelve {@code null} cuando el DTO de inserción es nulo. */
   @Test
   @DisplayName("Test converter inbound toDomainInsert Null")
   void toDomainInsertNullTest() {
@@ -183,6 +218,7 @@ class AcademicItemInConverterTest {
     assertNull(res);
   }
 
+  /** Comprueba que {@code toDomain} convierte un DTO de actualización en modelo de dominio. */
   @Test
   @DisplayName("Test converter inbound toDomainUpdate Ok")
   void toDomainUpdateOkTest() {
@@ -210,6 +246,9 @@ class AcademicItemInConverterTest {
         });
   }
 
+  /**
+   * Comprueba que {@code toDomain} devuelve {@code null} cuando el DTO de actualización es nulo.
+   */
   @Test
   @DisplayName("Test converter inbound toDomainUpdate Null")
   void toDomainUpdateNullTest() {
@@ -224,6 +263,7 @@ class AcademicItemInConverterTest {
     assertNull(res);
   }
 
+  /** Comprueba que {@code toPageableModel} convierte una paginación sin ordenación. */
   @Test
   @DisplayName("Test converter inbound toPageableModel Ok (sin ordenar)")
   void toPageableModelUnsortedOkTest() {
@@ -243,6 +283,7 @@ class AcademicItemInConverterTest {
         });
   }
 
+  /** Comprueba que {@code toPageableModel} convierte una paginación con ordenación. */
   @Test
   @DisplayName("Test converter inbound toPageableModel Ok (ordenado)")
   void toPageableModelSortedOkTest() {
@@ -262,6 +303,7 @@ class AcademicItemInConverterTest {
         });
   }
 
+  /** Comprueba que {@code toAcademicItemsPage} convierte una página sin ordenación. */
   @Test
   @DisplayName("Test converter inbound toAcademicItemsPage Ok (sin ordenar)")
   void toAcademicItemsPageUnsortedOkTest() {
@@ -300,6 +342,7 @@ class AcademicItemInConverterTest {
         });
   }
 
+  /** Comprueba que {@code toAcademicItemsPage} convierte una página con orden ascendente. */
   @Test
   @DisplayName("Test converter inbound toAcademicItemsPage Ok (orden ascendente)")
   void toAcademicItemsPageAscOkTest() {
@@ -328,6 +371,7 @@ class AcademicItemInConverterTest {
         });
   }
 
+  /** Comprueba que {@code toAcademicItemsPage} convierte una página con orden descendente. */
   @Test
   @DisplayName("Test converter inbound toAcademicItemsPage Ok (orden descendente)")
   void toAcademicItemsPageDescOkTest() {

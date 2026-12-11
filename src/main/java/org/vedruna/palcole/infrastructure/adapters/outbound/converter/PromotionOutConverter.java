@@ -10,12 +10,25 @@ import org.vedruna.palcole.domain.modelutils.PageableModel;
 import org.vedruna.palcole.infrastructure.adapters.outbound.storage.entity.PromotionEntity;
 import org.vedruna.palcole.infrastructure.adapters.util.PageableUtils;
 
+/** Conversor MapStruct entre {@link PromotionEntity} y el modelo de dominio {@link Promotion}. */
 @Mapper(componentModel = "spring")
 public interface PromotionOutConverter {
 
+  /**
+   * Convierte una entidad de promoción en su modelo de dominio.
+   *
+   * @param promotionEntity entidad JPA de la promoción.
+   * @return modelo de dominio {@link Promotion}.
+   */
   @Mapping(source = "category.categoryId", target = "categoryId")
   Promotion toDomain(PromotionEntity promotionEntity);
 
+  /**
+   * Convierte un modelo de dominio de promoción en su entidad JPA.
+   *
+   * @param promotion modelo de dominio de la promoción.
+   * @return entidad JPA {@link PromotionEntity}.
+   */
   @Mapping(target = "category", ignore = true)
   @Mapping(target = "favoritedBy", ignore = true)
   PromotionEntity toEntity(Promotion promotion);

@@ -17,13 +17,26 @@ import org.vedruna.palcole.application.User.DeleteUserUseCaseImpl;
 import org.vedruna.palcole.domain.exception.users.UserNotFoundException;
 import org.vedruna.palcole.domain.ports.outbound.UserStorage;
 
+/**
+ * Tests unitarios de {@link DeleteUserUseCaseImpl}.
+ *
+ * <p>Cubren el borrado de usuarios en la capa de aplicación, usando un mock del puerto de salida
+ * {@link UserStorage}.
+ */
 @ExtendWith(MockitoExtension.class)
 class DeleteUserUseCaseImplTest {
 
+  /** Mock del puerto de salida de persistencia de usuarios. */
   @Mock private UserStorage userStorage;
 
+  /** Caso de uso bajo prueba, con el mock anterior inyectado. */
   @InjectMocks private DeleteUserUseCaseImpl deleteUserUseCaseImpl;
 
+  /**
+   * Verifica que el borrado se completa sin excepciones cuando el id existe.
+   *
+   * <p>Entrada: id 1. El mock no lanza error y se comprueba que se invoca una única vez.
+   */
   @Test
   @DisplayName("Test caso de uso deleteUser Ok")
   void deleteUserOkTest() {
@@ -39,6 +52,12 @@ class DeleteUserUseCaseImplTest {
     verify(userStorage).deleteUser(userIdInput);
   }
 
+  /**
+   * Verifica el caso de error cuando el usuario a borrar no existe.
+   *
+   * <p>Entrada: id 99. El mock lanza {@link UserNotFoundException} y se comprueba que el mensaje es
+   * "No se encuentra el usuario con id: 99".
+   */
   @Test
   @DisplayName("Test caso de uso deleteUser Ko")
   void deleteUserKoTest() {

@@ -8,9 +8,22 @@ import io.swagger.v3.oas.models.security.SecurityScheme;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 
+/**
+ * Configuración de la documentación OpenAPI (Swagger) de la API de Palcole.
+ *
+ * <p>Define los metadatos de la API e incorpora el esquema de seguridad {@code bearerAuth} para que
+ * Swagger UI permita enviar el Access Token JWT en la cabecera {@code Authorization} de las
+ * peticiones protegidas.
+ */
 @Configuration
 public class OpenApiConfig {
 
+  /**
+   * Define el bean {@link OpenAPI} con la información general de la API y el esquema de seguridad
+   * Bearer JWT.
+   *
+   * @return documento OpenAPI configurado con título, versión, descripción y seguridad bearer.
+   */
   @Bean
   public OpenAPI customOpenAPI() {
     final String securitySchemeName = "bearerAuth";

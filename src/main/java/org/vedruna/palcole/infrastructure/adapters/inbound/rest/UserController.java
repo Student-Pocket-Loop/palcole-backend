@@ -43,6 +43,16 @@ import org.vedruna.palcole.infrastructure.adapters.inbound.dto.user.UpdateOwnPro
 import org.vedruna.palcole.infrastructure.adapters.inbound.dto.user.UserDTO;
 import org.vedruna.palcole.persistance.model.UserEntity;
 
+/**
+ * Controlador REST de administración de cuentas de usuario.
+ *
+ * <p>Adaptador de entrada de la arquitectura hexagonal que expone los endpoints de alta, consulta,
+ * modificación y baja de usuarios bajo {@code /api/v1/users}. Delega la lógica en los puertos de
+ * caso de uso del dominio y traduce entidades/DTO mediante {@link UserInConverter}.
+ *
+ * <p>La seguridad se aplica a nivel de clase exigiendo {@code ROLE_ADMIN}, salvo en los métodos que
+ * sobrescriben {@code @PreAuthorize} para permitir al propio usuario operar sobre su cuenta.
+ */
 @Tag(
     name = "Users",
     description = "Gestión y administración de cuentas de usuario en la plataforma")
@@ -63,6 +73,15 @@ public class UserController {
   private final UserInConverter userInConverter;
   private final ChangePasswordUseCase changePasswordUseCase;
 
+  /**
+   * Devuelve la página de usuarios registrados.
+   *
+   * <p>Convierte la paginación de Spring Data al modelo de dominio, delega en {@link
+   * SelectAllUsersUseCase} y recompone la página de DTOs. Requiere {@code ROLE_ADMIN}.
+   *
+   * @param pageable paginación y ordenación solicitadas por query params
+   * @return respuesta 200 con la página de {@link UserDTO}
+   */
   @Operation(
       summary = "Listar todos los usuarios (paginado)",
       description =
@@ -93,6 +112,17 @@ public class UserController {
             selectAllUsersUseCase.selectAllUsers(pageableModel), pageableModel));
   }
 
+  /**
+   * Registra un nuevo usuario con el rol indicado.
+   *
+   * <p>Valida el cuerpo contra {@link InsertUserDTO}, lo convierte al dominio y delega en {@link
+   * NewUserUseCase}. Devuelve 201 con el usuario creado. Requiere {@code ROLE_ADMIN}.
+   *
+   * @param insertUserDTO datos validados de la nueva cuenta
+   * @return respuesta 201 con el {@link UserDTO} recién creado
+   * @throws org.springframework.web.server.ResponseStatusException si los datos duplican usuario o
+   *     correo (409) o son inválidos (400), según la capa de dominio
+   */
   @Operation(
       summary = "Crear un nuevo usuario",
       description =
@@ -173,6 +203,15 @@ public class UserController {
                 newUserUseCase.newUser(userInConverter.toDomainInsert(insertUserDTO))));
   }
 
+  /**
+   * Recupera un usuario por su identificador.
+   *
+   * <p>La autorización permite al propio usuario consultar su cuenta o a un {@code ROLE_ADMIN}
+   * consultar cualquiera. Devuelve 404 si el identificador no existe.
+   *
+   * @param userId identificador único del usuario a consultar
+   * @return respuesta 200 con el {@link UserDTO} encontrado
+   */
   @Operation(
       summary = "Obtener un usuario por su ID",
       description =
@@ -242,6 +281,16 @@ public class UserController {
     return ResponseEntity.ok(userInConverter.toDto(selectUserByIdUseCase.selectUserById(userId)));
   }
 
+  /**
+   * Actualiza los datos editables del perfil propio.
+   *
+   * <p>Permite cambiar nombre, email y, opcionalmente, contraseña. El identificador del path debe
+   * coincidir con el usuario autenticado salvo que sea {@code ROLE_ADMIN}.
+   *
+   * @param userId identificador del usuario cuyo perfil se actualiza
+   * @param updateOwnProfileDTO datos validados del perfil
+   * @return respuesta 200 con el {@link UserDTO} actualizado
+   */
   @Operation(
       summary = "Actualizar el perfil propio",
       description =
@@ -323,6 +372,16 @@ public class UserController {
                 userId, userInConverter.toDomainOwnProfile(updateOwnProfileDTO))));
   }
 
+  /**
+   * Actualiza una cuenta desde administración, incluyendo rol y estado.
+   *
+   * <p>Requiere {@code ROLE_ADMIN}. La contraseña es opcional: si no se envía se conserva la
+   * actual. Devuelve 409 si la operación dejaría el sistema sin administradores.
+   *
+   * @param userId identificador del usuario a modificar
+   * @param adminUpdateUserDTO datos completos validados de la cuenta
+   * @return respuesta 200 con el {@link UserDTO} actualizado
+   */
   @Operation(
       summary = "Actualizar un usuario desde administración",
       description =
@@ -412,6 +471,15 @@ public class UserController {
                 userId, userInConverter.toDomainAdminUpdate(adminUpdateUserDTO))));
   }
 
+  /**
+   * Elimina una cuenta de usuario.
+   *
+   * <p>Permitido al propio usuario o a un {@code ROLE_ADMIN}. No se permite eliminar al último
+   * administrador disponible (409). Responde 204 sin cuerpo si la operación tiene éxito.
+   *
+   * @param userId identificador del usuario a eliminar
+   * @return respuesta 204 sin contenido
+   */
   @Operation(
       summary = "Eliminar un usuario",
       description =
@@ -445,6 +513,18 @@ public class UserController {
     return ResponseEntity.noContent().build();
   }
 
+  /**
+   * Cambia la contraseña del usuario autenticado.
+   *
+   * <p>Verifica la contraseña actual y aplica la nueva mediante {@link ChangePasswordUseCase}. El
+   * identificador del usuario se obtiene del principal autenticado, no del cuerpo.
+   *
+   * @param loggedUser usuario autenticado extraído del contexto de seguridad
+   * @param changePasswordDTO contraseña actual y nueva
+   * @return respuesta 204 sin contenido si el cambio es correcto
+   * @throws org.springframework.web.server.ResponseStatusException si la contraseña actual es
+   *     incorrecta o la nueva no cumple las reglas (400)
+   */
   @Operation(
       summary = "Cambiar la contraseña del usuario autenticado",
       description = "Recibe la contraseña actual y la nueva. Requiere rol USER o ADMIN.")

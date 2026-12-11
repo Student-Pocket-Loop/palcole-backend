@@ -13,6 +13,10 @@ import java.time.LocalDateTime;
 import lombok.Data;
 import org.vedruna.palcole.persistance.model.UserEntity;
 
+/**
+ * Entidad JPA que representa un mensaje enviado dentro de una conversación en la tabla {@code
+ * messages}.
+ */
 @Data
 @Entity
 @Table(name = "messages")

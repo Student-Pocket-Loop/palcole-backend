@@ -31,6 +31,13 @@ import org.vedruna.palcole.infrastructure.adapters.outbound.converter.CategoryOu
 import org.vedruna.palcole.infrastructure.adapters.outbound.storage.entity.CategoryEntity;
 import org.vedruna.palcole.infrastructure.adapters.outbound.storage.repository.CategoryRepository;
 
+/**
+ * Tests unitarios de {@link CategoryStorageImpl}, adaptador de persistencia de categorías.
+ *
+ * <p>Se simulan con Mockito {@link CategoryRepository} y {@link CategoryOutConverter} para validar
+ * la paginación, la conversión entre entidad y dominio y el tratamiento de errores de negocio y de
+ * integridad.
+ */
 @ExtendWith(MockitoExtension.class)
 class CategoryStorageImplTest {
 
@@ -40,6 +47,13 @@ class CategoryStorageImplTest {
 
   @InjectMocks private CategoryStorageImpl categoryStorageImpl;
 
+  /**
+   * Crea una categoría de dominio con el identificador y el nombre indicados.
+   *
+   * @param categoryId identificador de la categoría; puede ser {@code null} en un alta
+   * @param name nombre de la categoría
+   * @return categoría de dominio para las pruebas
+   */
   private Category crearCategory(Integer categoryId, String name) {
     Category o = new Category();
     o.setCategoryId(categoryId);
@@ -47,6 +61,13 @@ class CategoryStorageImplTest {
     return o;
   }
 
+  /**
+   * Crea una entidad de persistencia de categoría con el identificador y el nombre indicados.
+   *
+   * @param categoryId identificador de la entidad; puede ser {@code null} antes de persistir
+   * @param name nombre de la categoría
+   * @return entidad de categoría para las pruebas
+   */
   private CategoryEntity crearCategoryEntity(Integer categoryId, String name) {
     CategoryEntity o = new CategoryEntity();
     o.setCategoryId(categoryId);
@@ -54,6 +75,12 @@ class CategoryStorageImplTest {
     return o;
   }
 
+  /**
+   * Comprueba que {@code selectAllCategories} devuelve la página de categorías del repositorio.
+   *
+   * <p>Entrada: paginación {@code (0, 10, "UNSORTED")}. Resultado esperado: {@link PageModel} con
+   * las categorías {@code "Libros"} y {@code "Apuntes"} y sus metadatos de paginación.
+   */
   @Test
   @DisplayName("Test storage selectAllCategories Ok")
   void selectAllCategoriesOkTest() {
@@ -93,6 +120,13 @@ class CategoryStorageImplTest {
         });
   }
 
+  /**
+   * Verifica que un criterio de ordenación inválido se propaga sin convertir la página.
+   *
+   * <p>Entrada: paginación con {@code "INVALID_SORT"}; el repositorio lanza {@link
+   * IllegalArgumentException}. Resultado esperado: la excepción con el mensaje {@code "Propiedad de
+   * ordenación inválida"} y ninguna llamada a {@code toCategoryPageModel}.
+   */
   @Test
   @DisplayName("Test storage selectAllCategories Ko")
   void selectAllCategoriesKoTest() {
@@ -117,6 +151,12 @@ class CategoryStorageImplTest {
     verify(categoryOutConverter, never()).toCategoryPageModel(any());
   }
 
+  /**
+   * Comprueba que {@code findCategoryById} devuelve la categoría convertida al dominio.
+   *
+   * <p>Entrada: id {@code 1} existente. Resultado esperado: categoría de dominio con id 1 y nombre
+   * {@code "Libros"}.
+   */
   @Test
   @DisplayName("Test storage findCategoryById Ok")
   void findCategoryByIdOkTest() {
@@ -145,6 +185,12 @@ class CategoryStorageImplTest {
         });
   }
 
+  /**
+   * Verifica el error al buscar una categoría inexistente.
+   *
+   * <p>Entrada: id {@code 99} inexistente. Resultado esperado: {@link CategoryNotFoundException}
+   * con el mensaje {@code "No se encuentra la categoría con id: 99"} y sin invocar al converter.
+   */
   @Test
   @DisplayName("Test storage findCategoryById Ko")
   void findCategoryByIdKoTest() {
@@ -165,6 +211,12 @@ class CategoryStorageImplTest {
     verify(categoryOutConverter, never()).toDomain(any(CategoryEntity.class));
   }
 
+  /**
+   * Comprueba que {@code updateCategory} modifica y persiste la categoría existente.
+   *
+   * <p>Entrada: id {@code 1} y categoría con nombre {@code "Material escolar"}. Resultado esperado:
+   * entidad actualizada con el nuevo nombre y categoría de dominio resultante.
+   */
   @Test
   @DisplayName("Test storage updateCategory Ok")
   void updateCategoryOkTest() {
@@ -200,6 +252,12 @@ class CategoryStorageImplTest {
         });
   }
 
+  /**
+   * Verifica que actualizar una categoría inexistente falla antes de guardar.
+   *
+   * <p>Entrada: id {@code 99} inexistente. Resultado esperado: {@link CategoryNotFoundException}
+   * con el mensaje {@code "No se encuentra la categoría con id: 99"}; no se guarda ni se convierte.
+   */
   @Test
   @DisplayName("Test storage updateCategory Ko")
   void updateCategoryKoTest() {
@@ -222,6 +280,12 @@ class CategoryStorageImplTest {
     verify(categoryOutConverter, never()).toDomain(any(CategoryEntity.class));
   }
 
+  /**
+   * Comprueba que {@code insertCategory} convierte, guarda y devuelve la categoría creada.
+   *
+   * <p>Entrada: categoría sin id y nombre {@code "Libros"}. Resultado esperado: categoría de
+   * dominio con el id {@code 3} generado por el repositorio.
+   */
   @Test
   @DisplayName("Test storage insertCategory Ok")
   void insertCategoryOkTest() {
@@ -252,6 +316,13 @@ class CategoryStorageImplTest {
         });
   }
 
+  /**
+   * Verifica que un conflicto de integridad al insertar una categoría se propaga.
+   *
+   * <p>Entrada: categoría duplicada; {@code save} lanza {@link DataIntegrityViolationException}.
+   * Resultado esperado: la excepción con el mensaje {@code "Conflicto con los datos existentes"} y
+   * sin conversión posterior.
+   */
   @Test
   @DisplayName("Test storage insertCategory Ko")
   void insertCategoryKoTest() {
@@ -276,6 +347,12 @@ class CategoryStorageImplTest {
     verify(categoryOutConverter, never()).toDomain(any(CategoryEntity.class));
   }
 
+  /**
+   * Comprueba que {@code deleteCategory} elimina la categoría existente.
+   *
+   * <p>Entrada: id {@code 1} existente. Resultado esperado: se invoca {@code existsById} y {@code
+   * deleteById} con ese identificador.
+   */
   @Test
   @DisplayName("Test storage deleteCategory Ok")
   void deleteCategoryOkTest() {
@@ -295,6 +372,12 @@ class CategoryStorageImplTest {
     verify(categoryRepository).deleteById(categoryIdInput);
   }
 
+  /**
+   * Verifica que eliminar una categoría inexistente lanza la excepción de dominio.
+   *
+   * <p>Entrada: id {@code 99} inexistente. Resultado esperado: {@link CategoryNotFoundException}
+   * con el mensaje {@code "No se encuentra la categoría con id: 99"} y sin borrado.
+   */
   @Test
   @DisplayName("Test storage deleteCategory Ko")
   void deleteCategoryKoTest() {

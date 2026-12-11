@@ -53,6 +53,10 @@ public class HandlerExceptionController extends ResponseEntityExceptionHandler {
    * Maneja cualquier excepción de dominio que extienda {@code ResourceNotFoundException}
    * (UserNotFoundException, RoleNotFoundException, CategoryNotFoundException, ...). Genera una
    * respuesta 404 Not Found.
+   *
+   * @param ex excepción de recurso no encontrado.
+   * @param request contexto de la petición web.
+   * @return respuesta con un {@link ProblemDetail} y estado 404.
    */
   @ExceptionHandler(ResourceNotFoundException.class)
   protected ResponseEntity<Object> handleResourceNotFound(
@@ -72,6 +76,10 @@ public class HandlerExceptionController extends ResponseEntityExceptionHandler {
   /**
    * Maneja cualquier excepción de dominio que extienda {@code ResourceAlreadyExistsException}
    * (UserAlreadyExistsException, ...). Genera una respuesta 409 Conflict.
+   *
+   * @param ex excepción de recurso ya existente.
+   * @param request contexto de la petición web.
+   * @return respuesta con un {@link ProblemDetail} y estado 409.
    */
   @ExceptionHandler(ResourceAlreadyExistsException.class)
   protected ResponseEntity<Object> handleResourceAlreadyExists(
@@ -91,6 +99,10 @@ public class HandlerExceptionController extends ResponseEntityExceptionHandler {
   /**
    * Maneja el intento de dejar el sistema sin administradores disponibles. Genera una respuesta 409
    * Conflict.
+   *
+   * @param ex excepción de último administrador disponible.
+   * @param request contexto de la petición web.
+   * @return respuesta con un {@link ProblemDetail} y estado 409.
    */
   @ExceptionHandler(LastAdminException.class)
   protected ResponseEntity<Object> handleLastAdmin(LastAdminException ex, WebRequest request) {
@@ -106,6 +118,10 @@ public class HandlerExceptionController extends ResponseEntityExceptionHandler {
    * Maneja las excepciones de datos iniciales faltantes ({@code DefaultRoleNotFoundException} y
    * {@code DefaultUserNotFoundException}). Al no ser un error del cliente sino de configuración de
    * la base de datos, genera una respuesta 500 Internal Server Error.
+   *
+   * @param ex excepción de dato inicial obligatorio no encontrado.
+   * @param request contexto de la petición web.
+   * @return respuesta con un {@link ProblemDetail} y estado 500.
    */
   @ExceptionHandler({DefaultRoleNotFoundException.class, DefaultUserNotFoundException.class})
   protected ResponseEntity<Object> handleDefaultDataNotFound(
@@ -126,6 +142,10 @@ public class HandlerExceptionController extends ResponseEntityExceptionHandler {
    * Maneja excepciones cuando un argumento de método ({@code @RequestParam} o
    * {@code @PathVariable}) no se puede convertir al tipo de dato requerido. Genera una respuesta
    * 400 Bad Request.
+   *
+   * @param ex excepción de tipo de argumento incorrecto.
+   * @param request contexto de la petición web.
+   * @return respuesta con un {@link ProblemDetail} y estado 400.
    */
   @ExceptionHandler(MethodArgumentTypeMismatchException.class)
   protected ResponseEntity<Object> handleMethodArgumentTypeMismatch(
@@ -152,6 +172,10 @@ public class HandlerExceptionController extends ResponseEntityExceptionHandler {
   /**
    * Maneja excepciones cuando se aplica una anotación de validación a un tipo de dato incompatible.
    * Genera una respuesta 400 Bad Request.
+   *
+   * @param ex excepción de tipo inesperado durante la validación.
+   * @param request contexto de la petición web.
+   * @return respuesta con un {@link ProblemDetail} y estado 400.
    */
   @ExceptionHandler(UnexpectedTypeException.class)
   protected ResponseEntity<Object> handleUnexpectedType(
@@ -172,6 +196,10 @@ public class HandlerExceptionController extends ResponseEntityExceptionHandler {
   /**
    * Maneja excepciones lanzadas por la aplicación debido a argumentos que violan reglas de negocio
    * o valores inválidos. Genera una respuesta 400 Bad Request.
+   *
+   * @param ex excepción de argumento inválido.
+   * @param request contexto de la petición web.
+   * @return respuesta con un {@link ProblemDetail} y estado 400.
    */
   @ExceptionHandler(IllegalArgumentException.class)
   protected ResponseEntity<Object> handleIllegalArgument(
@@ -194,6 +222,10 @@ public class HandlerExceptionController extends ResponseEntityExceptionHandler {
   /**
    * Maneja la excepción de Spring Data {@code EmptyResultDataAccessException}. Genera una respuesta
    * 404 Not Found.
+   *
+   * @param ex excepción de resultado vacío en el acceso a datos.
+   * @param request contexto de la petición web.
+   * @return respuesta con un {@link ProblemDetail} y estado 404.
    */
   @ExceptionHandler(EmptyResultDataAccessException.class)
   protected ResponseEntity<Object> handleEmptyResultDataAccess(
@@ -214,6 +246,10 @@ public class HandlerExceptionController extends ResponseEntityExceptionHandler {
   /**
    * Maneja la excepción de Spring Data {@code DataIntegrityViolationException} (clave única
    * duplicada, violación de clave foránea). Genera una respuesta 409 Conflict.
+   *
+   * @param ex excepción de violación de integridad de datos.
+   * @param request contexto de la petición web.
+   * @return respuesta con un {@link ProblemDetail} y estado 409.
    */
   @ExceptionHandler(DataIntegrityViolationException.class)
   protected ResponseEntity<Object> handleDataIntegrityViolation(
@@ -234,6 +270,12 @@ public class HandlerExceptionController extends ResponseEntityExceptionHandler {
   /**
    * Maneja errores cuando el cuerpo JSON de la petición no se puede deserializar o está mal
    * formado. Genera una respuesta 400 Bad Request.
+   *
+   * @param ex excepción de cuerpo de petición no legible.
+   * @param headers cabeceras de la respuesta HTTP.
+   * @param status código de estado propuesto por Spring.
+   * @param request contexto de la petición web.
+   * @return respuesta con un {@link ProblemDetail} y estado 400.
    */
   @Override
   protected ResponseEntity<Object> handleHttpMessageNotReadable(
@@ -259,6 +301,10 @@ public class HandlerExceptionController extends ResponseEntityExceptionHandler {
   /**
    * Maneja fallos de validación JSR 380 en parámetros {@code @RequestParam} o
    * {@code @PathVariable}. Genera una respuesta 400 Bad Request.
+   *
+   * @param ex excepción de violación de restricciones.
+   * @param request contexto de la petición web.
+   * @return respuesta con un {@link ProblemDetail} y estado 400.
    */
   @ExceptionHandler(ConstraintViolationException.class)
   protected ResponseEntity<Object> handleConstraintViolation(
@@ -287,6 +333,12 @@ public class HandlerExceptionController extends ResponseEntityExceptionHandler {
   /**
    * Maneja fallos de validación JSR 380 en DTOs anotados con {@code @Valid}. Genera una respuesta
    * 400 Bad Request.
+   *
+   * @param ex excepción de argumento de método no válido.
+   * @param headers cabeceras de la respuesta HTTP.
+   * @param status código de estado propuesto por Spring.
+   * @param request contexto de la petición web.
+   * @return respuesta con un {@link ProblemDetail} y estado 400.
    */
   @Override
   protected ResponseEntity<Object> handleMethodArgumentNotValid(
@@ -320,6 +372,10 @@ public class HandlerExceptionController extends ResponseEntityExceptionHandler {
   /**
    * Maneja la excepción general de validación {@code ValidationException}. Genera una respuesta 400
    * Bad Request.
+   *
+   * @param ex excepción de validación.
+   * @param request contexto de la petición web.
+   * @return respuesta con un {@link ProblemDetail} y estado 400.
    */
   @ExceptionHandler(ValidationException.class)
   protected ResponseEntity<Object> handleValidation(ValidationException ex, WebRequest request) {
@@ -341,6 +397,10 @@ public class HandlerExceptionController extends ResponseEntityExceptionHandler {
   /**
    * Maneja excepciones de {@code RollbackException} en transacciones de base de datos. Genera una
    * respuesta 500 Internal Server Error.
+   *
+   * @param ex excepción de rollback de transacción.
+   * @param request contexto de la petición web.
+   * @return respuesta con un {@link ProblemDetail} y estado 500.
    */
   @ExceptionHandler(RollbackException.class)
   protected ResponseEntity<Object> handleRollBack(RollbackException ex, WebRequest request) {
@@ -360,6 +420,12 @@ public class HandlerExceptionController extends ResponseEntityExceptionHandler {
   /**
    * Maneja peticiones con métodos HTTP no soportados para un endpoint. Genera una respuesta 405
    * Method Not Allowed.
+   *
+   * @param ex excepción de método HTTP no soportado.
+   * @param headers cabeceras de la respuesta HTTP; se completa con los métodos permitidos.
+   * @param status código de estado propuesto por Spring.
+   * @param request contexto de la petición web.
+   * @return respuesta con un {@link ProblemDetail} y estado 405.
    */
   @Override
   protected ResponseEntity<Object> handleHttpRequestMethodNotSupported(
@@ -391,6 +457,10 @@ public class HandlerExceptionController extends ResponseEntityExceptionHandler {
   /**
    * Maneja propiedades inválidas en parámetros de ordenación o paginación ({@code Pageable}).
    * Genera una respuesta 400 Bad Request.
+   *
+   * @param ex excepción de referencia a propiedad inválida.
+   * @param request contexto de la petición web.
+   * @return respuesta con un {@link ProblemDetail} y estado 400.
    */
   @ExceptionHandler(PropertyReferenceException.class)
   protected ResponseEntity<Object> handlePropertyReference(
@@ -414,6 +484,10 @@ public class HandlerExceptionController extends ResponseEntityExceptionHandler {
   /**
    * Manejador genérico (fallback) para cualquier excepción no contemplada explícitamente. Genera
    * una respuesta 500 Internal Server Error.
+   *
+   * @param ex excepción no contemplada explícitamente.
+   * @param request contexto de la petición web.
+   * @return respuesta con un {@link ProblemDetail} y estado 500.
    */
   @ExceptionHandler(Exception.class)
   protected ResponseEntity<Object> handleGenericException(Exception ex, WebRequest request) {

@@ -11,12 +11,34 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
+/**
+ * Tests unitarios de {@link PageableModel}.
+ *
+ * <p>Cubre el constructor vacío (valores por defecto), el constructor parametrizado, los
+ * setters/getters y la implementación de {@code equals}/{@code hashCode}. Incluye un método
+ * auxiliar {@link #crearPageableModel(int, int, String)} para construir instancias de forma concisa
+ * en los tests de igualdad.
+ */
 class PageableModelTest {
 
+  /**
+   * Método auxiliar que crea un {@link PageableModel} con los valores indicados.
+   *
+   * @param page número de página
+   * @param size tamaño de página
+   * @param sort criterio de ordenación
+   * @return nueva instancia configurada
+   */
   private PageableModel crearPageableModel(int page, int size, String sort) {
     return new PageableModel(page, size, sort);
   }
 
+  /**
+   * Comprueba setters y getters tras construir con el constructor vacío.
+   *
+   * <p>Entrada: página {@code 1}, tamaño {@code 20} y ordenación {@code "name: ASC"}. Resultado
+   * esperado: los getters devuelven esos valores.
+   */
   @Test
   @DisplayName("Test constructor vacío y setters/getters Ok")
   void constructorVacioYSettersGettersOkTest() {
@@ -42,6 +64,12 @@ class PageableModelTest {
         });
   }
 
+  /**
+   * Comprueba los valores por defecto del constructor vacío.
+   *
+   * <p>Resultado esperado: {@code page} y {@code size} valen {@code 0}, y {@code sort} es {@code
+   * null}.
+   */
   @Test
   @DisplayName("Test constructor vacío valores por defecto Ok")
   void constructorVacioValoresPorDefectoOkTest() {
@@ -59,6 +87,12 @@ class PageableModelTest {
         });
   }
 
+  /**
+   * Comprueba el constructor parametrizado.
+   *
+   * <p>Entrada: página {@code 0}, tamaño {@code 10} y ordenación {@code "UNSORTED"}. Resultado
+   * esperado: los getters devuelven esos valores.
+   */
   @Test
   @DisplayName("Test constructor con parámetros Ok")
   void constructorConParametrosOkTest() {
@@ -81,6 +115,12 @@ class PageableModelTest {
         });
   }
 
+  /**
+   * Comprueba la igualdad y el hash de dos modelos con los mismos valores.
+   *
+   * <p>Resultado esperado: un objeto es igual a sí mismo, dos instancias equivalentes son iguales y
+   * comparten el mismo {@code hashCode}.
+   */
   @Test
   @DisplayName("Test equals y hashCode Ok")
   void equalsYHashCodeOkTest() {
@@ -98,6 +138,12 @@ class PageableModelTest {
         });
   }
 
+  /**
+   * Comprueba la desigualdad frente a {@code null}, otro tipo y valores distintos.
+   *
+   * <p>Resultado esperado: {@code equals} devuelve {@code false} al comparar con {@code null}, con
+   * un {@link String} y con modelos que difieren en página, tamaño u ordenación.
+   */
   @Test
   @DisplayName("Test equals y hashCode Ko")
   void equalsYHashCodeKoTest() {

@@ -14,12 +14,14 @@ import org.vedruna.palcole.domain.modelutils.PageModel;
 import org.vedruna.palcole.domain.modelutils.PageableModel;
 import org.vedruna.palcole.infrastructure.adapters.inbound.dto.reviews.ReviewDTO;
 
+/** Tests unitarios de {@link ReviewInConverter}, conversor de entrada para reseñas. */
 class ReviewInConverterTest {
 
   private static final LocalDateTime CREATED_AT = LocalDateTime.of(2026, 12, 1, 10, 0);
 
   private final ReviewInConverter converter = Mappers.getMapper(ReviewInConverter.class);
 
+  /** Comprueba que {@code toDto} mapea todos los campos de la reseña. */
   @Test
   void toDtoMapsAllReviewFields() {
     Review review = new Review();
@@ -45,11 +47,13 @@ class ReviewInConverterTest {
     assertEquals(expected, converter.toDto(review));
   }
 
+  /** Comprueba que {@code toDto} devuelve {@code null} si la reseña es nula. */
   @Test
   void toDtoReturnsNullForNullReview() {
     assertNull(converter.toDto(null));
   }
 
+  /** Comprueba que {@code toPageableModel} mapea los parámetros de página y ordenación. */
   @Test
   void toPageableModelMapsPageAndSort() {
     PageableModel pageableModel =
@@ -62,6 +66,9 @@ class ReviewInConverterTest {
     assertEquals("createdAt: DESC", pageableModel.getSort());
   }
 
+  /**
+   * Comprueba que {@code toReviewsPage} mapea el contenido y la ordenación de la página de reseñas.
+   */
   @Test
   void toReviewsPageMapsContentAndSort() {
     Review review = new Review();
@@ -81,6 +88,7 @@ class ReviewInConverterTest {
     assertEquals(org.springframework.data.domain.Sort.by("reviewId").descending(), page.getSort());
   }
 
+  /** Comprueba que {@code toReviewsPage} gestiona contenido vacío sin {@code PageableModel}. */
   @Test
   void toReviewsPageHandlesEmptyContentWithoutPageableModel() {
     PageModel<Review> pageModel = new PageModel<>(List.of(), 0, 0, 0, 10, 0);

@@ -52,6 +52,9 @@ import org.vedruna.palcole.infrastructure.adapters.inbound.dto.academicItems.Ins
 import org.vedruna.palcole.infrastructure.adapters.inbound.dto.academicItems.UpdateAcademicItemDTO;
 import org.vedruna.palcole.persistance.model.UserEntity;
 
+/**
+ * Tests unitarios de {@link AcademicItemController}, controlador REST para artículos académicos.
+ */
 @ExtendWith(MockitoExtension.class)
 class AcademicItemControllerTest {
 
@@ -75,6 +78,13 @@ class AcademicItemControllerTest {
 
   @InjectMocks private AcademicItemController academicItemController;
 
+  /**
+   * Crea un artículo académico de dominio para pruebas.
+   *
+   * @param itemId identificador del artículo
+   * @param title título del artículo
+   * @return artículo de dominio configurado
+   */
   private AcademicItem crearAcademicItem(Integer itemId, String title) {
     AcademicItem o = new AcademicItem();
     o.setItemId(itemId);
@@ -90,6 +100,13 @@ class AcademicItemControllerTest {
     return o;
   }
 
+  /**
+   * Crea un DTO de artículo académico para pruebas.
+   *
+   * @param itemId identificador del artículo
+   * @param title título del artículo
+   * @return DTO de artículo configurado
+   */
   private AcademicItemDTO crearAcademicItemDTO(Integer itemId, String title) {
     AcademicItemDTO o = new AcademicItemDTO();
     o.setItemId(itemId);
@@ -105,6 +122,12 @@ class AcademicItemControllerTest {
     return o;
   }
 
+  /**
+   * Crea un DTO de alta de artículo académico para pruebas.
+   *
+   * @param title título del artículo
+   * @return DTO de inserción configurado
+   */
   private InsertAcademicItemDTO crearInsertAcademicItemDTO(String title) {
     InsertAcademicItemDTO o = new InsertAcademicItemDTO();
     o.setStudentId(1);
@@ -118,6 +141,12 @@ class AcademicItemControllerTest {
     return o;
   }
 
+  /**
+   * Crea un DTO de actualización de artículo académico para pruebas.
+   *
+   * @param title título del artículo
+   * @return DTO de actualización configurado
+   */
   private UpdateAcademicItemDTO crearUpdateAcademicItemDTO(String title) {
     UpdateAcademicItemDTO o = new UpdateAcademicItemDTO();
     o.setCategoryId(1);
@@ -130,6 +159,7 @@ class AcademicItemControllerTest {
     return o;
   }
 
+  /** Comprueba que {@code getAll} devuelve la página de artículos académicos correctamente. */
   @Test
   @DisplayName("Test controlador getAll Ok")
   void getAllOkTest() {
@@ -197,6 +227,7 @@ class AcademicItemControllerTest {
         });
   }
 
+  /** Comprueba que {@code getAll} propaga la excepción ante una ordenación inválida. */
   @Test
   @DisplayName("Test controlador getAll Ko")
   void getAllKoTest() {
@@ -222,6 +253,10 @@ class AcademicItemControllerTest {
     verify(academicItemInConverter, never()).toAcademicItemsPage(any(), any());
   }
 
+  /**
+   * Comprueba que {@code getExpecificAcademicItems} devuelve artículos disponibles para un usuario
+   * autenticado.
+   */
   @Test
   @DisplayName("Test controlador getExpecificAcademicItems Ok (usuario autenticado)")
   void getExpecificAcademicItemsAuthenticatedOkTest() {
@@ -264,6 +299,10 @@ class AcademicItemControllerTest {
         .selectAvailableAcademicItems(pageableModelMock, searchCriteria, 7);
   }
 
+  /**
+   * Comprueba que {@code getExpecificAcademicItems} devuelve artículos disponibles para un
+   * visitante anónimo.
+   */
   @Test
   @DisplayName("Test controlador getExpecificAcademicItems Ok (visitante)")
   void getExpecificAcademicItemsAnonymousOkTest() {
@@ -311,6 +350,7 @@ class AcademicItemControllerTest {
         .selectAvailableAcademicItems(pageableModelMock, searchCriteria, null);
   }
 
+  /** Comprueba que {@code insertIntoAcademicItem} crea un artículo y devuelve HTTP 201. */
   @Test
   @DisplayName("Test controlador insertIntoAcademicItem Ok")
   void insertIntoAcademicItemOkTest() {
@@ -349,6 +389,7 @@ class AcademicItemControllerTest {
         });
   }
 
+  /** Comprueba que {@code insertIntoAcademicItem} propaga la excepción cuando falla la creación. */
   @Test
   @DisplayName("Test controlador insertIntoAcademicItem Ko")
   void insertIntoAcademicItemKoTest() {
@@ -374,6 +415,10 @@ class AcademicItemControllerTest {
     verify(academicItemInConverter, never()).toDto(any(AcademicItem.class));
   }
 
+  /**
+   * Comprueba que {@code insertIntoAcademicItem} con imágenes adjuntas crea el artículo y devuelve
+   * HTTP 201.
+   */
   @Test
   @DisplayName("Test controlador insertIntoAcademicItemWithImages Ok")
   void insertIntoAcademicItemWithImagesOkTest() {
@@ -405,6 +450,7 @@ class AcademicItemControllerTest {
     verify(newAcademicItemWithImagesUseCase).newAcademicItem(itemInput, List.of(imageUpload));
   }
 
+  /** Comprueba que {@code getAcademicItemById} devuelve el artículo solicitado cuando existe. */
   @Test
   @DisplayName("Test controlador getAcademicItemById Ok")
   void getAcademicItemByIdOkTest() {
@@ -438,6 +484,9 @@ class AcademicItemControllerTest {
         });
   }
 
+  /**
+   * Comprueba que {@code getAcademicItemById} propaga la excepción cuando el artículo no existe.
+   */
   @Test
   @DisplayName("Test controlador getAcademicItemById Ko")
   void getAcademicItemByIdKoTest() {
@@ -459,6 +508,9 @@ class AcademicItemControllerTest {
     verify(academicItemInConverter, never()).toDto(any(AcademicItem.class));
   }
 
+  /**
+   * Comprueba que {@code updateAcademicItem} actualiza el artículo y devuelve el DTO resultante.
+   */
   @Test
   @DisplayName("Test controlador updateAcademicItem Ok")
   void updateAcademicItemOkTest() {
@@ -498,6 +550,9 @@ class AcademicItemControllerTest {
         });
   }
 
+  /**
+   * Comprueba que {@code updateAcademicItem} propaga la excepción cuando falla la actualización.
+   */
   @Test
   @DisplayName("Test controlador updateAcademicItem Ko")
   void updateAcademicItemKoTest() {
@@ -526,6 +581,7 @@ class AcademicItemControllerTest {
     verify(academicItemInConverter, never()).toDto(any(AcademicItem.class));
   }
 
+  /** Comprueba que {@code deleteAcademicItem} elimina el artículo y devuelve HTTP 204. */
   @Test
   @DisplayName("Test controlador deleteAcademicItem Ok")
   void deleteAcademicItemOkTest() {
@@ -553,6 +609,7 @@ class AcademicItemControllerTest {
     verify(deleteAcademicItemWithImagesUseCase).deleteAcademicItem(itemIdInput);
   }
 
+  /** Comprueba que {@code deleteAcademicItem} propaga la excepción cuando el artículo no existe. */
   @Test
   @DisplayName("Test controlador deleteAcademicItem Ko")
   void deleteAcademicItemKoTest() {

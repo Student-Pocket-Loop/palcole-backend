@@ -41,6 +41,7 @@ import org.vedruna.palcole.infrastructure.adapters.inbound.dto.messages.InsertMe
 import org.vedruna.palcole.infrastructure.adapters.inbound.dto.messages.MessageDTO;
 import org.vedruna.palcole.infrastructure.adapters.inbound.dto.messages.UpdateMessageDTO;
 
+/** Tests unitarios de {@link MessageController}, controlador REST para mensajes. */
 @ExtendWith(MockitoExtension.class)
 class MessageControllerTest {
 
@@ -58,6 +59,13 @@ class MessageControllerTest {
 
   @InjectMocks private MessageController messageController;
 
+  /**
+   * Crea un mensaje de dominio para pruebas.
+   *
+   * @param messageId identificador del mensaje
+   * @param content contenido del mensaje
+   * @return mensaje de dominio configurado
+   */
   private Message crearMessage(Integer messageId, String content) {
     Message o = new Message();
     o.setMessageId(messageId);
@@ -68,6 +76,13 @@ class MessageControllerTest {
     return o;
   }
 
+  /**
+   * Crea un DTO de mensaje para pruebas.
+   *
+   * @param messageId identificador del mensaje
+   * @param content contenido del mensaje
+   * @return DTO de mensaje configurado
+   */
   private MessageDTO crearMessageDTO(Integer messageId, String content) {
     MessageDTO o = new MessageDTO();
     o.setMessageId(messageId);
@@ -78,6 +93,12 @@ class MessageControllerTest {
     return o;
   }
 
+  /**
+   * Crea un DTO de alta de mensaje para pruebas.
+   *
+   * @param content contenido del mensaje
+   * @return DTO de inserción configurado
+   */
   private InsertMessageDTO crearInsertMessageDTO(String content) {
     InsertMessageDTO o = new InsertMessageDTO();
     o.setConversationId(1);
@@ -86,12 +107,19 @@ class MessageControllerTest {
     return o;
   }
 
+  /**
+   * Crea un DTO de actualización de mensaje para pruebas.
+   *
+   * @param content contenido del mensaje
+   * @return DTO de actualización configurado
+   */
   private UpdateMessageDTO crearUpdateMessageDTO(String content) {
     UpdateMessageDTO o = new UpdateMessageDTO();
     o.setContent(content);
     return o;
   }
 
+  /** Comprueba que {@code getAll} devuelve la página de mensajes correctamente. */
   @Test
   @DisplayName("Test controlador getAll Ok")
   void getAllOkTest() {
@@ -151,6 +179,7 @@ class MessageControllerTest {
         });
   }
 
+  /** Comprueba que {@code getAll} propaga la excepción ante una ordenación inválida. */
   @Test
   @DisplayName("Test controlador getAll Ko")
   void getAllKoTest() {
@@ -174,6 +203,7 @@ class MessageControllerTest {
     verify(messageInConverter, never()).toMessagesPage(any(), any());
   }
 
+  /** Comprueba que {@code insertIntoMessage} crea un mensaje y devuelve HTTP 201. */
   @Test
   @DisplayName("Test controlador insertIntoMessage Ok")
   void insertIntoMessageOkTest() {
@@ -208,6 +238,7 @@ class MessageControllerTest {
         });
   }
 
+  /** Comprueba que {@code insertIntoMessage} propaga la excepción cuando falla la creación. */
   @Test
   @DisplayName("Test controlador insertIntoMessage Ko")
   void insertIntoMessageKoTest() {
@@ -232,6 +263,7 @@ class MessageControllerTest {
     verify(messageInConverter, never()).toDto(any(Message.class));
   }
 
+  /** Comprueba que {@code getMessageById} devuelve el mensaje solicitado cuando existe. */
   @Test
   @DisplayName("Test controlador getMessageById Ok")
   void getMessageByIdOkTest() {
@@ -263,6 +295,7 @@ class MessageControllerTest {
         });
   }
 
+  /** Comprueba que {@code getMessageById} propaga la excepción cuando el mensaje no existe. */
   @Test
   @DisplayName("Test controlador getMessageById Ko")
   void getMessageByIdKoTest() {
@@ -283,6 +316,7 @@ class MessageControllerTest {
     verify(messageInConverter, never()).toDto(any(Message.class));
   }
 
+  /** Comprueba que {@code updateMessage} actualiza el mensaje y devuelve el DTO resultante. */
   @Test
   @DisplayName("Test controlador updateMessage Ok")
   void updateMessageOkTest() {
@@ -321,6 +355,7 @@ class MessageControllerTest {
         });
   }
 
+  /** Comprueba que {@code updateMessage} propaga la excepción cuando falla la actualización. */
   @Test
   @DisplayName("Test controlador updateMessage Ko")
   void updateMessageKoTest() {
@@ -347,6 +382,7 @@ class MessageControllerTest {
     verify(messageInConverter, never()).toDto(any(Message.class));
   }
 
+  /** Comprueba que {@code deleteMessage} elimina el mensaje y devuelve HTTP 204. */
   @Test
   @DisplayName("Test controlador deleteMessage Ok")
   void deleteMessageOkTest() {
@@ -374,6 +410,7 @@ class MessageControllerTest {
     verify(deleteMessageUseCase).deleteMessage(messageIdInput);
   }
 
+  /** Comprueba que {@code deleteMessage} propaga la excepción cuando el mensaje no existe. */
   @Test
   @DisplayName("Test controlador deleteMessage Ko")
   void deleteMessageKoTest() {

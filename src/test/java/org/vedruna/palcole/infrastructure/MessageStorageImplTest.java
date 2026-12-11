@@ -36,6 +36,7 @@ import org.vedruna.palcole.infrastructure.adapters.outbound.storage.repository.M
 import org.vedruna.palcole.persistance.model.UserEntity;
 import org.vedruna.palcole.persistance.repository.UserRepository;
 
+/** Tests unitarios de {@link MessageStorageImpl}, adaptador de persistencia de mensajes. */
 @ExtendWith(MockitoExtension.class)
 class MessageStorageImplTest {
 
@@ -49,6 +50,13 @@ class MessageStorageImplTest {
 
   @InjectMocks private MessageStorageImpl messageStorageImpl;
 
+  /**
+   * Crea un mensaje de dominio para pruebas.
+   *
+   * @param messageId identificador del mensaje
+   * @param content contenido del mensaje
+   * @return mensaje de dominio configurado
+   */
   private Message crearMessage(Integer messageId, String content) {
     Message o = new Message();
     o.setMessageId(messageId);
@@ -59,6 +67,13 @@ class MessageStorageImplTest {
     return o;
   }
 
+  /**
+   * Crea una entidad de persistencia de mensaje para pruebas.
+   *
+   * @param messageId identificador del mensaje
+   * @param content contenido del mensaje
+   * @return entidad de mensaje configurada
+   */
   private MessageEntity crearMessageEntity(Integer messageId, String content) {
     MessageEntity o = new MessageEntity();
     o.setMessageId(messageId);
@@ -73,6 +88,7 @@ class MessageStorageImplTest {
     return o;
   }
 
+  /** Comprueba que {@code selectAllMessages} devuelve la página de mensajes del repositorio. */
   @Test
   @DisplayName("Test storage selectAllMessages Ok")
   void selectAllMessagesOkTest() {
@@ -122,6 +138,7 @@ class MessageStorageImplTest {
         });
   }
 
+  /** Comprueba que {@code selectAllMessages} propaga la excepción si la ordenación es inválida. */
   @Test
   @DisplayName("Test storage selectAllMessages Ko")
   void selectAllMessagesKoTest() {
@@ -146,6 +163,7 @@ class MessageStorageImplTest {
     verify(messageOutConverter, never()).toMessagePageModel(any());
   }
 
+  /** Comprueba que {@code findMessageById} devuelve el mensaje cuando existe. */
   @Test
   @DisplayName("Test storage findMessageById Ok")
   void findMessageByIdOkTest() {
@@ -174,6 +192,9 @@ class MessageStorageImplTest {
         });
   }
 
+  /**
+   * Comprueba que {@code findMessageById} lanza {@link MessageNotFoundException} cuando no existe.
+   */
   @Test
   @DisplayName("Test storage findMessageById Ko")
   void findMessageByIdKoTest() {
@@ -194,6 +215,7 @@ class MessageStorageImplTest {
     verify(messageOutConverter, never()).toDomain(any(MessageEntity.class));
   }
 
+  /** Comprueba que {@code updateMessage} actualiza y devuelve el mensaje cuando existe. */
   @Test
   @DisplayName("Test storage updateMessage Ok")
   void updateMessageOkTest() {
@@ -228,6 +250,10 @@ class MessageStorageImplTest {
         });
   }
 
+  /**
+   * Comprueba que {@code updateMessage} lanza {@link MessageNotFoundException} si el mensaje no
+   * existe.
+   */
   @Test
   @DisplayName("Test storage updateMessage Ko")
   void updateMessageKoTest() {
@@ -250,6 +276,7 @@ class MessageStorageImplTest {
     verify(messageOutConverter, never()).toDomain(any(MessageEntity.class));
   }
 
+  /** Comprueba que {@code insertMessage} persiste y devuelve el nuevo mensaje. */
   @Test
   @DisplayName("Test storage insertMessage Ok")
   void insertMessageOkTest() {
@@ -286,6 +313,10 @@ class MessageStorageImplTest {
         });
   }
 
+  /**
+   * Comprueba que {@code insertMessage} propaga {@link DataIntegrityViolationException} ante un
+   * conflicto de integridad.
+   */
   @Test
   @DisplayName("Test storage insertMessage Ko")
   void insertMessageKoTest() {
@@ -316,6 +347,7 @@ class MessageStorageImplTest {
     verify(messageOutConverter, never()).toDomain(any(MessageEntity.class));
   }
 
+  /** Comprueba que {@code deleteMessage} elimina el mensaje cuando existe. */
   @Test
   @DisplayName("Test storage deleteMessage Ok")
   void deleteMessageOkTest() {
@@ -335,6 +367,10 @@ class MessageStorageImplTest {
     verify(messageRepository).deleteById(messageIdInput);
   }
 
+  /**
+   * Comprueba que {@code deleteMessage} lanza {@link MessageNotFoundException} cuando el mensaje no
+   * existe.
+   */
   @Test
   @DisplayName("Test storage deleteMessage Ko")
   void deleteMessageKoTest() {

@@ -10,12 +10,25 @@ import org.vedruna.palcole.domain.modelutils.PageableModel;
 import org.vedruna.palcole.infrastructure.adapters.util.PageableUtils;
 import org.vedruna.palcole.persistance.model.RoleEntity;
 
+/** Conversor MapStruct entre {@link RoleEntity} y el modelo de dominio {@link Role}. */
 @Mapper(componentModel = "spring")
 public interface RoleOutConverter {
 
+  /**
+   * Convierte una entidad de rol en su modelo de dominio.
+   *
+   * @param roleEntity entidad JPA del rol.
+   * @return modelo de dominio {@link Role}.
+   */
   @Mapping(source = "userId", target = "roleId")
   Role toDomain(RoleEntity roleEntity);
 
+  /**
+   * Convierte un modelo de dominio de rol en su entidad JPA.
+   *
+   * @param role modelo de dominio del rol.
+   * @return entidad JPA {@link RoleEntity}.
+   */
   @Mapping(source = "roleId", target = "userId")
   RoleEntity toEntity(Role role);
 

@@ -38,6 +38,10 @@ import org.vedruna.palcole.infrastructure.adapters.inbound.converter.FavoritePro
 import org.vedruna.palcole.infrastructure.adapters.inbound.dto.favoritePromotions.FavoritePromotionDTO;
 import org.vedruna.palcole.infrastructure.adapters.inbound.dto.favoritePromotions.InsertFavoritePromotionDTO;
 
+/**
+ * Tests unitarios de {@link FavoritePromotionController}, controlador REST para promociones
+ * favoritas.
+ */
 @ExtendWith(MockitoExtension.class)
 class FavoritePromotionControllerTest {
 
@@ -53,6 +57,13 @@ class FavoritePromotionControllerTest {
 
   @InjectMocks private FavoritePromotionController favoritePromotionController;
 
+  /**
+   * Crea una promoción favorita de dominio para pruebas.
+   *
+   * @param userId identificador del usuario
+   * @param promotionId identificador de la promoción
+   * @return favorito de dominio configurado
+   */
   private FavoritePromotion crearFavoritePromotion(Integer userId, Integer promotionId) {
     FavoritePromotion o = new FavoritePromotion();
     o.setUserId(userId);
@@ -60,6 +71,13 @@ class FavoritePromotionControllerTest {
     return o;
   }
 
+  /**
+   * Crea un DTO de promoción favorita para pruebas.
+   *
+   * @param userId identificador del usuario
+   * @param promotionId identificador de la promoción
+   * @return DTO de favorito configurado
+   */
   private FavoritePromotionDTO crearFavoritePromotionDTO(Integer userId, Integer promotionId) {
     FavoritePromotionDTO o = new FavoritePromotionDTO();
     o.setUserId(userId);
@@ -67,6 +85,13 @@ class FavoritePromotionControllerTest {
     return o;
   }
 
+  /**
+   * Crea un DTO de alta de promoción favorita para pruebas.
+   *
+   * @param userId identificador del usuario
+   * @param promotionId identificador de la promoción
+   * @return DTO de inserción configurado
+   */
   private InsertFavoritePromotionDTO crearInsertFavoritePromotionDTO(
       Integer userId, Integer promotionId) {
     InsertFavoritePromotionDTO o = new InsertFavoritePromotionDTO();
@@ -75,6 +100,7 @@ class FavoritePromotionControllerTest {
     return o;
   }
 
+  /** Comprueba que {@code getAll} devuelve la página de promociones favoritas correctamente. */
   @Test
   @DisplayName("Test controlador getAll Ok")
   void getAllOkTest() {
@@ -131,6 +157,7 @@ class FavoritePromotionControllerTest {
         });
   }
 
+  /** Comprueba que {@code getAll} propaga la excepción ante una ordenación inválida. */
   @Test
   @DisplayName("Test controlador getAll Ko")
   void getAllKoTest() {
@@ -155,6 +182,7 @@ class FavoritePromotionControllerTest {
     verify(favoritePromotionInConverter, never()).toFavoritePromotionsPage(any(), any());
   }
 
+  /** Comprueba que {@code insertIntoFavoritePromotion} registra un favorito y devuelve HTTP 201. */
   @Test
   @DisplayName("Test controlador insertIntoFavoritePromotion Ok")
   void insertIntoFavoritePromotionOkTest() {
@@ -194,6 +222,10 @@ class FavoritePromotionControllerTest {
         });
   }
 
+  /**
+   * Comprueba que {@code insertIntoFavoritePromotion} propaga la excepción cuando falla el
+   * registro.
+   */
   @Test
   @DisplayName("Test controlador insertIntoFavoritePromotion Ko")
   void insertIntoFavoritePromotionKoTest() {
@@ -222,6 +254,9 @@ class FavoritePromotionControllerTest {
     verify(favoritePromotionInConverter, never()).toDto(any(FavoritePromotion.class));
   }
 
+  /**
+   * Comprueba que {@code getFavoritePromotionById} devuelve el favorito solicitado cuando existe.
+   */
   @Test
   @DisplayName("Test controlador getFavoritePromotionById Ok")
   void getFavoritePromotionByIdOkTest() {
@@ -258,6 +293,10 @@ class FavoritePromotionControllerTest {
         });
   }
 
+  /**
+   * Comprueba que {@code getFavoritePromotionById} propaga la excepción cuando el favorito no
+   * existe.
+   */
   @Test
   @DisplayName("Test controlador getFavoritePromotionById Ko")
   void getFavoritePromotionByIdKoTest() {
@@ -285,6 +324,7 @@ class FavoritePromotionControllerTest {
     verify(favoritePromotionInConverter, never()).toDto(any(FavoritePromotion.class));
   }
 
+  /** Comprueba que {@code deleteFavoritePromotion} elimina el favorito y devuelve HTTP 204. */
   @Test
   @DisplayName("Test controlador deleteFavoritePromotion Ok")
   void deleteFavoritePromotionOkTest() {
@@ -316,6 +356,10 @@ class FavoritePromotionControllerTest {
     verify(deleteFavoritePromotionUseCase).deleteFavoritePromotion(userIdInput, promotionIdInput);
   }
 
+  /**
+   * Comprueba que {@code deleteFavoritePromotion} propaga la excepción cuando el favorito no
+   * existe.
+   */
   @Test
   @DisplayName("Test controlador deleteFavoritePromotion Ko")
   void deleteFavoritePromotionKoTest() {

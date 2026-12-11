@@ -33,6 +33,12 @@ import org.vedruna.palcole.infrastructure.adapters.outbound.storage.entity.Favor
 import org.vedruna.palcole.infrastructure.adapters.outbound.storage.entity.FavoriteItemId;
 import org.vedruna.palcole.infrastructure.adapters.outbound.storage.repository.FavoriteItemRepository;
 
+/**
+ * Tests unitarios de {@link FavoriteItemStorageImpl}, adaptador de favoritos de artículos.
+ *
+ * <p>Se simulan {@link FavoriteItemRepository} y {@link FavoriteItemOutConverter} para cubrir la
+ * paginación, la clave compuesta {@link FavoriteItemId} y las reglas de duplicado y ausencia.
+ */
 @ExtendWith(MockitoExtension.class)
 class FavoriteItemStorageImplTest {
 
@@ -42,6 +48,13 @@ class FavoriteItemStorageImplTest {
 
   @InjectMocks private FavoriteItemStorageImpl favoriteItemStorageImpl;
 
+  /**
+   * Crea un favorito de artículo de dominio con la clave usuario-artículo indicada.
+   *
+   * @param userId identificador del usuario
+   * @param itemId identificador del artículo
+   * @return favorito de dominio para las pruebas
+   */
   private FavoriteItem crearFavoriteItem(Integer userId, Integer itemId) {
     FavoriteItem o = new FavoriteItem();
     o.setUserId(userId);
@@ -49,6 +62,13 @@ class FavoriteItemStorageImplTest {
     return o;
   }
 
+  /**
+   * Crea una entidad de favorito de artículo con la clave usuario-artículo indicada.
+   *
+   * @param userId identificador del usuario
+   * @param itemId identificador del artículo
+   * @return entidad de favorito para las pruebas
+   */
   private FavoriteItemEntity crearFavoriteItemEntity(Integer userId, Integer itemId) {
     FavoriteItemEntity o = new FavoriteItemEntity();
     o.setUserId(userId);
@@ -56,6 +76,12 @@ class FavoriteItemStorageImplTest {
     return o;
   }
 
+  /**
+   * Comprueba que {@code selectAllFavoriteItems} devuelve la página de favoritos convertida.
+   *
+   * <p>Entrada: paginación {@code (0, 10, "UNSORTED")}. Resultado esperado: {@link PageModel} con
+   * los dos favoritos simulados y sus metadatos de paginación.
+   */
   @Test
   @DisplayName("Test storage selectAllFavoriteItems Ok")
   void selectAllFavoriteItemsOkTest() {
@@ -97,6 +123,13 @@ class FavoriteItemStorageImplTest {
         });
   }
 
+  /**
+   * Verifica que un orden inválido se propaga sin convertir la página.
+   *
+   * <p>Entrada: paginación con {@code "INVALID_SORT"}; el repositorio lanza {@link
+   * IllegalArgumentException}. Resultado esperado: la excepción con el mensaje {@code "Propiedad de
+   * ordenación inválida"} y sin llamada a {@code toFavoriteItemPageModel}.
+   */
   @Test
   @DisplayName("Test storage selectAllFavoriteItems Ko")
   void selectAllFavoriteItemsKoTest() {
@@ -121,6 +154,12 @@ class FavoriteItemStorageImplTest {
     verify(favoriteItemOutConverter, never()).toFavoriteItemPageModel(any());
   }
 
+  /**
+   * Comprueba que {@code findFavoriteItemById} localiza el favorito por su clave compuesta.
+   *
+   * <p>Entrada: usuario {@code 1} y artículo {@code 10}. Resultado esperado: favorito de dominio
+   * con esos identificadores.
+   */
   @Test
   @DisplayName("Test storage findFavoriteItemById Ok")
   void findFavoriteItemByIdOkTest() {
@@ -151,6 +190,13 @@ class FavoriteItemStorageImplTest {
         });
   }
 
+  /**
+   * Verifica el error al buscar un favorito inexistente.
+   *
+   * <p>Entrada: usuario {@code 99} y artículo {@code 98}. Resultado esperado: {@link
+   * FavoriteItemNotFoundException} con el mensaje que incluye ambos identificadores y sin
+   * conversión.
+   */
   @Test
   @DisplayName("Test storage findFavoriteItemById Ko")
   void findFavoriteItemByIdKoTest() {
@@ -174,6 +220,12 @@ class FavoriteItemStorageImplTest {
     verify(favoriteItemOutConverter, never()).toDomain(any(FavoriteItemEntity.class));
   }
 
+  /**
+   * Comprueba que {@code insertFavoriteItem} crea el favorito cuando no existe previamente.
+   *
+   * <p>Entrada: favorito usuario {@code 1}, artículo {@code 10}. Resultado esperado: el favorito
+   * convertido de dominio tras persistirlo.
+   */
   @Test
   @DisplayName("Test storage insertFavoriteItem Ok")
   void insertFavoriteItemOkTest() {
@@ -208,6 +260,13 @@ class FavoriteItemStorageImplTest {
         });
   }
 
+  /**
+   * Verifica que no se duplica un favorito ya existente.
+   *
+   * <p>Entrada: favorito usuario {@code 1}, artículo {@code 10} ya presente. Resultado esperado:
+   * {@link FavoriteItemAlreadyExistsException} cuyo mensaje empieza por {@code "Ya existe el
+   * favorito de artículo"}; no se guarda ni se convierte.
+   */
   @Test
   @DisplayName("Test storage insertFavoriteItem Ko")
   void insertFavoriteItemKoTest() {
@@ -229,6 +288,12 @@ class FavoriteItemStorageImplTest {
     verify(favoriteItemOutConverter, never()).toDomain(any(FavoriteItemEntity.class));
   }
 
+  /**
+   * Comprueba que {@code deleteFavoriteItem} elimina el favorito existente.
+   *
+   * <p>Entrada: usuario {@code 1}, artículo {@code 10}. Resultado esperado: se verifican {@code
+   * existsById} y {@code deleteById} con la clave compuesta.
+   */
   @Test
   @DisplayName("Test storage deleteFavoriteItem Ok")
   void deleteFavoriteItemOkTest() {
@@ -252,6 +317,12 @@ class FavoriteItemStorageImplTest {
     verify(favoriteItemRepository).deleteById(new FavoriteItemId(userIdInput, itemIdInput));
   }
 
+  /**
+   * Verifica que eliminar un favorito inexistente lanza la excepción de dominio.
+   *
+   * <p>Entrada: usuario {@code 99}, artículo {@code 98}. Resultado esperado: {@link
+   * FavoriteItemNotFoundException} con ambos identificadores en el mensaje y sin borrado.
+   */
   @Test
   @DisplayName("Test storage deleteFavoriteItem Ko")
   void deleteFavoriteItemKoTest() {

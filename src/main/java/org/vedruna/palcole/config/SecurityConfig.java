@@ -22,7 +22,8 @@ import org.vedruna.palcole.filter.JwtAuthenticationFilter;
  *
  * <p>Define la cadena de filtros de seguridad que se aplicarán a todas las peticiones HTTP,
  * configurando el acceso a los endpoints, la gestión de sesiones como sin estado (stateless) y la
- * integración del filtro JWT.
+ * integración del filtro JWT. También declara la política CORS que permite el acceso desde los
+ * frontends locales.
  */
 @Configuration
 @EnableWebSecurity
@@ -39,6 +40,16 @@ public class SecurityConfig {
    */
   private final AuthenticationProvider authProvider;
 
+  /**
+   * Define la política CORS de la aplicación.
+   *
+   * <p>Solo se permiten peticiones desde los orígenes del frontend local ({@code
+   * http://localhost:4321} y {@code http://localhost:5173}), con los métodos HTTP habituales de la
+   * API y cualquier cabecera. La configuración se aplica a todas las rutas mediante el patrón
+   * {@code /**}.
+   *
+   * @return fuente de configuración CORS basada en URL registrada para todos los endpoints.
+   */
   @Bean
   CorsConfigurationSource corsConfigurationSource() {
     CorsConfiguration configuration = new CorsConfiguration();
@@ -55,7 +66,10 @@ public class SecurityConfig {
    * Define la cadena de filtros de seguridad (SecurityFilterChain) que interceptará todas las
    * peticiones HTTP.
    *
-   * <p>Esta es la configuración central de la seguridad de la aplicación.
+   * <p>Esta es la configuración central de la seguridad de la aplicación. Deshabilita CSRF por
+   * tratarse de una API REST sin sesiones, habilita CORS, declara los endpoints públicos (catálogo,
+   * documentación OpenAPI y autenticación), exige autenticación para el resto, establece sesiones
+   * stateless e incorpora el filtro JWT antes del filtro de autenticación por usuario y contraseña.
    *
    * @param http Objeto para configurar Spring Security a nivel HTTP.
    * @return La cadena de filtros de seguridad construida.

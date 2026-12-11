@@ -23,11 +23,19 @@ import org.vedruna.palcole.infrastructure.adapters.outbound.storage.entity.Acade
 import org.vedruna.palcole.infrastructure.adapters.outbound.storage.entity.ConversationEntity;
 import org.vedruna.palcole.persistance.model.UserEntity;
 
+/** Tests unitarios de {@link ConversationOutConverter}, conversor de salida para conversaciones. */
 class ConversationOutConverterTest {
 
   private final ConversationOutConverter conversationOutConverter =
       Mappers.getMapper(ConversationOutConverter.class);
 
+  /**
+   * Crea una conversación de dominio para pruebas.
+   *
+   * @param conversationId identificador de la conversación
+   * @param itemId identificador del artículo asociado
+   * @return conversación de dominio configurada
+   */
   private Conversation crearConversation(Integer conversationId, Integer itemId) {
     Conversation o = new Conversation();
     o.setConversationId(conversationId);
@@ -37,6 +45,13 @@ class ConversationOutConverterTest {
     return o;
   }
 
+  /**
+   * Crea una entidad de persistencia de conversación para pruebas.
+   *
+   * @param conversationId identificador de la conversación
+   * @param itemId identificador del artículo asociado
+   * @return entidad de conversación configurada
+   */
   private ConversationEntity crearConversationEntity(Integer conversationId, Integer itemId) {
     ConversationEntity o = new ConversationEntity();
     o.setConversationId(conversationId);
@@ -50,6 +65,9 @@ class ConversationOutConverterTest {
     return o;
   }
 
+  /**
+   * Comprueba que {@code toDomain} convierte correctamente una entidad de conversación a dominio.
+   */
   @Test
   @DisplayName("Test converter toDomain Ok")
   void toDomainOkTest() {
@@ -71,6 +89,7 @@ class ConversationOutConverterTest {
         });
   }
 
+  /** Comprueba que {@code toDomain} devuelve {@code null} cuando la entidad es nula. */
   @Test
   @DisplayName("Test converter toDomain Null")
   void toDomainNullTest() {
@@ -85,6 +104,9 @@ class ConversationOutConverterTest {
     assertNull(res);
   }
 
+  /**
+   * Comprueba que {@code toEntity} convierte correctamente una conversación de dominio a entidad.
+   */
   @Test
   @DisplayName("Test converter toEntity Ok")
   void toEntityOkTest() {
@@ -108,6 +130,7 @@ class ConversationOutConverterTest {
         });
   }
 
+  /** Comprueba que {@code toEntity} devuelve {@code null} cuando el modelo de dominio es nulo. */
   @Test
   @DisplayName("Test converter toEntity Null")
   void toEntityNullTest() {
@@ -122,6 +145,7 @@ class ConversationOutConverterTest {
     assertNull(res);
   }
 
+  /** Comprueba que {@code toPageable} convierte una paginación sin ordenación. */
   @Test
   @DisplayName("Test converter toPageable Unsorted Ok")
   void toPageableUnsortedOkTest() {
@@ -143,6 +167,7 @@ class ConversationOutConverterTest {
         });
   }
 
+  /** Comprueba que {@code toPageable} convierte una paginación con ordenación ascendente. */
   @Test
   @DisplayName("Test converter toPageable Sorted ASC Ok")
   void toPageableSortedAscOkTest() {
@@ -164,6 +189,7 @@ class ConversationOutConverterTest {
         });
   }
 
+  /** Comprueba que {@code toPageable} convierte una paginación con ordenación descendente. */
   @Test
   @DisplayName("Test converter toPageable Sorted DESC Ok")
   void toPageableSortedDescOkTest() {
@@ -185,6 +211,7 @@ class ConversationOutConverterTest {
         });
   }
 
+  /** Comprueba que {@code toPageable} devuelve {@code null} cuando la entrada es nula. */
   @Test
   @DisplayName("Test converter toPageable Ko")
   void toPageableKoTest() {
@@ -197,6 +224,10 @@ class ConversationOutConverterTest {
     assertEquals(PageRequest.of(0, 10, Sort.by("FORMATO_INVALIDO").ascending()), res);
   }
 
+  /**
+   * Comprueba que {@code toConversationPageModel} convierte una página de entidades a página de
+   * dominio.
+   */
   @Test
   @DisplayName("Test converter toConversationPageModel Ok")
   void toConversationPageModelOkTest() {
@@ -224,6 +255,9 @@ class ConversationOutConverterTest {
         });
   }
 
+  /**
+   * Comprueba que {@code toConversationPageModel} devuelve {@code null} cuando la página es nula.
+   */
   @Test
   @DisplayName("Test converter toConversationPageModel Ko")
   void toConversationPageModelKoTest() {

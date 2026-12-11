@@ -3,6 +3,14 @@ package org.vedruna.palcole.config;
 import lombok.Data;
 import org.springframework.boot.context.properties.ConfigurationProperties;
 
+/**
+ * Propiedades de configuración de la autenticación JWT, enlazadas con el prefijo {@code auth} del
+ * fichero de configuración de la aplicación.
+ *
+ * <p>Agrupa las claves secretas y los tiempos de vida de los Access Tokens y Refresh Tokens. Al
+ * estar anotada con {@link ConfigurationProperties}, Spring Boot crea un bean con estos valores y
+ * Lombok genera los getters y setters utilizados para inyectarlos y consultarlos.
+ */
 @Data
 @ConfigurationProperties(prefix = "auth")
 public class AuthProperties {

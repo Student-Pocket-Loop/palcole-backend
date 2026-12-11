@@ -5,6 +5,7 @@ import java.math.BigDecimal;
 import java.time.LocalDate;
 import lombok.Data;
 
+/** DTO de salida que representa una promoción o descuento registrado en la plataforma. */
 @Schema(description = "Representación de una promoción o descuento registrado en la plataforma")
 @Data
 public class PromotionDTO {

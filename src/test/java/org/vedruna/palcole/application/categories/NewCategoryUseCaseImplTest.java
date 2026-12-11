@@ -17,13 +17,28 @@ import org.springframework.dao.DataIntegrityViolationException;
 import org.vedruna.palcole.domain.model.Category;
 import org.vedruna.palcole.domain.ports.outbound.CategoryStorage;
 
+/**
+ * Tests unitarios de {@link NewCategoryUseCaseImpl}.
+ *
+ * <p>Cubren la creación de categorías en la capa de aplicación, usando un mock del puerto de salida
+ * {@link CategoryStorage}.
+ */
 @ExtendWith(MockitoExtension.class)
 class NewCategoryUseCaseImplTest {
 
+  /** Mock del puerto de salida de persistencia de categorías. */
   @Mock private CategoryStorage categoryStorage;
 
+  /** Caso de uso bajo prueba, con el mock anterior inyectado. */
   @InjectMocks private NewCategoryUseCaseImpl newCategoryUseCaseImpl;
 
+  /**
+   * Crea una categoría de prueba con los valores indicados.
+   *
+   * @param categoryId identificador de la categoría (nulo si aún no está persistida)
+   * @param name nombre de la categoría
+   * @return categoría con los datos proporcionados
+   */
   private Category crearCategory(Integer categoryId, String name) {
     Category o = new Category();
     o.setCategoryId(categoryId);
@@ -31,6 +46,12 @@ class NewCategoryUseCaseImplTest {
     return o;
   }
 
+  /**
+   * Verifica que la categoría se crea correctamente.
+   *
+   * <p>Entrada: categoría sin id "Libros". El mock devuelve la categoría persistida con id 3; se
+   * comprueba que el resultado no es nulo y coincide con la esperada.
+   */
   @Test
   @DisplayName("Test caso de uso newCategory Ok")
   void newCategoryOkTest() {
@@ -58,6 +79,12 @@ class NewCategoryUseCaseImplTest {
     verify(categoryStorage).insertCategory(newCategoryInput);
   }
 
+  /**
+   * Verifica el caso de error por conflicto de integridad al insertar.
+   *
+   * <p>Entrada: categoría sin id "Libros". El mock lanza {@link DataIntegrityViolationException}
+   * con el mensaje "Conflicto con los datos existentes", que se propaga y se verifica como no nulo.
+   */
   @Test
   @DisplayName("Test caso de uso newCategory Ko")
   void newCategoryKoTest() {

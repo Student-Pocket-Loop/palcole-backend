@@ -27,6 +27,10 @@ import org.vedruna.palcole.infrastructure.adapters.outbound.storage.entity.Acade
 import org.vedruna.palcole.infrastructure.adapters.outbound.storage.repository.AcademicItemImageRepository;
 import org.vedruna.palcole.infrastructure.adapters.outbound.storage.repository.AcademicItemRepository;
 
+/**
+ * Tests unitarios de {@link AcademicItemImageStorageImpl}, adaptador de persistencia y
+ * almacenamiento en Cloudinary de imágenes de artículos académicos.
+ */
 @ExtendWith(MockitoExtension.class)
 class AcademicItemImageStorageImplTest {
 
@@ -36,6 +40,7 @@ class AcademicItemImageStorageImplTest {
 
   private AcademicItemImageStorageImpl academicItemImageStorage;
 
+  /** Inicializa el conversor MapStruct y la instancia del adaptador antes de cada prueba. */
   @BeforeEach
   void setUp() {
     AcademicItemImageOutConverter converter =
@@ -45,6 +50,7 @@ class AcademicItemImageStorageImplTest {
             academicItemImageRepository, academicItemRepository, converter, cloudinaryImageStorage);
   }
 
+  /** Comprueba que {@code insertImages} conserva el orden secuencial de las imágenes subidas. */
   @Test
   void insertImagesPreservesOrder() {
     AcademicItemEntity item = new AcademicItemEntity();
@@ -79,6 +85,9 @@ class AcademicItemImageStorageImplTest {
     assertEquals(1, images.get(1).getPosition());
   }
 
+  /**
+   * Comprueba que {@code insertImages} rechaza superar el límite de cinco imágenes por artículo.
+   */
   @Test
   void insertImagesRejectsMoreThanFiveImages() {
     AcademicItemEntity item = new AcademicItemEntity();
@@ -94,6 +103,10 @@ class AcademicItemImageStorageImplTest {
     verify(academicItemImageRepository, never()).saveAllAndFlush(anyList());
   }
 
+  /**
+   * Comprueba que {@code insertImages} rechaza archivos cuyo contenido no coincide con el tipo MIME
+   * declarado.
+   */
   @Test
   void insertImagesRejectsSpoofedContentType() {
     AcademicItemEntity item = new AcademicItemEntity();
@@ -111,6 +124,10 @@ class AcademicItemImageStorageImplTest {
     verify(cloudinaryImageStorage, never()).upload(any(), any());
   }
 
+  /**
+   * Comprueba que {@code insertImages} devuelve lista vacía ante entradas nulas o vacías y falla si
+   * el artículo no existe.
+   */
   @Test
   void insertImagesReturnsEmptyForNullOrEmptyUploadsAndRejectsMissingItem() {
     when(academicItemRepository.findAcademicItemForUpdateByItemId(7))
@@ -123,6 +140,9 @@ class AcademicItemImageStorageImplTest {
     verify(academicItemImageRepository, never()).countByAcademicItemItemId(7);
   }
 
+  /**
+   * Comprueba que {@code insertImages} rechaza archivos inválidos antes de subirlos a Cloudinary.
+   */
   @Test
   void insertImagesRejectsInvalidFilesBeforeUploading() {
     when(academicItemRepository.findAcademicItemForUpdateByItemId(7))
@@ -146,6 +166,7 @@ class AcademicItemImageStorageImplTest {
     verify(cloudinaryImageStorage, never()).upload(any(), any());
   }
 
+  /** Comprueba que {@code insertImages} acepta firmas válidas de archivos JPEG y WebP. */
   @Test
   void insertImagesAcceptsJpegAndWebpSignatures() {
     AcademicItemEntity item = new AcademicItemEntity();
@@ -169,6 +190,10 @@ class AcademicItemImageStorageImplTest {
     assertEquals(2, academicItemImageStorage.insertImages(7, List.of(jpeg, webp)).size());
   }
 
+  /**
+   * Comprueba que {@code selectAllByItemId} y {@code findById} devuelven las imágenes mapeadas y
+   * lanzan excepción cuando falta el artículo o la imagen.
+   */
   @Test
   void selectAndFindImagesReturnMappedImagesAndReportMissingItemsOrImages() {
     AcademicItemEntity item = new AcademicItemEntity();
@@ -190,6 +215,10 @@ class AcademicItemImageStorageImplTest {
     assertThrows(RuntimeException.class, () -> academicItemImageStorage.findById(9, 99));
   }
 
+  /**
+   * Comprueba que {@code insertImages} intenta limpiar las imágenes subidas a Cloudinary si falla
+   * el guardado en base de datos.
+   */
   @Test
   void insertImagesCleansUpCloudinaryUploadsWhenSavingFails() {
     AcademicItemEntity item = new AcademicItemEntity();
@@ -215,6 +244,9 @@ class AcademicItemImageStorageImplTest {
     assertEquals(List.of(cleanupFailure), List.of(thrown.getSuppressed()));
   }
 
+  /**
+   * Comprueba que {@code updateImage} persiste la nueva imagen y elimina la anterior de Cloudinary.
+   */
   @Test
   void updateImagePersistsReplacementThenDeletesPreviousCloudinaryImage() {
     AcademicItemEntity item = new AcademicItemEntity();
@@ -231,6 +263,10 @@ class AcademicItemImageStorageImplTest {
     verify(cloudinaryImageStorage).delete("previous-image");
   }
 
+  /**
+   * Comprueba que {@code updateImage} limpia la imagen de reemplazo en Cloudinary si falla la
+   * persistencia.
+   */
   @Test
   void updateImageCleansUpReplacementWhenPersistenceFails() {
     AcademicItemEntity item = new AcademicItemEntity();
@@ -256,6 +292,10 @@ class AcademicItemImageStorageImplTest {
     verify(cloudinaryImageStorage, never()).delete("previous-image");
   }
 
+  /**
+   * Comprueba que {@code deleteImage} y {@code deleteCloudinaryImages} omiten referencias nulas a
+   * Cloudinary.
+   */
   @Test
   void deleteImageAndBulkDeleteSkipMissingCloudinaryReferences() {
     AcademicItemEntity item = new AcademicItemEntity();
@@ -274,6 +314,9 @@ class AcademicItemImageStorageImplTest {
     verify(cloudinaryImageStorage, never()).delete(null);
   }
 
+  /**
+   * Comprueba que {@code deleteCloudinaryImages} se detiene si falla la eliminación en Cloudinary.
+   */
   @Test
   void deleteCloudinaryImagesStopsWhenCloudinaryDeletionFails() {
     AcademicItemImage image = image("cloudinary-image");
@@ -286,11 +329,22 @@ class AcademicItemImageStorageImplTest {
         () -> academicItemImageStorage.deleteCloudinaryImages(List.of(image)));
   }
 
+  /**
+   * Crea una carga de imagen PNG válida para pruebas.
+   *
+   * @return objeto de carga con cabecera PNG válida
+   */
   private AcademicItemImageUpload validPng() {
     return new AcademicItemImageUpload(
         new byte[] {(byte) 0x89, 0x50, 0x4E, 0x47, 0x0D, 0x0A, 0x1A, 0x0A}, "image/png");
   }
 
+  /**
+   * Crea un modelo de dominio de imagen con el identificador público indicado.
+   *
+   * @param publicId identificador público en Cloudinary
+   * @return imagen de dominio para pruebas
+   */
   private AcademicItemImage image(String publicId) {
     AcademicItemImage image = new AcademicItemImage();
     image.setCloudinaryPublicId(publicId);
@@ -298,6 +352,15 @@ class AcademicItemImageStorageImplTest {
     return image;
   }
 
+  /**
+   * Crea una entidad de imagen de artículo académico para pruebas.
+   *
+   * @param item entidad del artículo asociado
+   * @param imageId identificador de la imagen
+   * @param position posición de ordenación
+   * @param publicId identificador público en Cloudinary
+   * @return entidad de imagen configurada
+   */
   private AcademicItemImageEntity imageEntity(
       AcademicItemEntity item, Integer imageId, Integer position, String publicId) {
     AcademicItemImageEntity entity = new AcademicItemImageEntity();

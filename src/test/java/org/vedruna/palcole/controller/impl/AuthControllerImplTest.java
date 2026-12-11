@@ -21,15 +21,34 @@ import org.vedruna.palcole.controller.dto.authdto.RegisterRequestDto;
 import org.vedruna.palcole.persistance.model.UserEntity;
 import org.vedruna.palcole.service.AuthService;
 
+/**
+ * Tests unitarios de {@link AuthControllerImpl}.
+ *
+ * <p>Cubre los endpoints de registro, inicio de sesión, consulta del usuario autenticado y
+ * renovación de token. Simula con Mockito el servicio de autenticación {@link AuthService} y el
+ * conversor {@link UserConverter}, verificando tanto los códigos HTTP y cuerpos devueltos como las
+ * interacciones esperadas con los colaboradores.
+ */
 @ExtendWith(MockitoExtension.class)
 class AuthControllerImplTest {
 
+  /** Servicio de autenticación simulado. */
   @Mock private AuthService authService;
 
+  /** Conversor entre entidades y DTO de usuario simulado. */
   @Mock private UserConverter userConverter;
 
+  /** Controlador bajo prueba con las dependencias simuladas inyectadas. */
   @InjectMocks private AuthControllerImpl authController;
 
+  /**
+   * Comprueba el registro de un nuevo usuario.
+   *
+   * <p>Entrada: DTO de registro con usuario, contraseña y email. El conversor produce una entidad
+   * sin guardar, el servicio la persiste y el conversor la transforma en DTO. Resultado esperado:
+   * estado {@code 201 Created} con el DTO convertido en el cuerpo, invocando {@code
+   * registerToEntity}, {@code register} y {@code toDto} en ese orden.
+   */
   @Test
   void testRegister() {
     RegisterRequestDto request = new RegisterRequestDto();
@@ -62,6 +81,13 @@ class AuthControllerImplTest {
     verify(userConverter).toDto(savedEntity);
   }
 
+  /**
+   * Comprueba el inicio de sesión.
+   *
+   * <p>Entrada: DTO con usuario y contraseña. El conversor genera la entidad de login y el servicio
+   * devuelve un {@link AuthResponseDto} con tokens. Resultado esperado: estado {@code 200 OK} y
+   * cuerpo con el token de acceso esperado, invocando {@code loginToEntity} y {@code login}.
+   */
   @Test
   void testLogin() {
     LoginRequestDto request = new LoginRequestDto();
@@ -88,6 +114,12 @@ class AuthControllerImplTest {
     verify(authService).login(loginEntity);
   }
 
+  /**
+   * Comprueba la consulta del usuario autenticado ({@code me}).
+   *
+   * <p>Entrada: entidad del usuario en sesión. El conversor la transforma en DTO. Resultado
+   * esperado: se devuelve el DTO esperado y se invoca {@code toDto} una vez.
+   */
   @Test
   void testMe() {
     UserEntity userLogueado = new UserEntity();
@@ -107,6 +139,13 @@ class AuthControllerImplTest {
     verify(userConverter).toDto(userLogueado);
   }
 
+  /**
+   * Comprueba la renovación de tokens a partir de un refresh token.
+   *
+   * <p>Entrada: DTO con {@code sample-refresh-token}; el servicio devuelve un nuevo par de tokens.
+   * Resultado esperado: estado {@code 200 OK} con el nuevo token de acceso y el mismo refresh
+   * token, invocando {@code refreshToken} con el valor de entrada.
+   */
   @Test
   void testRefreshToken() {
     RefreshRequestDto request = new RefreshRequestDto();

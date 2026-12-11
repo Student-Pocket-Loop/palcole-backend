@@ -19,13 +19,28 @@ import org.vedruna.palcole.domain.modelutils.PageModel;
 import org.vedruna.palcole.domain.modelutils.PageableModel;
 import org.vedruna.palcole.domain.ports.outbound.FavoriteItemStorage;
 
+/**
+ * Tests unitarios de {@link SelectAllFavoriteItemsUseCaseImpl}.
+ *
+ * <p>Cubren el listado paginado de artículos favoritos en la capa de aplicación, usando un mock del
+ * puerto de salida {@link FavoriteItemStorage}.
+ */
 @ExtendWith(MockitoExtension.class)
 class SelectAllFavoriteItemsUseCaseImplTest {
 
+  /** Mock del puerto de salida de persistencia de artículos favoritos. */
   @Mock private FavoriteItemStorage favoriteItemStorage;
 
+  /** Caso de uso bajo prueba, con el mock anterior inyectado. */
   @InjectMocks private SelectAllFavoriteItemsUseCaseImpl selectAllFavoriteItemsUseCaseImpl;
 
+  /**
+   * Crea un artículo favorito de prueba.
+   *
+   * @param userId identificador del usuario
+   * @param itemId identificador del artículo
+   * @return favorito con la clave compuesta indicada
+   */
   private FavoriteItem crearFavoriteItem(Integer userId, Integer itemId) {
     FavoriteItem o = new FavoriteItem();
     o.setUserId(userId);
@@ -33,6 +48,12 @@ class SelectAllFavoriteItemsUseCaseImplTest {
     return o;
   }
 
+  /**
+   * Verifica que se devuelve la página de artículos favoritos.
+   *
+   * <p>Entrada: página 0 de 10 elementos sin orden. El mock devuelve dos favoritos y se validan
+   * tamaño, total de elementos e igualdad con la página esperada.
+   */
   @Test
   @DisplayName("Test caso de uso selectAllFavoriteItems Ok")
   void selectAllFavoriteItemsOkTest() {
@@ -63,6 +84,12 @@ class SelectAllFavoriteItemsUseCaseImplTest {
     verify(favoriteItemStorage).selectAllFavoriteItems(pageableInput);
   }
 
+  /**
+   * Verifica el caso de error ante una propiedad de ordenación no válida.
+   *
+   * <p>Entrada: orden "inexistente: ASC". El mock lanza {@link IllegalArgumentException} con el
+   * mensaje "Propiedad de ordenación inválida", que se propaga al llamador.
+   */
   @Test
   @DisplayName("Test caso de uso selectAllFavoriteItems Ko")
   void selectAllFavoriteItemsKoTest() {

@@ -5,6 +5,7 @@ import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Size;
 import lombok.Data;
 
+/** DTO de entrada con los datos necesarios para crear o actualizar una categoría académica. */
 @Schema(description = "Datos requeridos para crear o actualizar una categoría académica")
 @Data
 public class InsertCategoryDTO {

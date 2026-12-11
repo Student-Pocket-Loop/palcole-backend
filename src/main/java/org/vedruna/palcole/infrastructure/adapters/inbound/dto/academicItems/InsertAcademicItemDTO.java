@@ -12,6 +12,7 @@ import org.vedruna.palcole.domain.model.enums.ItemCondition;
 import org.vedruna.palcole.domain.model.enums.ListingType;
 import org.vedruna.palcole.domain.model.enums.SaleStatus;
 
+/** DTO de entrada con los datos necesarios para publicar un nuevo artículo académico. */
 @Schema(description = "Datos requeridos para publicar un nuevo artículo académico")
 @Data
 public class InsertAcademicItemDTO {

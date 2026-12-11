@@ -18,6 +18,7 @@ import lombok.EqualsAndHashCode;
 import lombok.ToString;
 import org.vedruna.palcole.persistance.model.UserEntity;
 
+/** Entidad JPA que representa una promoción publicada en la tabla {@code promotions}. */
 @Data
 @Entity
 @Table(name = "promotions")

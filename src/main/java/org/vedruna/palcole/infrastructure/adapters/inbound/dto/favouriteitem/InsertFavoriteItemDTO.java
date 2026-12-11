@@ -4,6 +4,7 @@ import io.swagger.v3.oas.annotations.media.Schema;
 import jakarta.validation.constraints.NotNull;
 import lombok.Data;
 
+/** DTO de entrada con los datos necesarios para marcar un artículo académico como favorito. */
 @Schema(description = "Datos requeridos para marcar un artículo académico como favorito")
 @Data
 public class InsertFavoriteItemDTO {
