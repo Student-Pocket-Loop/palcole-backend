@@ -15,7 +15,7 @@ import org.vedruna.palcole.filter.JwtAuthenticationFilter;
 class SecurityConfigTest {
 
   @Test
-  void allowsCorsOnlyFromLocalFrontendOrigin() {
+  void allowsCorsFromLocalFrontendOrigins() {
     SecurityConfig securityConfig =
         new SecurityConfig(mock(JwtAuthenticationFilter.class), mock(AuthenticationProvider.class));
 
@@ -25,7 +25,9 @@ class SecurityConfigTest {
             .getCorsConfiguration(new MockHttpServletRequest("GET", "/api/v1/users/public/1"));
 
     assertNotNull(corsConfiguration);
-    assertEquals(List.of("http://localhost:4321"), corsConfiguration.getAllowedOrigins());
+    assertEquals(
+        List.of("http://localhost:4321", "http://localhost:5173"),
+        corsConfiguration.getAllowedOrigins());
     assertFalse(corsConfiguration.getAllowedOrigins().contains("*"));
   }
 }

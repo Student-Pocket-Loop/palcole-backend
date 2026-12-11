@@ -28,6 +28,7 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.vedruna.palcole.domain.exception.roles.RoleNotFoundException;
 import org.vedruna.palcole.domain.exception.users.InvalidCurrentPasswordException;
+import org.vedruna.palcole.domain.exception.users.LastAdminException;
 import org.vedruna.palcole.domain.model.User;
 import org.vedruna.palcole.domain.modelutils.PageModel;
 import org.vedruna.palcole.domain.modelutils.PageableModel;
@@ -221,7 +222,7 @@ class UserStorageImplTest {
   }
 
   @Test
-  @DisplayName("Test storage updateUser Ok")
+  @DisplayName("Test storage updateUser Ok (solo perfil)")
   void updateUserOkTest() {
 
     // INPUT
@@ -229,19 +230,17 @@ class UserStorageImplTest {
     User newUserInput = crearUser(null, "jdoe_updated", "new@vedruna.es", "newPlainPass", 2);
 
     // ESPERADO
-    User userEsperado = crearUser(1, "jdoe_updated", "new@vedruna.es", "newEncodedPass", 2);
+    User userEsperado = crearUser(1, "jdoe_updated", "new@vedruna.es", "newEncodedPass", 1);
 
     // MOCKS
     RoleEntity roleAnteriorMock = crearRoleEntity(1, "ADMIN");
-    RoleEntity roleNuevoMock = crearRoleEntity(2, "TEACHER");
     UserEntity userEntityExistenteMock =
         crearUserEntity(1, "jdoe", "jdoe@vedruna.es", "oldEncodedPass", roleAnteriorMock);
     UserEntity userEntityGuardadoMock =
-        crearUserEntity(1, "jdoe_updated", "new@vedruna.es", "newEncodedPass", roleNuevoMock);
-    User userActualizadoMock = crearUser(1, "jdoe_updated", "new@vedruna.es", "newEncodedPass", 2);
+        crearUserEntity(1, "jdoe_updated", "new@vedruna.es", "newEncodedPass", roleAnteriorMock);
+    User userActualizadoMock = crearUser(1, "jdoe_updated", "new@vedruna.es", "newEncodedPass", 1);
 
     when(userRepository.findById(userIdInput)).thenReturn(Optional.of(userEntityExistenteMock));
-    when(roleRepository.findById(2)).thenReturn(Optional.of(roleNuevoMock));
     when(passwordEncoder.encode("newPlainPass")).thenReturn("newEncodedPass");
     when(userRepository.save(userEntityExistenteMock)).thenReturn(userEntityGuardadoMock);
     when(userOutConverter.toDomain(userEntityGuardadoMock)).thenReturn(userActualizadoMock);
@@ -256,9 +255,33 @@ class UserStorageImplTest {
           assertEquals("jdoe_updated", userEntityExistenteMock.getUsername());
           assertEquals("new@vedruna.es", userEntityExistenteMock.getEmail());
           assertEquals("newEncodedPass", userEntityExistenteMock.getPassword());
-          assertEquals(roleNuevoMock, userEntityExistenteMock.getUserRol());
+          assertEquals(roleAnteriorMock, userEntityExistenteMock.getUserRol());
           assertEquals(userEsperado, res);
         });
+  }
+
+  @Test
+  @DisplayName("Test storage updateUser conserva la contraseña si no se envía")
+  void updateUserKeepsPasswordWhenNotProvidedTest() {
+
+    // INPUT
+    Integer userIdInput = 1;
+    User newUserInput = crearUser(null, "jdoe_updated", "new@vedruna.es", null, 1);
+
+    // MOCKS
+    RoleEntity roleAnteriorMock = crearRoleEntity(1, "ADMIN");
+    UserEntity userEntityExistenteMock =
+        crearUserEntity(1, "jdoe", "jdoe@vedruna.es", "oldEncodedPass", roleAnteriorMock);
+
+    when(userRepository.findById(userIdInput)).thenReturn(Optional.of(userEntityExistenteMock));
+    when(userRepository.save(userEntityExistenteMock)).thenReturn(userEntityExistenteMock);
+
+    // EJECUCIÓN
+    userStorageImpl.updateUser(userIdInput, newUserInput);
+
+    // VALIDACIONES
+    assertEquals("oldEncodedPass", userEntityExistenteMock.getPassword());
+    verify(passwordEncoder, never()).encode(anyString());
   }
 
   @Test
@@ -283,8 +306,47 @@ class UserStorageImplTest {
   }
 
   @Test
-  @DisplayName("Test storage updateUser Ko RoleNotFound")
-  void updateUserKoRoleNotFoundTest() {
+  @DisplayName("Test storage updateUserAsAdmin Ok")
+  void updateUserAsAdminOkTest() {
+
+    // INPUT
+    Integer userIdInput = 2;
+    User newUserInput = crearUser(null, "jdoe_updated", "new@vedruna.es", "newPlainPass", 1);
+
+    // ESPERADO
+    User userEsperado = crearUser(2, "jdoe_updated", "new@vedruna.es", "newEncodedPass", 1);
+
+    // MOCKS
+    RoleEntity roleAnteriorMock = crearRoleEntity(2, "USER");
+    RoleEntity roleNuevoMock = crearRoleEntity(1, "ADMIN");
+    UserEntity userEntityExistenteMock =
+        crearUserEntity(2, "jdoe", "jdoe@vedruna.es", "oldEncodedPass", roleAnteriorMock);
+    UserEntity userEntityGuardadoMock =
+        crearUserEntity(2, "jdoe_updated", "new@vedruna.es", "newEncodedPass", roleNuevoMock);
+    User userActualizadoMock = crearUser(2, "jdoe_updated", "new@vedruna.es", "newEncodedPass", 1);
+
+    when(userRepository.findById(userIdInput)).thenReturn(Optional.of(userEntityExistenteMock));
+    when(roleRepository.findById(1)).thenReturn(Optional.of(roleNuevoMock));
+    when(passwordEncoder.encode("newPlainPass")).thenReturn("newEncodedPass");
+    when(userRepository.save(userEntityExistenteMock)).thenReturn(userEntityGuardadoMock);
+    when(userOutConverter.toDomain(userEntityGuardadoMock)).thenReturn(userActualizadoMock);
+
+    // EJECUCIÓN
+    User res = userStorageImpl.updateUserAsAdmin(userIdInput, newUserInput);
+
+    // VALIDACIONES
+    assertAll(
+        () -> {
+          assertNotNull(res);
+          assertEquals(roleNuevoMock, userEntityExistenteMock.getUserRol());
+          assertEquals("newEncodedPass", userEntityExistenteMock.getPassword());
+          assertEquals(userEsperado, res);
+        });
+  }
+
+  @Test
+  @DisplayName("Test storage updateUserAsAdmin Ko RoleNotFound")
+  void updateUserAsAdminKoRoleNotFoundTest() {
 
     // INPUT
     Integer userIdInput = 1;
@@ -302,12 +364,37 @@ class UserStorageImplTest {
     RoleNotFoundException ex =
         assertThrows(
             RoleNotFoundException.class,
-            () -> userStorageImpl.updateUser(userIdInput, newUserInput));
+            () -> userStorageImpl.updateUserAsAdmin(userIdInput, newUserInput));
 
     assertEquals("No se encuentra el role con id: 99", ex.getMessage());
     verify(passwordEncoder, never()).encode(anyString());
     verify(userRepository, never()).save(any(UserEntity.class));
-    verify(userOutConverter, never()).toDomain(any(UserEntity.class));
+  }
+
+  @Test
+  @DisplayName("Test storage updateUserAsAdmin Ko último administrador")
+  void updateUserAsAdminKoLastAdminTest() {
+
+    // INPUT
+    Integer userIdInput = 1;
+    User newUserInput = crearUser(null, "jdoe_updated", "new@vedruna.es", null, 2);
+
+    // MOCKS
+    RoleEntity roleAdminMock = crearRoleEntity(1, "ADMIN");
+    RoleEntity roleUserMock = crearRoleEntity(2, "USER");
+    UserEntity userEntityExistenteMock =
+        crearUserEntity(1, "jdoe", "jdoe@vedruna.es", "oldEncodedPass", roleAdminMock);
+
+    when(userRepository.findById(userIdInput)).thenReturn(Optional.of(userEntityExistenteMock));
+    when(roleRepository.findById(2)).thenReturn(Optional.of(roleUserMock));
+    when(userRepository.countAvailableAdminsExcluding("ADMIN", userIdInput)).thenReturn(0L);
+
+    // EJECUCIÓN Y VALIDACIONES
+    assertThrows(
+        LastAdminException.class,
+        () -> userStorageImpl.updateUserAsAdmin(userIdInput, newUserInput));
+
+    verify(userRepository, never()).save(any(UserEntity.class));
   }
 
   @Test
@@ -376,34 +463,59 @@ class UserStorageImplTest {
   void deleteUserOkTest() {
 
     // INPUT
-    Integer userIdInput = 1;
+    Integer userIdInput = 2;
 
     // MOCKS
-    when(userRepository.existsById(userIdInput)).thenReturn(true);
-    doNothing().when(userRepository).deleteById(userIdInput);
+    RoleEntity roleUserMock = crearRoleEntity(2, "USER");
+    UserEntity userEntityMock =
+        crearUserEntity(2, "jdoe", "jdoe@vedruna.es", "encodedPass", roleUserMock);
+
+    when(userRepository.findById(userIdInput)).thenReturn(Optional.of(userEntityMock));
+    doNothing().when(userRepository).delete(userEntityMock);
 
     // EJECUCIÓN
     userStorageImpl.deleteUser(userIdInput);
 
     // VALIDACIONES
-    verify(userRepository).existsById(userIdInput);
-    verify(userRepository).deleteById(userIdInput);
+    verify(userRepository).findById(userIdInput);
+    verify(userRepository).delete(userEntityMock);
   }
 
   @Test
-  @DisplayName("Test storage deleteUser Ko")
+  @DisplayName("Test storage deleteUser Ko UserNotFound")
   void deleteUserKoTest() {
 
     // INPUT
     Integer userIdInput = 99;
 
     // MOCKS
-    when(userRepository.existsById(userIdInput)).thenReturn(false);
+    when(userRepository.findById(userIdInput)).thenReturn(Optional.empty());
 
     // EJECUCIÓN Y VALIDACIONES
     assertThrows(UserNotFoundException.class, () -> userStorageImpl.deleteUser(userIdInput));
 
-    verify(userRepository, never()).deleteById(any());
+    verify(userRepository, never()).delete(any(UserEntity.class));
+  }
+
+  @Test
+  @DisplayName("Test storage deleteUser Ko último administrador")
+  void deleteUserKoLastAdminTest() {
+
+    // INPUT
+    Integer userIdInput = 1;
+
+    // MOCKS
+    RoleEntity roleAdminMock = crearRoleEntity(1, "ADMIN");
+    UserEntity userEntityMock =
+        crearUserEntity(1, "jdoe", "jdoe@vedruna.es", "encodedPass", roleAdminMock);
+
+    when(userRepository.findById(userIdInput)).thenReturn(Optional.of(userEntityMock));
+    when(userRepository.countAvailableAdminsExcluding("ADMIN", userIdInput)).thenReturn(0L);
+
+    // EJECUCIÓN Y VALIDACIONES
+    assertThrows(LastAdminException.class, () -> userStorageImpl.deleteUser(userIdInput));
+
+    verify(userRepository, never()).delete(any(UserEntity.class));
   }
 
   @Test

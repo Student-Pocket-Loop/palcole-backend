@@ -12,6 +12,7 @@ import org.springframework.security.config.annotation.authentication.configurati
 import org.springframework.security.core.userdetails.UserDetailsService;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.security.crypto.password.PasswordEncoder;
+import org.vedruna.palcole.application.User.AdminUpdateUserUseCaseImpl;
 import org.vedruna.palcole.application.User.ChangePasswordUseCaseImpl;
 import org.vedruna.palcole.application.User.DeleteUserUseCaseImpl;
 import org.vedruna.palcole.application.User.NewUserUseCaseImpl;
@@ -113,6 +114,7 @@ import org.vedruna.palcole.domain.ports.inbound.role.NewRoleUseCase;
 import org.vedruna.palcole.domain.ports.inbound.role.SelectAllRolesUseCase;
 import org.vedruna.palcole.domain.ports.inbound.role.SelectRoleByIdUseCase;
 import org.vedruna.palcole.domain.ports.inbound.role.UpdateRoleUseCase;
+import org.vedruna.palcole.domain.ports.inbound.user.AdminUpdateUserUseCase;
 import org.vedruna.palcole.domain.ports.inbound.user.ChangePasswordUseCase;
 import org.vedruna.palcole.domain.ports.inbound.user.DeleteUserUseCase;
 import org.vedruna.palcole.domain.ports.inbound.user.NewUserUseCase;
@@ -274,6 +276,11 @@ public class ApplicationConfig {
   @Bean
   UpdateUserUseCase getUpdateUserUseCase(UserStorage userStorage) {
     return new UpdateUserUseCaseImpl(userStorage);
+  }
+
+  @Bean
+  AdminUpdateUserUseCase getAdminUpdateUserUseCase(UserStorage userStorage) {
+    return new AdminUpdateUserUseCaseImpl(userStorage);
   }
 
   @Bean

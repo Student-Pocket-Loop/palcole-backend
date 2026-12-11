@@ -168,7 +168,7 @@ Content-Type: application/json
 Authorization: Bearer {{loginAdmin.response.body.$.access_token}}
 
 {
-    "roleId": 9999,
+    "rolesRoleId": 9999,
     "username": "fantasma",
     "email": "fantasma@localhost.es",
     "password": "Abcd1234"
@@ -304,7 +304,7 @@ Content-Type: application/json
 Authorization: Bearer {{loginAdmin.response.body.$.access_token}}
 
 {
-    "roleId": 2,
+    "rolesRoleId": 2,
     "username": "invalido",
     "email": "esto-no-es-un-email",
     "password": "123"

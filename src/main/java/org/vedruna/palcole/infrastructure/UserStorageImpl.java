@@ -6,8 +6,10 @@ import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Component;
+import org.springframework.transaction.annotation.Transactional;
 import org.vedruna.palcole.domain.exception.roles.RoleNotFoundException;
 import org.vedruna.palcole.domain.exception.users.InvalidCurrentPasswordException;
+import org.vedruna.palcole.domain.exception.users.LastAdminException;
 import org.vedruna.palcole.domain.model.User;
 import org.vedruna.palcole.domain.modelutils.PageModel;
 import org.vedruna.palcole.domain.modelutils.PageableModel;
@@ -27,6 +29,9 @@ import org.vedruna.palcole.persistance.repository.UserRepository;
 @AllArgsConstructor
 public class UserStorageImpl implements UserStorage {
 
+  private static final String ADMIN_ROLE_NAME = "ADMIN";
+  private static final String DEFAULT_EDUCATIONAL_CENTER = "Santa Joaquina de Vedruna";
+
   private final UserRepository userRepository;
   private final RoleRepository roleRepository;
   private final UserOutConverter userOutConverter;
@@ -41,37 +46,51 @@ public class UserStorageImpl implements UserStorage {
 
   @Override
   public User findUserById(Integer userId) {
-    UserEntity userEntity =
-        userRepository.findById(userId).orElseThrow(() -> new UserNotFoundException(userId));
-    return userOutConverter.toDomain(userEntity);
+    return userOutConverter.toDomain(findUserEntityById(userId));
   }
 
+  /**
+   * Actualiza únicamente los datos que el propio usuario puede modificar (nombre, email y
+   * contraseña). Nunca toca el rol, el estado de la cuenta ni las fechas.
+   */
   @Override
+  @Transactional
   public User updateUser(Integer userId, User newUser) {
-    UserEntity userEntity =
-        userRepository.findById(userId).orElseThrow(() -> new UserNotFoundException(userId));
+    UserEntity userEntity = findUserEntityById(userId);
 
     userEntity.setUsername(newUser.getUsername());
     userEntity.setEmail(newUser.getEmail());
-    if (newUser.getEducationalCenter() != null) {
-      userEntity.setEducationalCenter(newUser.getEducationalCenter());
-    }
-    if (newUser.getAccountExpirationDate() != null) {
-      userEntity.setAccountExpirationDate(newUser.getAccountExpirationDate());
-    }
-    if (newUser.getCredentialsExpirationDate() != null) {
-      userEntity.setCredentialsExpirationDate(newUser.getCredentialsExpirationDate());
-    }
+    updatePasswordIfPresent(userEntity, newUser.getPassword());
 
-    userEntity.setIsLocked(newUser.getIsLocked());
-    userEntity.setIsEnabled(newUser.getIsEnabled());
+    return userOutConverter.toDomain(userRepository.save(userEntity));
+  }
 
+  /**
+   * Actualización administrativa completa. Solo modifica los campos editables desde el panel de
+   * administración; la fecha de creación y las fechas de expiración se conservan.
+   */
+  @Override
+  @Transactional
+  public User updateUserAsAdmin(Integer userId, User newUser) {
+    UserEntity userEntity = findUserEntityById(userId);
+
+    RoleEntity newRole = userEntity.getUserRol();
     if (newUser.getRolesRoleId() != null) {
-      userEntity.setUserRol(findRole(newUser.getRolesRoleId()));
+      newRole = findRole(newUser.getRolesRoleId());
     }
-    if (newUser.getPassword() != null && !newUser.getPassword().isBlank()) {
-      userEntity.setPassword(passwordEncoder.encode(newUser.getPassword()));
-    }
+
+    boolean newEnabled = newUser.getIsEnabled();
+    boolean newLocked = newUser.getIsLocked();
+
+    ensureLastAdminRemains(userEntity, newRole, newEnabled, newLocked);
+
+    userEntity.setUsername(newUser.getUsername());
+    userEntity.setEmail(newUser.getEmail());
+    userEntity.setEducationalCenter(newUser.getEducationalCenter());
+    userEntity.setUserRol(newRole);
+    userEntity.setIsEnabled(newEnabled);
+    userEntity.setIsLocked(newLocked);
+    updatePasswordIfPresent(userEntity, newUser.getPassword());
 
     return userOutConverter.toDomain(userRepository.save(userEntity));
   }
@@ -84,10 +103,14 @@ public class UserStorageImpl implements UserStorage {
     Integer roleId = (newUser.getRolesRoleId() != null) ? newUser.getRolesRoleId() : 2;
     userEntity.setUserRol(findRole(roleId));
 
+    if (userEntity.getEducationalCenter() == null || userEntity.getEducationalCenter().isBlank()) {
+      userEntity.setEducationalCenter(DEFAULT_EDUCATIONAL_CENTER);
+    }
+
     LocalDateTime neverExpires = LocalDateTime.of(2999, 12, 31, 23, 59, 59);
 
     userEntity.setCreateDate(LocalDateTime.now());
-    userEntity.setAccountExpirationDate(neverExpires); // Opcional, para que no quede NULL
+    userEntity.setAccountExpirationDate(neverExpires);
     userEntity.setCredentialsExpirationDate(neverExpires);
     if (userEntity.getIsLocked() == null) {
       userEntity.setIsLocked(false);
@@ -100,21 +123,20 @@ public class UserStorageImpl implements UserStorage {
   }
 
   @Override
+  @Transactional
   public void deleteUser(Integer userId) {
-    if (!userRepository.existsById(userId)) {
-      throw new UserNotFoundException(userId);
-    }
-    userRepository.deleteById(userId);
-  }
+    UserEntity userEntity = findUserEntityById(userId);
 
-  private RoleEntity findRole(Integer roleId) {
-    return roleRepository.findById(roleId).orElseThrow(() -> new RoleNotFoundException(roleId));
+    if (isAvailableAdmin(userEntity) && countAvailableAdminsExcluding(userId) == 0) {
+      throw new LastAdminException();
+    }
+
+    userRepository.delete(userEntity);
   }
 
   @Override
   public void changePassword(Integer userId, String currentPassword, String newPassword) {
-    UserEntity userEntity =
-        userRepository.findById(userId).orElseThrow(() -> new UserNotFoundException(userId));
+    UserEntity userEntity = findUserEntityById(userId);
 
     if (!passwordEncoder.matches(currentPassword, userEntity.getPassword())) {
       throw new InvalidCurrentPasswordException();
@@ -122,5 +144,50 @@ public class UserStorageImpl implements UserStorage {
 
     userEntity.setPassword(passwordEncoder.encode(newPassword));
     userRepository.save(userEntity);
+  }
+
+  private UserEntity findUserEntityById(Integer userId) {
+    return userRepository.findById(userId).orElseThrow(() -> new UserNotFoundException(userId));
+  }
+
+  private RoleEntity findRole(Integer roleId) {
+    return roleRepository.findById(roleId).orElseThrow(() -> new RoleNotFoundException(roleId));
+  }
+
+  private void updatePasswordIfPresent(UserEntity userEntity, String newPassword) {
+    if (newPassword != null && !newPassword.isBlank()) {
+      userEntity.setPassword(passwordEncoder.encode(newPassword));
+    }
+  }
+
+  /**
+   * Impide que la operación deje el sistema sin ningún administrador disponible. Solo se comprueba
+   * cuando el usuario objetivo es ahora mismo un administrador disponible y va a dejar de serlo.
+   */
+  private void ensureLastAdminRemains(
+      UserEntity currentUser, RoleEntity newRole, boolean newEnabled, boolean newLocked) {
+    boolean remainsAvailableAdmin = isAdminRole(newRole) && newEnabled && !newLocked;
+
+    if (isAvailableAdmin(currentUser)
+        && !remainsAvailableAdmin
+        && countAvailableAdminsExcluding(currentUser.getUserId()) == 0) {
+      throw new LastAdminException();
+    }
+  }
+
+  private boolean isAvailableAdmin(UserEntity userEntity) {
+    return isAdminRole(userEntity.getUserRol())
+        && Boolean.TRUE.equals(userEntity.getIsEnabled())
+        && !Boolean.TRUE.equals(userEntity.getIsLocked());
+  }
+
+  private boolean isAdminRole(RoleEntity role) {
+    return role != null
+        && role.getName() != null
+        && ADMIN_ROLE_NAME.equalsIgnoreCase(role.getName());
+  }
+
+  private long countAvailableAdminsExcluding(Integer userId) {
+    return userRepository.countAvailableAdminsExcluding(ADMIN_ROLE_NAME, userId);
   }
 }

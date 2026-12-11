@@ -1,5 +1,6 @@
 package org.vedruna.palcole.infrastructure.adapters.inbound.dto.user;
 
+import com.fasterxml.jackson.annotation.JsonIgnore;
 import io.swagger.v3.oas.annotations.media.Schema;
 import java.time.LocalDateTime;
 import lombok.Data;
@@ -26,8 +27,9 @@ public class UserDTO {
       format = "email")
   String email;
 
+  @JsonIgnore
   @Schema(
-      description = "Contraseña cifrada (hash) del usuario",
+      description = "Contraseña cifrada (hash) del usuario. Nunca se serializa en las respuestas.",
       example = "$2a$10$7EqJtq98hPqEX7fNZaFWoO...",
       format = "password",
       accessMode = Schema.AccessMode.WRITE_ONLY)
