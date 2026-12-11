@@ -282,7 +282,7 @@ Authorization: Bearer {{loginAdmin.response.body.$.access_token}}
 GET {{baseUrl}}/academic-items/?minPrice=5.00&maxPrice=20.00&saleStatus=DISPONIBLE&categoryId=1&page=0&size=5&sort=price,asc
 Authorization: Bearer {{loginAdmin.response.body.$.access_token}}
 
-# =====================================================================
+# ====================================================================
 #  ACADEMIC ITEMS - EXPLORE (catálogo disponible)
 #  Solo devuelve artículos DISPONIBLE. Si se envía token, excluye los
 #  artículos publicados por el usuario autenticado. Sin token (visitante)
