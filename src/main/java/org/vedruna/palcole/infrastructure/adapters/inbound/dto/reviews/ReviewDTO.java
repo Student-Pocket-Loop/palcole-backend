@@ -11,6 +11,7 @@ public class ReviewDTO {
 
   Integer reviewId;
   Integer transactionId;
+  Integer itemId;
   Integer reviewerId;
   Integer revieweeId;
   Integer rating;
