@@ -19,6 +19,9 @@ public class Review {
   /** Identificador de la transacción sobre la que se realiza la valoración. */
   private Integer transactionId;
 
+  /** Identificador del artículo valorado, obtenido de la transacción asociada. */
+  private Integer itemId;
+
   /** Identificador del usuario que emite la valoración. */
   private Integer reviewerId;
 
@@ -58,6 +61,16 @@ public class Review {
   /** Establece el identificador de la transacción valorada. */
   public void setTransactionId(Integer transactionId) {
     this.transactionId = transactionId;
+  }
+
+  /** Devuelve el identificador del artículo valorado. */
+  public Integer getItemId() {
+    return itemId;
+  }
+
+  /** Establece el identificador del artículo valorado. */
+  public void setItemId(Integer itemId) {
+    this.itemId = itemId;
   }
 
   /** Devuelve el identificador del usuario que emite la valoración. */
@@ -134,6 +147,7 @@ public class Review {
     Review review = (Review) o;
     return Objects.equals(reviewId, review.reviewId)
         && Objects.equals(transactionId, review.transactionId)
+        && Objects.equals(itemId, review.itemId)
         && Objects.equals(reviewerId, review.reviewerId)
         && Objects.equals(revieweeId, review.revieweeId)
         && Objects.equals(rating, review.rating)
@@ -151,6 +165,14 @@ public class Review {
   @Override
   public int hashCode() {
     return Objects.hash(
-        reviewId, transactionId, reviewerId, revieweeId, rating, comment, createdAt, deletedAt);
+        reviewId,
+        transactionId,
+        itemId,
+        reviewerId,
+        revieweeId,
+        rating,
+        comment,
+        createdAt,
+        deletedAt);
   }
 }
