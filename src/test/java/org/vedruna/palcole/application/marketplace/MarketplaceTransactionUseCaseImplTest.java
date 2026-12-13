@@ -35,11 +35,14 @@ class MarketplaceTransactionUseCaseImplTest {
   @Test
   void updateMarketplaceTransactionDelegatesToStorage() {
     MarketplaceTransaction updated = createTransaction();
-    when(marketplaceTransactionStorage.updateMarketplaceTransaction(TRANSACTION_ID, ITEM_ID, BUYER_ID))
+    when(marketplaceTransactionStorage.updateMarketplaceTransaction(
+            TRANSACTION_ID, ITEM_ID, BUYER_ID))
         .thenReturn(updated);
 
-    assertEquals(updated,
-        marketplaceTransactionUseCase.updateMarketplaceTransaction(TRANSACTION_ID, ITEM_ID, BUYER_ID));
+    assertEquals(
+        updated,
+        marketplaceTransactionUseCase.updateMarketplaceTransaction(
+            TRANSACTION_ID, ITEM_ID, BUYER_ID));
   }
 
   private static final Integer TRANSACTION_ID = 10;

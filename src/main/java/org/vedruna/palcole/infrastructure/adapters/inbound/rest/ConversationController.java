@@ -70,10 +70,13 @@ public class ConversationController {
 
   /** Caso de uso que crea conversaciones. */
   private final NewConversationUseCase newConversationUseCase;
+
   /** Caso de uso que elimina conversaciones. */
   private final DeleteConversationUseCase deleteConversationUseCase;
+
   /** Caso de uso que lista conversaciones. */
   private final SelectAllConversationsUseCase selectAllConversationsUseCase;
+
   /** Caso de uso que consulta conversaciones por identificador. */
   private final SelectConversationByIdUseCase selectConversationByIdUseCase;
 
@@ -82,10 +85,13 @@ public class ConversationController {
 
   /** Caso de uso que lista los chats en los que participa la cuenta. */
   private final SelectMyConversationsUseCase selectMyConversationsUseCase;
+
   /** Caso de uso que consulta los mensajes de una conversación. */
   private final SelectConversationMessagesUseCase selectConversationMessagesUseCase;
+
   /** Conversor entre los modelos de dominio y los DTO de conversaciones. */
   private final ConversationInConverter conversationInConverter;
+
   /** Conversor entre los modelos de dominio y los DTO de mensajes. */
   private final MessageInConverter messageInConverter;
 

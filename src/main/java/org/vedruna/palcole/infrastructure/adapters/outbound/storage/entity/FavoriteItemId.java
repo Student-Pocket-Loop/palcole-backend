@@ -16,6 +16,7 @@ public class FavoriteItemId implements Serializable {
 
   /** Identificador de la cuenta vinculada al recurso. */
   private Integer userId;
+
   /** Identificador del artículo asociado. */
   private Integer itemId;
 }

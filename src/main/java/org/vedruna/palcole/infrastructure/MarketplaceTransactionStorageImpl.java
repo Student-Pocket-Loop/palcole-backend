@@ -494,8 +494,7 @@ public class MarketplaceTransactionStorageImpl implements MarketplaceTransaction
   private void requireReserved(MarketplaceTransactionEntity transaction, AcademicItemEntity item) {
     requireActive(transaction);
     if (item.getSaleStatus() != SaleStatus.RESERVADO) {
-      throw new MarketplaceTransactionConflictException(
-          "El artículo ya no figura como reservado.");
+      throw new MarketplaceTransactionConflictException("El artículo ya no figura como reservado.");
     }
   }
 

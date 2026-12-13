@@ -66,18 +66,25 @@ public class UserController {
 
   /** Caso de uso que crea usuarios. */
   private final NewUserUseCase newUserUseCase;
+
   /** Caso de uso que elimina usuarios. */
   private final DeleteUserUseCase deleteUserUseCase;
+
   /** Caso de uso que lista usuarios. */
   private final SelectAllUsersUseCase selectAllUsersUseCase;
+
   /** Caso de uso que consulta usuarios por identificador. */
   private final SelectUserByIdUseCase selectUserByIdUseCase;
+
   /** Caso de uso que actualiza usuarios. */
   private final UpdateUserUseCase updateUserUseCase;
+
   /** Caso de uso de edición administrativa de la cuenta. */
   private final AdminUpdateUserUseCase adminUpdateUserUseCase;
+
   /** Conversor entre los modelos de dominio y los DTO de usuarios. */
   private final UserInConverter userInConverter;
+
   /** Caso de uso que verifica la contraseña actual y la sustituye. */
   private final ChangePasswordUseCase changePasswordUseCase;
 

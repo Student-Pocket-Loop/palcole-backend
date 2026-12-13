@@ -58,10 +58,13 @@ public class FavoriteItemController {
 
   /** Caso de uso que crea artículos favoritos. */
   private final NewFavoriteItemUseCase newFavoriteItemUseCase;
+
   /** Caso de uso que elimina artículos favoritos. */
   private final DeleteFavoriteItemUseCase deleteFavoriteItemUseCase;
+
   /** Caso de uso que lista artículos favoritos. */
   private final SelectAllFavoriteItemsUseCase selectAllFavoriteItemsUseCase;
+
   /** Caso de uso que consulta artículos favoritos por identificador. */
   private final SelectFavoriteItemByIdUseCase selectFavoriteItemByIdUseCase;
 

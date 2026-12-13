@@ -49,7 +49,8 @@ class MarketplaceTransactionControllerTest {
     request.setBuyerId(BUYER_ID);
     MarketplaceTransaction updated =
         createTransaction(MarketplaceTransactionStatus.RESERVADO, null, null);
-    when(marketplaceTransactionUseCase.updateMarketplaceTransaction(TRANSACTION_ID, ITEM_ID, BUYER_ID))
+    when(marketplaceTransactionUseCase.updateMarketplaceTransaction(
+            TRANSACTION_ID, ITEM_ID, BUYER_ID))
         .thenReturn(updated);
 
     ResponseEntity<MarketplaceTransactionDTO> response =

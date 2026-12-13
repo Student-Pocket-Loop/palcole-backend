@@ -55,6 +55,7 @@ public class MarketplaceTransactionController {
 
   /** Puerto de entrada para consultar y modificar reservas del marketplace. */
   private final MarketplaceTransactionUseCase marketplaceTransactionUseCase;
+
   /** Conversor entre los modelos de dominio y los DTO de reservas. */
   private final MarketplaceTransactionInConverter marketplaceTransactionInConverter;
 

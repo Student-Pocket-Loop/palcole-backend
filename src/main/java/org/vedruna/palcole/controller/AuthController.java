@@ -294,8 +294,8 @@ public interface AuthController {
    *
    * @param request cuerpo con el Refresh Token a canjear.
    * @return respuesta con el nuevo Access Token y la información de expiración.
-   * @throws org.vedruna.palcole.domain.exception.users.InvalidRefreshTokenException si el Refresh Token es inválido, ha expirado o no pertenece al
-   *     usuario.
+   * @throws org.vedruna.palcole.domain.exception.users.InvalidRefreshTokenException si el Refresh
+   *     Token es inválido, ha expirado o no pertenece al usuario.
    */
   @Operation(
       summary = "Refrescar token de acceso",

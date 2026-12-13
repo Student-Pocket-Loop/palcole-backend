@@ -463,7 +463,8 @@ class MarketplaceTransactionStorageImplTest {
     when(marketplaceTransactionRepository.save(entity)).thenReturn(entity);
     when(marketplaceTransactionOutConverter.toDomain(entity)).thenReturn(expected);
 
-    assertEquals(expected, marketplaceTransactionStorage.updateMarketplaceTransaction(TRANSACTION_ID, 2, 5));
+    assertEquals(
+        expected, marketplaceTransactionStorage.updateMarketplaceTransaction(TRANSACTION_ID, 2, 5));
 
     assertEquals(SaleStatus.DISPONIBLE, previous.getSaleStatus());
     assertEquals(SaleStatus.RESERVADO, replacement.getSaleStatus());
@@ -510,7 +511,8 @@ class MarketplaceTransactionStorageImplTest {
     when(academicItemRepository.findAcademicItemForUpdateByItemId(2))
         .thenReturn(Optional.of(replacement));
 
-    assertThrows(MarketplaceTransactionConflictException.class,
+    assertThrows(
+        MarketplaceTransactionConflictException.class,
         () -> marketplaceTransactionStorage.updateMarketplaceTransaction(TRANSACTION_ID, 2, 5));
     assertEquals(SaleStatus.RESERVADO, previous.getSaleStatus());
     verify(marketplaceTransactionRepository, never()).save(any());
@@ -524,8 +526,10 @@ class MarketplaceTransactionStorageImplTest {
         createTransactionEntity(MarketplaceTransactionStatus.COMPLETADO, item);
     when(marketplaceTransactionRepository.findByTransactionId(TRANSACTION_ID))
         .thenReturn(Optional.of(entity));
-    assertThrows(MarketplaceTransactionConflictException.class,
-        () -> marketplaceTransactionStorage.updateMarketplaceTransaction(TRANSACTION_ID, ITEM_ID, 5));
+    assertThrows(
+        MarketplaceTransactionConflictException.class,
+        () ->
+            marketplaceTransactionStorage.updateMarketplaceTransaction(TRANSACTION_ID, ITEM_ID, 5));
     verify(marketplaceTransactionRepository, never()).save(any());
   }
 }

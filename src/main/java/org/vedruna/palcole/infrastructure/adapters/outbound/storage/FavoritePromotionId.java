@@ -16,6 +16,7 @@ public class FavoritePromotionId implements Serializable {
 
   /** Identificador de la cuenta vinculada al recurso. */
   private Integer userId;
+
   /** Identificador de la promoción asociada. */
   private Integer promotionId;
 }

@@ -251,6 +251,22 @@ flowchart TD
 4. Los adaptadores consultan o escriben en MySQL y gestionan los archivos en Cloudinary cuando corresponde.
 5. Los conversores traducen los datos al modelo de dominio y el controlador devuelve el DTO de respuesta.
 
+### Anotaciones por capa
+
+| Anotación | Uso en PalCole |
+| --- | --- |
+| `@RestController`, `@RequestMapping`, `@GetMapping`, `@PostMapping`, `@PutMapping`, `@DeleteMapping` | Registran los controladores REST y definen el método y la ruta de cada operación. |
+| `@RequestBody`, `@RequestPart`, `@PathVariable`, `@RequestParam` | Vinculan los argumentos del controlador con el JSON, las partes multipart, la ruta o la consulta. |
+| `@Valid`, `@NotNull`, `@NotBlank`, `@Positive`, `@Size` | Ejecutan las reglas de validación del DTO antes de invocar el caso de uso. |
+| `@PreAuthorize`, `@AuthenticationPrincipal` | Aplican permisos de rol o propiedad y proporcionan la cuenta autenticada al controlador. |
+| `@Tag`, `@Operation`, `@ApiResponse`, `@Schema` | Describen grupos de endpoints, operaciones, respuestas y DTOs en OpenAPI. |
+| `@Configuration`, `@Bean`, `@Component`, `@Service`, `@Repository` | Registran dependencias y declaran su función en el contenedor de Spring. |
+| `@Entity`, `@Table`, `@Id`, `@Column`, `@JoinColumn` | Relacionan las entidades JPA con las tablas, las claves y las columnas del esquema. |
+| `@Transactional`, `@Lock` | Delimitan una operación atómica y coordinan las escrituras que compiten por una reserva o artículo. |
+| `@Mapper`, `@Mapping` | Generan los conversores de MapStruct y declaran cómo traducir propiedades que requieren un mapeo explícito. |
+| `@Cacheable`, `@CacheEvict` | Reutilizan respuestas de consulta y eliminan las entradas afectadas por una modificación. |
+| `@RestControllerAdvice`, `@ExceptionHandler` | Traducen excepciones de seguridad y negocio a respuestas HTTP con `ProblemDetail`. |
+
 ### Ventajas de este diseño
 
 - **Testabilidad**: los casos de uso se prueban con mocks de los puertos de salida.

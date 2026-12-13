@@ -57,14 +57,19 @@ public class PromotionController {
 
   /** Caso de uso que crea promociones. */
   private final NewPromotionUseCase newPromotionUseCase;
+
   /** Caso de uso que elimina promociones. */
   private final DeletePromotionUseCase deletePromotionUseCase;
+
   /** Caso de uso que lista promociones. */
   private final SelectAllPromotionsUseCase selectAllPromotionsUseCase;
+
   /** Caso de uso que consulta promociones por identificador. */
   private final SelectPromotionByIdUseCase selectPromotionByIdUseCase;
+
   /** Caso de uso que actualiza promociones. */
   private final UpdatePromotionUseCase updatePromotionUseCase;
+
   /** Conversor entre los modelos de dominio y los DTO de promociones. */
   private final PromotionInConverter promotionInConverter;
 
