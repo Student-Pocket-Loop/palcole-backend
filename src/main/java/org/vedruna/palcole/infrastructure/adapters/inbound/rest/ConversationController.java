@@ -10,6 +10,8 @@ import io.swagger.v3.oas.annotations.responses.ApiResponses;
 import io.swagger.v3.oas.annotations.security.SecurityRequirement;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
+import java.util.ArrayList;
+import java.util.List;
 import lombok.AllArgsConstructor;
 import org.springdoc.core.annotations.ParameterObject;
 import org.springframework.data.domain.Page;
@@ -17,6 +19,7 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.CrossOrigin;
 import org.springframework.web.bind.annotation.DeleteMapping;
@@ -25,15 +28,24 @@ import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
+import org.vedruna.palcole.domain.model.ConversationSummary;
+import org.vedruna.palcole.domain.model.Message;
 import org.vedruna.palcole.domain.modelutils.PageableModel;
 import org.vedruna.palcole.domain.ports.inbound.conversations.DeleteConversationUseCase;
 import org.vedruna.palcole.domain.ports.inbound.conversations.NewConversationUseCase;
 import org.vedruna.palcole.domain.ports.inbound.conversations.SelectAllConversationsUseCase;
 import org.vedruna.palcole.domain.ports.inbound.conversations.SelectConversationByIdUseCase;
+import org.vedruna.palcole.domain.ports.inbound.conversations.SelectMyConversationsUseCase;
+import org.vedruna.palcole.domain.ports.inbound.messages.SelectConversationMessagesUseCase;
 import org.vedruna.palcole.infrastructure.adapters.inbound.converter.ConversationInConverter;
+import org.vedruna.palcole.infrastructure.adapters.inbound.converter.MessageInConverter;
 import org.vedruna.palcole.infrastructure.adapters.inbound.dto.conversations.ConversationDTO;
+import org.vedruna.palcole.infrastructure.adapters.inbound.dto.conversations.ConversationSummaryDTO;
 import org.vedruna.palcole.infrastructure.adapters.inbound.dto.conversations.InsertConversationDTO;
+import org.vedruna.palcole.infrastructure.adapters.inbound.dto.messages.MessageDTO;
+import org.vedruna.palcole.persistance.model.UserEntity;
 
 /**
  * Controlador REST para la gestión de conversaciones entre usuarios sobre artículos académicos.
@@ -57,7 +69,10 @@ public class ConversationController {
   private final DeleteConversationUseCase deleteConversationUseCase;
   private final SelectAllConversationsUseCase selectAllConversationsUseCase;
   private final SelectConversationByIdUseCase selectConversationByIdUseCase;
+  private final SelectMyConversationsUseCase selectMyConversationsUseCase;
+  private final SelectConversationMessagesUseCase selectConversationMessagesUseCase;
   private final ConversationInConverter conversationInConverter;
+  private final MessageInConverter messageInConverter;
 
   /**
    * Lista de forma paginada todas las conversaciones registradas (solo administradores).
@@ -182,6 +197,75 @@ public class ConversationController {
             conversationInConverter.toDto(
                 newConversationUseCase.newConversation(
                     conversationInConverter.toDomainInsert(insertConversationDTO))));
+  }
+
+  /**
+   * Lista las conversaciones del usuario autenticado para la bandeja de entrada.
+   *
+   * @param currentUser usuario autenticado, resuelto desde el JWT
+   * @return respuesta 200 con los resúmenes de sus conversaciones
+   */
+  @Operation(
+      summary = "Listar mis conversaciones",
+      description =
+          "Devuelve las conversaciones en las que participa el usuario autenticado, con el interlocutor, el artículo y el último mensaje.")
+  @ApiResponses(
+      value = {
+        @ApiResponse(
+            responseCode = "200",
+            description = "Conversaciones recuperadas correctamente"),
+        @ApiResponse(responseCode = "401", description = "No autenticado", content = @Content)
+      })
+  @GetMapping("/mine")
+  public ResponseEntity<List<ConversationSummaryDTO>> getMyConversations(
+      @Parameter(hidden = true) @AuthenticationPrincipal UserEntity currentUser) {
+    List<ConversationSummaryDTO> summaries = new ArrayList<>();
+
+    for (ConversationSummary summary :
+        selectMyConversationsUseCase.selectMyConversations(currentUser.getUserId())) {
+      summaries.add(conversationInConverter.toSummaryDto(summary));
+    }
+
+    return ResponseEntity.ok(summaries);
+  }
+
+  /**
+   * Recupera los mensajes de una conversación.
+   *
+   * @param conversationId identificador de la conversación
+   * @param afterMessageId último mensaje que ya tiene el cliente; si se omite se devuelve todo
+   * @return respuesta 200 con los mensajes en orden ascendente
+   */
+  @Operation(
+      summary = "Listar los mensajes de una conversación",
+      description =
+          "Devuelve los mensajes de la conversación en orden ascendente. Con afterMessageId solo devuelve los mensajes posteriores, lo que permite actualizar el chat sin descargar todo el historial.")
+  @ApiResponses(
+      value = {
+        @ApiResponse(responseCode = "200", description = "Mensajes recuperados correctamente"),
+        @ApiResponse(responseCode = "401", description = "No autenticado", content = @Content),
+        @ApiResponse(
+            responseCode = "403",
+            description = "El usuario no participa en la conversación",
+            content = @Content)
+      })
+  @PreAuthorize(
+      "hasRole('ADMIN') or @ownershipGuard.isConversationParticipant(#conversationId, principal.userId)")
+  @GetMapping("/{conversationId}/messages")
+  public ResponseEntity<List<MessageDTO>> getConversationMessages(
+      @Parameter(description = "ID único de la conversación", example = "1") @PathVariable
+          Integer conversationId,
+      @Parameter(description = "Último mensaje que ya tiene el cliente", example = "10")
+          @RequestParam(required = false)
+          Integer afterMessageId) {
+    List<MessageDTO> messages = new ArrayList<>();
+
+    for (Message message :
+        selectConversationMessagesUseCase.selectMessages(conversationId, afterMessageId)) {
+      messages.add(messageInConverter.toDto(message));
+    }
+
+    return ResponseEntity.ok(messages);
   }
 
   /**

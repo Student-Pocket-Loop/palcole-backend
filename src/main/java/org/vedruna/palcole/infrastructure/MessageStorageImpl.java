@@ -1,6 +1,8 @@
 package org.vedruna.palcole.infrastructure;
 
 import java.time.LocalDateTime;
+import java.util.ArrayList;
+import java.util.List;
 import lombok.AllArgsConstructor;
 import org.springframework.cache.annotation.CacheEvict;
 import org.springframework.cache.annotation.Cacheable;
@@ -62,6 +64,35 @@ public class MessageStorageImpl implements MessageStorage {
     Pageable pageable = messageOutConverter.toPageable(pageableModel);
     Page<MessageEntity> messagePage = messageRepository.findAll(pageable);
     return messageOutConverter.toMessagePageModel(messagePage);
+  }
+
+  /**
+   * Obtiene los mensajes de una conversación, con soporte para traer solo los nuevos.
+   *
+   * <p>No se cachea porque el cliente consulta este método periódicamente y necesita ver los
+   * mensajes recién enviados.
+   *
+   * @param conversationId identificador de la conversación
+   * @param afterMessageId último mensaje que ya tiene el cliente, o {@code null} para pedir todo
+   * @return mensajes en orden ascendente
+   */
+  @Override
+  public List<Message> selectMessagesByConversation(
+      Integer conversationId, Integer afterMessageId) {
+    List<MessageEntity> messages =
+        afterMessageId == null || afterMessageId <= 0
+            ? messageRepository.findByConversation_ConversationIdOrderByMessageIdAsc(conversationId)
+            : messageRepository
+                .findByConversation_ConversationIdAndMessageIdGreaterThanOrderByMessageIdAsc(
+                    conversationId, afterMessageId);
+
+    List<Message> domainMessages = new ArrayList<>();
+
+    for (MessageEntity message : messages) {
+      domainMessages.add(messageOutConverter.toDomain(message));
+    }
+
+    return domainMessages;
   }
 
   /**

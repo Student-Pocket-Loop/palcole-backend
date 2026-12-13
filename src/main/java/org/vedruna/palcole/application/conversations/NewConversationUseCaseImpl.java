@@ -1,6 +1,8 @@
 package org.vedruna.palcole.application.conversations;
 
 import java.time.LocalDateTime;
+import java.util.Optional;
+import org.springframework.transaction.annotation.Transactional;
 import org.vedruna.palcole.domain.model.Conversation;
 import org.vedruna.palcole.domain.ports.inbound.conversations.NewConversationUseCase;
 import org.vedruna.palcole.domain.ports.outbound.ConversationStorage;
@@ -29,14 +31,25 @@ public class NewConversationUseCaseImpl implements NewConversationUseCase {
   /**
    * {@inheritDoc}
    *
-   * <p>Establece la fecha de inicio al instante actual (ignorando el valor recibido) y delega en
-   * {@link ConversationStorage#insertConversation(Conversation)}.
+   * <p>Si ya existe una conversación de ese comprador sobre el mismo artículo la devuelve sin crear
+   * otra, de forma que pulsar varias veces el botón de contacto sea idempotente. En caso contrario
+   * fija la fecha de inicio al instante actual y delega en {@link
+   * ConversationStorage#insertConversation(Conversation)}.
    *
    * @param newConversation datos de la conversación a crear
-   * @return la conversación persistida, con la fecha de inicio asignada
+   * @return la conversación existente o la recién creada
    */
   @Override
+  @Transactional
   public Conversation newConversation(Conversation newConversation) {
+    Optional<Conversation> existing =
+        conversationStorage.findConversationByItemAndBuyer(
+            newConversation.getItemId(), newConversation.getBuyerId());
+
+    if (existing.isPresent()) {
+      return existing.get();
+    }
+
     newConversation.setStartedAt(LocalDateTime.now());
     return conversationStorage.insertConversation(newConversation);
   }

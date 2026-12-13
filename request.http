@@ -496,6 +496,88 @@ DELETE {{baseUrl}}/conversations/1
 Authorization: Bearer {{loginAdmin.response.body.$.access_token}}
 
 # =====================================================================
+#  CHAT - BANDEJA DE ENTRADA E HISTORIAL
+#  Ejecuta LOGIN ADMIN y LOGIN USER MANUEL. Luego sigue este bloque en orden.
+#  Usa los IDs de usuario y categoría de los datos de ejemplo.
+# =====================================================================
+
+### CHAT - CREAR ARTÍCULO DE PRUEBA (Joaquín, vendedor)
+# @name createChatItem
+POST {{baseUrl}}/academic-items/
+Content-Type: application/json
+Authorization: Bearer {{loginAdmin.response.body.$.access_token}}
+
+{
+    "studentId": 1,
+    "categoryId": 1,
+    "title": "Libro de prueba para el chat",
+    "description": "Artículo temporal para probar la bandeja y el historial de mensajes.",
+    "price": 5.00,
+    "itemCondition": "COMO_NUEVO",
+    "listingType": "VENTA"
+}
+
+### CHAT - ABRIR CONVERSACIÓN (Manuel, comprador)
+# @name openChatConversation
+# Repite este POST y comprueba que devuelve el mismo conversationId.
+POST {{baseUrl}}/conversations/
+Content-Type: application/json
+Authorization: Bearer {{loginUser.response.body.$.access_token}}
+
+{
+    "itemId": {{createChatItem.response.body.$.itemId}},
+    "buyerId": 2
+}
+
+### CHAT - VER MI BANDEJA (Manuel, rol COMPRA)
+# Busca la conversación recién creada. Antes de escribir, lastMessage es null.
+GET {{baseUrl}}/conversations/mine
+Authorization: Bearer {{loginUser.response.body.$.access_token}}
+
+### CHAT - ENVIAR PRIMER MENSAJE (Manuel)
+# @name sendFirstChatMessage
+POST {{baseUrl}}/messages/
+Content-Type: application/json
+Authorization: Bearer {{loginUser.response.body.$.access_token}}
+
+{
+    "conversationId": {{openChatConversation.response.body.$.conversationId}},
+    "senderId": 2,
+    "content": "Hola, ¿sigue disponible el libro?"
+}
+
+### CHAT - RESPONDER (Joaquín)
+POST {{baseUrl}}/messages/
+Content-Type: application/json
+Authorization: Bearer {{loginAdmin.response.body.$.access_token}}
+
+{
+    "conversationId": {{openChatConversation.response.body.$.conversationId}},
+    "senderId": 1,
+    "content": "Sí, podemos quedar en el centro."
+}
+
+### CHAT - VER MI BANDEJA (Joaquín, rol VENTA)
+# El resumen incluye al comprador, el artículo y la última respuesta.
+GET {{baseUrl}}/conversations/mine
+Authorization: Bearer {{loginAdmin.response.body.$.access_token}}
+
+### CHAT - VER HISTORIAL COMPLETO
+# Devuelve ambos mensajes en orden ascendente de ID.
+GET {{baseUrl}}/conversations/{{openChatConversation.response.body.$.conversationId}}/messages
+Authorization: Bearer {{loginUser.response.body.$.access_token}}
+
+### CHAT - VER SOLO MENSAJES NUEVOS
+# Usa el ID del primer mensaje como cursor. Debe devolver solo la respuesta.
+GET {{baseUrl}}/conversations/{{openChatConversation.response.body.$.conversationId}}/messages?afterMessageId={{sendFirstChatMessage.response.body.$.messageId}}
+Authorization: Bearer {{loginUser.response.body.$.access_token}}
+
+### CHAT - ELIMINAR ARTÍCULO DE PRUEBA
+# Ejecuta al terminar. El borrado en cascada elimina también el chat y sus mensajes.
+DELETE {{baseUrl}}/academic-items/{{createChatItem.response.body.$.itemId}}
+Authorization: Bearer {{loginAdmin.response.body.$.access_token}}
+
+# =====================================================================
 #  MESSAGES (GET ALL: ADMIN)
 # =====================================================================
 

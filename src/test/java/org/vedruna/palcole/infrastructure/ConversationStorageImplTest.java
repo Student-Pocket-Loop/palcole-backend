@@ -2,8 +2,10 @@ package org.vedruna.palcole.infrastructure;
 
 import static org.junit.jupiter.api.Assertions.assertAll;
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.doNothing;
 import static org.mockito.Mockito.never;
@@ -28,13 +30,17 @@ import org.vedruna.palcole.domain.exception.academicItems.AcademicItemNotFoundEx
 import org.vedruna.palcole.domain.exception.conversations.ConversationNotFoundException;
 import org.vedruna.palcole.domain.exception.users.UserNotFoundException;
 import org.vedruna.palcole.domain.model.Conversation;
+import org.vedruna.palcole.domain.model.ConversationSummary;
 import org.vedruna.palcole.domain.modelutils.PageModel;
 import org.vedruna.palcole.domain.modelutils.PageableModel;
 import org.vedruna.palcole.infrastructure.adapters.outbound.converter.ConversationOutConverter;
+import org.vedruna.palcole.infrastructure.adapters.outbound.converter.ConversationSummaryOutConverter;
 import org.vedruna.palcole.infrastructure.adapters.outbound.storage.entity.AcademicItemEntity;
 import org.vedruna.palcole.infrastructure.adapters.outbound.storage.entity.ConversationEntity;
+import org.vedruna.palcole.infrastructure.adapters.outbound.storage.entity.MessageEntity;
 import org.vedruna.palcole.infrastructure.adapters.outbound.storage.repository.AcademicItemRepository;
 import org.vedruna.palcole.infrastructure.adapters.outbound.storage.repository.ConversationRepository;
+import org.vedruna.palcole.infrastructure.adapters.outbound.storage.repository.MessageRepository;
 import org.vedruna.palcole.persistance.model.UserEntity;
 import org.vedruna.palcole.persistance.repository.UserRepository;
 
@@ -55,6 +61,10 @@ class ConversationStorageImplTest {
   @Mock private AcademicItemRepository academicItemRepository;
 
   @Mock private UserRepository userRepository;
+
+  @Mock private MessageRepository messageRepository;
+
+  @Mock private ConversationSummaryOutConverter summaryConverter;
 
   @InjectMocks private ConversationStorageImpl conversationStorageImpl;
 
@@ -92,6 +102,34 @@ class ConversationStorageImplTest {
     buyerRef.setUserId(2);
     o.setBuyer(buyerRef);
     o.setStartedAt(LocalDateTime.of(2026, 9, 1, 10, 0));
+    return o;
+  }
+
+  /**
+   * Crea un resumen de conversación de dominio para pruebas.
+   *
+   * @param conversationId identificador de la conversación
+   * @param activityAt fecha de actividad del resumen
+   * @return resumen configurado
+   */
+  private ConversationSummary crearSummary(Integer conversationId, LocalDateTime activityAt) {
+    ConversationSummary o = new ConversationSummary();
+    o.setConversationId(conversationId);
+    o.setStartedAt(activityAt);
+    return o;
+  }
+
+  /**
+   * Crea una entidad de mensaje con la fecha de envío indicada.
+   *
+   * @param messageId identificador del mensaje
+   * @param sentAt fecha de envío
+   * @return entidad de mensaje configurada
+   */
+  private MessageEntity crearMessageEntity(Integer messageId, LocalDateTime sentAt) {
+    MessageEntity o = new MessageEntity();
+    o.setMessageId(messageId);
+    o.setSentAt(sentAt);
     return o;
   }
 
@@ -425,5 +463,270 @@ class ConversationStorageImplTest {
 
     assertEquals("No se encuentra la conversación con id: 99", ex.getMessage());
     verify(conversationRepository, never()).deleteById(any());
+  }
+
+  /**
+   * Comprueba que {@code findConversationByItemAndBuyer} devuelve la conversación existente.
+   *
+   * <p>Entrada: artículo 10 y comprador 2 existentes, con una conversación ya abierta. Resultado
+   * esperado: {@code Optional} con la conversación de dominio.
+   */
+  @Test
+  @DisplayName("Test storage findConversationByItemAndBuyer Ok")
+  void findConversationByItemAndBuyerOkTest() {
+
+    // INPUT
+    Integer itemIdInput = 10;
+    Integer buyerIdInput = 2;
+
+    // ESPERADO
+    Conversation conversationEsperado = crearConversation(1, 10);
+
+    // MOCKS
+    AcademicItemEntity itemMock = new AcademicItemEntity();
+    itemMock.setItemId(10);
+    UserEntity buyerMock = new UserEntity();
+    buyerMock.setUserId(2);
+    ConversationEntity conversationEntityMock = crearConversationEntity(1, 10);
+
+    when(academicItemRepository.findById(itemIdInput)).thenReturn(Optional.of(itemMock));
+    when(userRepository.findById(buyerIdInput)).thenReturn(Optional.of(buyerMock));
+    when(conversationRepository.findByItemAndBuyer(itemMock, buyerMock))
+        .thenReturn(Optional.of(conversationEntityMock));
+    when(conversationOutConverter.toDomain(conversationEntityMock))
+        .thenReturn(conversationEsperado);
+
+    // EJECUCIÓN
+    Optional<Conversation> res =
+        conversationStorageImpl.findConversationByItemAndBuyer(itemIdInput, buyerIdInput);
+
+    // VALIDACIONES
+    assertAll(
+        () -> {
+          assertTrue(res.isPresent());
+          assertEquals(conversationEsperado, res.get());
+        });
+    verify(conversationOutConverter).toDomain(conversationEntityMock);
+  }
+
+  /** Comprueba que la búsqueda devuelve vacío cuando todavía no hay conversación. */
+  @Test
+  @DisplayName("Test storage findConversationByItemAndBuyer vacío")
+  void findConversationByItemAndBuyerEmptyTest() {
+
+    // MOCKS
+    AcademicItemEntity itemMock = new AcademicItemEntity();
+    itemMock.setItemId(10);
+    UserEntity buyerMock = new UserEntity();
+    buyerMock.setUserId(2);
+
+    when(academicItemRepository.findById(10)).thenReturn(Optional.of(itemMock));
+    when(userRepository.findById(2)).thenReturn(Optional.of(buyerMock));
+    when(conversationRepository.findByItemAndBuyer(itemMock, buyerMock))
+        .thenReturn(Optional.empty());
+
+    // EJECUCIÓN
+    Optional<Conversation> res = conversationStorageImpl.findConversationByItemAndBuyer(10, 2);
+
+    // VALIDACIONES
+    assertFalse(res.isPresent());
+    verify(conversationOutConverter, never()).toDomain(any(ConversationEntity.class));
+  }
+
+  /** Comprueba que la búsqueda falla si el artículo no existe. */
+  @Test
+  @DisplayName("Test storage findConversationByItemAndBuyer Ko (item inexistente)")
+  void findConversationByItemAndBuyerItemNotFoundTest() {
+
+    // MOCKS
+    when(academicItemRepository.findById(10)).thenReturn(Optional.empty());
+
+    // EJECUCIÓN Y VALIDACIONES
+    AcademicItemNotFoundException ex =
+        assertThrows(
+            AcademicItemNotFoundException.class,
+            () -> conversationStorageImpl.findConversationByItemAndBuyer(10, 2));
+
+    assertNotNull(ex.getMessage());
+    verify(userRepository, never()).findById(any());
+    verify(conversationRepository, never()).findByItemAndBuyer(any(), any());
+  }
+
+  /** Comprueba que la búsqueda falla si el comprador no existe. */
+  @Test
+  @DisplayName("Test storage findConversationByItemAndBuyer Ko (buyer inexistente)")
+  void findConversationByItemAndBuyerBuyerNotFoundTest() {
+
+    // MOCKS
+    AcademicItemEntity itemMock = new AcademicItemEntity();
+    itemMock.setItemId(10);
+
+    when(academicItemRepository.findById(10)).thenReturn(Optional.of(itemMock));
+    when(userRepository.findById(2)).thenReturn(Optional.empty());
+
+    // EJECUCIÓN Y VALIDACIONES
+    UserNotFoundException ex =
+        assertThrows(
+            UserNotFoundException.class,
+            () -> conversationStorageImpl.findConversationByItemAndBuyer(10, 2));
+
+    assertNotNull(ex.getMessage());
+    verify(conversationRepository, never()).findByItemAndBuyer(any(), any());
+  }
+
+  /**
+   * Comprueba que {@code selectConversationsByUser} une compras y ventas sin duplicados y ordena
+   * por actividad reciente.
+   *
+   * <p>Entrada: usuario 2 comprador de las conversaciones 1 y 2 y vendedor de las conversaciones 2
+   * y 3. Resultado esperado: tres resúmenes ordenados de más a menos reciente (2, 3, 1).
+   */
+  @Test
+  @DisplayName("Test storage selectConversationsByUser Ok")
+  void selectConversationsByUserOkTest() {
+
+    // INPUT
+    Integer userIdInput = 2;
+
+    // MOCKS
+    UserEntity userMock = new UserEntity();
+    userMock.setUserId(2);
+    ConversationEntity chat1 = crearConversationEntity(1, 10);
+    ConversationEntity chat2 = crearConversationEntity(2, 20);
+    ConversationEntity chat3 = crearConversationEntity(3, 30);
+    MessageEntity last1 = crearMessageEntity(5, LocalDateTime.of(2026, 9, 1, 10, 0));
+    MessageEntity last2 = crearMessageEntity(9, LocalDateTime.of(2026, 9, 1, 12, 0));
+    MessageEntity last3 = crearMessageEntity(13, LocalDateTime.of(2026, 9, 1, 11, 0));
+    ConversationSummary summary1 = crearSummary(1, LocalDateTime.of(2026, 9, 1, 10, 0));
+    ConversationSummary summary2 = crearSummary(2, LocalDateTime.of(2026, 9, 1, 12, 0));
+    ConversationSummary summary3 = crearSummary(3, LocalDateTime.of(2026, 9, 1, 11, 0));
+
+    when(userRepository.findById(userIdInput)).thenReturn(Optional.of(userMock));
+    when(conversationRepository.findByBuyer(userMock)).thenReturn(List.of(chat1, chat2));
+    when(conversationRepository.findByItemStudent(userMock)).thenReturn(List.of(chat2, chat3));
+    when(messageRepository.findTopByConversation_ConversationIdOrderByMessageIdDesc(1))
+        .thenReturn(Optional.of(last1));
+    when(messageRepository.findTopByConversation_ConversationIdOrderByMessageIdDesc(2))
+        .thenReturn(Optional.of(last2));
+    when(messageRepository.findTopByConversation_ConversationIdOrderByMessageIdDesc(3))
+        .thenReturn(Optional.of(last3));
+    when(summaryConverter.toSummary(chat1, last1, userIdInput)).thenReturn(summary1);
+    when(summaryConverter.toSummary(chat2, last2, userIdInput)).thenReturn(summary2);
+    when(summaryConverter.toSummary(chat3, last3, userIdInput)).thenReturn(summary3);
+
+    // EJECUCIÓN
+    List<ConversationSummary> res = conversationStorageImpl.selectConversationsByUser(userIdInput);
+
+    // VALIDACIONES
+    assertAll(
+        () -> {
+          assertEquals(3, res.size());
+          assertEquals(List.of(summary2, summary3, summary1), res);
+        });
+  }
+
+  /** Comprueba que las conversaciones sin mensajes usan su fecha de inicio para ordenarse. */
+  @Test
+  @DisplayName("Test storage selectConversationsByUser sin mensajes")
+  void selectConversationsByUserWithoutMessagesTest() {
+
+    // INPUT
+    Integer userIdInput = 2;
+
+    // MOCKS
+    UserEntity userMock = new UserEntity();
+    userMock.setUserId(2);
+    ConversationEntity chat1 = crearConversationEntity(1, 10);
+    ConversationEntity chat2 = crearConversationEntity(2, 20);
+    ConversationSummary summary1 = crearSummary(1, LocalDateTime.of(2026, 9, 1, 10, 0));
+    ConversationSummary summary2 = crearSummary(2, LocalDateTime.of(2026, 9, 1, 12, 0));
+
+    when(userRepository.findById(userIdInput)).thenReturn(Optional.of(userMock));
+    when(conversationRepository.findByBuyer(userMock)).thenReturn(List.of(chat1, chat2));
+    when(conversationRepository.findByItemStudent(userMock)).thenReturn(List.of());
+    when(messageRepository.findTopByConversation_ConversationIdOrderByMessageIdDesc(1))
+        .thenReturn(Optional.empty());
+    when(messageRepository.findTopByConversation_ConversationIdOrderByMessageIdDesc(2))
+        .thenReturn(Optional.empty());
+    when(summaryConverter.toSummary(chat1, null, userIdInput)).thenReturn(summary1);
+    when(summaryConverter.toSummary(chat2, null, userIdInput)).thenReturn(summary2);
+
+    // EJECUCIÓN
+    List<ConversationSummary> res = conversationStorageImpl.selectConversationsByUser(userIdInput);
+
+    // VALIDACIONES
+    assertEquals(List.of(summary2, summary1), res);
+  }
+
+  /** Comprueba que las conversaciones sin actividad quedan al final del listado. */
+  @Test
+  @DisplayName("Test storage selectConversationsByUser actividad nula")
+  void selectConversationsByUserNullActivityTest() {
+
+    // INPUT
+    Integer userIdInput = 2;
+
+    // MOCKS
+    UserEntity userMock = new UserEntity();
+    userMock.setUserId(2);
+    ConversationEntity chat1 = crearConversationEntity(1, 10);
+    ConversationEntity chat2 = crearConversationEntity(2, 20);
+    ConversationSummary summary1 = crearSummary(1, LocalDateTime.of(2026, 9, 1, 10, 0));
+    ConversationSummary summary2 = crearSummary(2, null);
+
+    when(userRepository.findById(userIdInput)).thenReturn(Optional.of(userMock));
+    when(conversationRepository.findByBuyer(userMock)).thenReturn(List.of(chat1, chat2));
+    when(conversationRepository.findByItemStudent(userMock)).thenReturn(List.of());
+    when(summaryConverter.toSummary(chat1, null, userIdInput)).thenReturn(summary1);
+    when(summaryConverter.toSummary(chat2, null, userIdInput)).thenReturn(summary2);
+
+    // EJECUCIÓN
+    List<ConversationSummary> res = conversationStorageImpl.selectConversationsByUser(userIdInput);
+
+    // VALIDACIONES
+    assertEquals(List.of(summary1, summary2), res);
+  }
+
+  /** Comprueba que un usuario sin conversaciones devuelve una lista vacía. */
+  @Test
+  @DisplayName("Test storage selectConversationsByUser vacío")
+  void selectConversationsByUserEmptyTest() {
+
+    // INPUT
+    Integer userIdInput = 2;
+
+    // MOCKS
+    UserEntity userMock = new UserEntity();
+    userMock.setUserId(2);
+
+    when(userRepository.findById(userIdInput)).thenReturn(Optional.of(userMock));
+    when(conversationRepository.findByBuyer(userMock)).thenReturn(List.of());
+    when(conversationRepository.findByItemStudent(userMock)).thenReturn(List.of());
+
+    // EJECUCIÓN
+    List<ConversationSummary> res = conversationStorageImpl.selectConversationsByUser(userIdInput);
+
+    // VALIDACIONES
+    assertTrue(res.isEmpty());
+    verify(messageRepository, never())
+        .findTopByConversation_ConversationIdOrderByMessageIdDesc(any());
+  }
+
+  /** Comprueba que el listado falla si el usuario no existe. */
+  @Test
+  @DisplayName("Test storage selectConversationsByUser Ko (usuario inexistente)")
+  void selectConversationsByUserUserNotFoundTest() {
+
+    // MOCKS
+    when(userRepository.findById(99)).thenReturn(Optional.empty());
+
+    // EJECUCIÓN Y VALIDACIONES
+    UserNotFoundException ex =
+        assertThrows(
+            UserNotFoundException.class,
+            () -> conversationStorageImpl.selectConversationsByUser(99));
+
+    assertNotNull(ex.getMessage());
+    verify(conversationRepository, never()).findByBuyer(any());
   }
 }

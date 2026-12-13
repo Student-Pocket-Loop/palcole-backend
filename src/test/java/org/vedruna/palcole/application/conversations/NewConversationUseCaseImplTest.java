@@ -3,11 +3,15 @@ package org.vedruna.palcole.application.conversations;
 import static org.junit.jupiter.api.Assertions.assertAll;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
 import java.time.LocalDateTime;
+import java.util.Optional;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -68,6 +72,7 @@ class NewConversationUseCaseImplTest {
     // MOCKS
     Conversation conversationCreadoMock = crearConversation(3, 10);
 
+    when(conversationStorage.findConversationByItemAndBuyer(10, 2)).thenReturn(Optional.empty());
     when(conversationStorage.insertConversation(newConversationInput))
         .thenReturn(conversationCreadoMock);
 
@@ -82,6 +87,27 @@ class NewConversationUseCaseImplTest {
           assertNotNull(res.getStartedAt());
         });
     verify(conversationStorage).insertConversation(newConversationInput);
+  }
+
+  /** Comprueba que volver a contactar por el mismo artículo reutiliza la conversación. */
+  @Test
+  @DisplayName("Test caso de uso newConversation reutiliza la conversación existente")
+  void newConversationExistingTest() {
+    // INPUT
+    Conversation newConversationInput = crearConversation(null, 10);
+
+    // MOCKS
+    Conversation conversationExistente = crearConversation(3, 10);
+    when(conversationStorage.findConversationByItemAndBuyer(10, 2))
+        .thenReturn(Optional.of(conversationExistente));
+
+    // EJECUCIÓN
+    Conversation res = newConversationUseCaseImpl.newConversation(newConversationInput);
+
+    // VALIDACIONES
+    assertSame(conversationExistente, res);
+    assertEquals(LocalDateTime.of(2026, 9, 1, 10, 0), res.getStartedAt());
+    verify(conversationStorage, never()).insertConversation(any());
   }
 
   /**
