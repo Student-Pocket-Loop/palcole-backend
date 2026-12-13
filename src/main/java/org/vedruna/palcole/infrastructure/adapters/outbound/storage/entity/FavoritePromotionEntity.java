@@ -18,10 +18,12 @@ import org.vedruna.palcole.infrastructure.adapters.outbound.storage.FavoriteProm
 @IdClass(FavoritePromotionId.class)
 public class FavoritePromotionEntity {
 
+  /** Identificador de la cuenta vinculada al recurso. */
   @Id
   @Column(name = "user_id")
   Integer userId;
 
+  /** Identificador de la promoción asociada. */
   @Id
   @Column(name = "promotion_id")
   Integer promotionId;

@@ -33,6 +33,7 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestPart;
 import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.multipart.MultipartFile;
+import org.vedruna.palcole.domain.exception.academicItemImages.InvalidAcademicItemImageException;
 import org.vedruna.palcole.domain.model.AcademicItemImageUpload;
 import org.vedruna.palcole.domain.modelutils.AcademicItemSearchCriteria;
 import org.vedruna.palcole.domain.modelutils.PageableModel;
@@ -68,14 +69,23 @@ import org.vedruna.palcole.persistance.model.UserEntity;
 @RequestMapping("/api/v1/academic-items")
 public class AcademicItemController {
 
+  /** Caso de uso que crea artículos académicos. */
   private final NewAcademicItemUseCase newAcademicItemUseCase;
+  /** Caso de uso que crea un artículo y adjunta sus imágenes. */
   private final NewAcademicItemWithImagesUseCase newAcademicItemWithImagesUseCase;
+  /** Caso de uso que borra un artículo y limpia sus imágenes. */
   private final DeleteAcademicItemWithImagesUseCase deleteAcademicItemWithImagesUseCase;
+  /** Caso de uso que lista artículos académicos. */
   private final SelectAllAcademicItemsUseCase selectAllAcademicItemsUseCase;
+  /** Caso de uso que lista el catálogo disponible para el usuario. */
   private final SelectAvailableAcademicItemsUseCase selectAvailableAcademicItemsUseCase;
+  /** Caso de uso que consulta artículos académicos por identificador. */
   private final SelectAcademicItemByIdUseCase selectAcademicItemByIdUseCase;
+  /** Caso de uso que actualiza artículos académicos. */
   private final UpdateAcademicItemUseCase updateAcademicItemUseCase;
+  /** Conversor entre los modelos de dominio y los DTO de artículos académicos. */
   private final AcademicItemInConverter academicItemInConverter;
+  /** Conversor de archivos multipart al modelo de carga de imágenes. */
   private final AcademicItemImageUploadConverter academicItemImageUploadConverter;
 
   /**
@@ -308,7 +318,7 @@ public class AcademicItemController {
       @RequestPart("item") @Valid InsertAcademicItemDTO insertAcademicItemDTO,
       @RequestPart(value = "images", required = false) List<MultipartFile> images) {
     if (images != null && images.size() > 5) {
-      throw new IllegalArgumentException("Un artículo puede tener como máximo 5 imágenes");
+      throw new InvalidAcademicItemImageException("Un artículo puede tener como máximo 5 imágenes");
     }
     List<AcademicItemImageUpload> imageUploads =
         images == null

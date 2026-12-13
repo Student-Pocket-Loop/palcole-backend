@@ -43,7 +43,7 @@ POST {{baseUrl}}/auth/login
 Content-Type: application/json
 
 {
-    "username": "lucia2",
+    "username": "lucia",
     "password": "Abcd1234"
 }
 
@@ -433,16 +433,79 @@ Authorization: Bearer {{loginAdmin.response.body.$.access_token}}
 GET {{baseUrl}}/academic-items/{{createImageCrudItem.response.body.$.itemId}}
 Authorization: Bearer {{loginAdmin.response.body.$.access_token}}
 
-### ACADEMIC ITEMS (cualquier usuario autenticado) - DELETE
-DELETE {{baseUrl}}/academic-items/1
+### BORRAR EL ARTÍCULO CREADO PARA LA PRUEBA DE IMÁGENES
+DELETE {{baseUrl}}/academic-items/{{createImageCrudItem.response.body.$.itemId}}
 Authorization: Bearer {{loginAdmin.response.body.$.access_token}}
+
+### LISTAR VALORACIONES (ADMIN)
+GET {{baseUrl}}/reviews/?page=0&size=10
+Authorization: Bearer {{loginAdmin.response.body.$.access_token}}
+
+### CONSULTAR VALORACIÓN POR ID (ADMIN)
+GET {{baseUrl}}/reviews/1
+Authorization: Bearer {{loginAdmin.response.body.$.access_token}}
+
+### EDITAR VALORACIÓN (ADMIN o autor)
+PUT {{baseUrl}}/reviews/1
+Authorization: Bearer {{loginAdmin.response.body.$.access_token}}
+Content-Type: application/json
+
+{
+    "rating": 4,
+    "comment": "El artículo estaba en buen estado y la entrega fue puntual."
+}
 
 ### PUBLIC REVIEWS - GET REVIEWS FOR USER (no authentication)
 GET {{baseUrl}}/reviews/users/2
 
+### CREAR VALORACIÓN DE LA COMPRA COMPLETADA (ejecutar tras COMPLETAR COMPRA)
+# @name createDemoReview
+POST {{baseUrl}}/reviews/
+Authorization: Bearer {{loginLucia.response.body.$.access_token}}
+Content-Type: application/json
+
+{
+    "transactionId": {{reserveItem.response.body.$.transactionId}},
+    "rating": 5,
+    "comment": "El artículo estaba en buen estado y la entrega fue puntual."
+}
+
+### BORRAR VALORACIÓN DE PRUEBA (ADMIN)
+DELETE {{baseUrl}}/reviews/{{createDemoReview.response.body.$.reviewId}}
+Authorization: Bearer {{loginAdmin.response.body.$.access_token}}
+
 # =====================================================================
 #  MARKETPLACE TRANSACTIONS
 # =====================================================================
+
+### LISTAR TRANSACCIONES (ADMIN)
+GET {{baseUrl}}/marketplace-transactions/?page=0&size=10
+Authorization: Bearer {{loginAdmin.response.body.$.access_token}}
+
+### CREAR RESERVA ADMINISTRATIVA DEL ARTÍCULO 4 PARA MANUEL
+# @name createAdminReservation
+POST {{baseUrl}}/marketplace-transactions/
+Authorization: Bearer {{loginAdmin.response.body.$.access_token}}
+Content-Type: application/json
+
+{
+    "itemId": 4,
+    "buyerId": 2
+}
+
+### EDITAR RESERVA ADMINISTRATIVA PARA EL ARTÍCULO 3 Y LUCÍA
+PUT {{baseUrl}}/marketplace-transactions/{{createAdminReservation.response.body.$.transactionId}}
+Authorization: Bearer {{loginAdmin.response.body.$.access_token}}
+Content-Type: application/json
+
+{
+    "itemId": 3,
+    "buyerId": 3
+}
+
+### CANCELAR LA RESERVA ADMINISTRATIVA DE PRUEBA
+DELETE {{baseUrl}}/marketplace-transactions/{{createAdminReservation.response.body.$.transactionId}}
+Authorization: Bearer {{loginAdmin.response.body.$.access_token}}
 
 ### RESERVAR ARTÍCULO 1 (Lucia compra a Manuel)
 # @name reserveItem
@@ -452,6 +515,14 @@ Authorization: Bearer {{loginLucia.response.body.$.access_token}}
 ### VER MIS RESERVAS Y COMPRAS
 GET {{baseUrl}}/marketplace-transactions/mine
 Authorization: Bearer {{loginLucia.response.body.$.access_token}}
+
+### CONSULTAR COMPRAS COMPLETADAS
+GET {{baseUrl}}/marketplace-transactions/me/purchases
+Authorization: Bearer {{loginLucia.response.body.$.access_token}}
+
+### CONSULTAR VENTAS COMPLETADAS
+GET {{baseUrl}}/marketplace-transactions/me/sales
+Authorization: Bearer {{loginUser.response.body.$.access_token}}
 
 ### VER DETALLE DE LA RESERVA
 GET {{baseUrl}}/marketplace-transactions/{{reserveItem.response.body.$.transactionId}}
@@ -465,23 +536,27 @@ Authorization: Bearer {{loginUser.response.body.$.access_token}}
 POST {{baseUrl}}/marketplace-transactions/{{reserveItem.response.body.$.transactionId}}/cancel
 Authorization: Bearer {{loginLucia.response.body.$.access_token}}
 
+### CANCELAR RESERVA DESDE EL PANEL (ADMIN)
+DELETE {{baseUrl}}/marketplace-transactions/{{reserveItem.response.body.$.transactionId}}
+Authorization: Bearer {{loginAdmin.response.body.$.access_token}}
+
 # =====================================================================
-#  CONVERSATIONS (GET ALL y DELETE: ADMIN; sin PUT)
+#  CONVERSATIONS
 # =====================================================================
 
-### CONVERSATIONS (GET ALL y DELETE: ADMIN; sin PUT) - GET ALL
+### CONVERSATIONS - GET ALL
 GET {{baseUrl}}/conversations/
 Authorization: Bearer {{loginAdmin.response.body.$.access_token}}
 
-### CONVERSATIONS (GET ALL y DELETE: ADMIN; sin PUT) - GET ALL (paginado y ordenado)
+### CONVERSATIONS - GET ALL (paginado y ordenado)
 GET {{baseUrl}}/conversations/?page=0&size=5&sort=conversationId,asc
 Authorization: Bearer {{loginAdmin.response.body.$.access_token}}
 
-### CONVERSATIONS (GET ALL y DELETE: ADMIN; sin PUT) - GET BY ID
+### CONVERSATIONS - GET BY ID
 GET {{baseUrl}}/conversations/1
 Authorization: Bearer {{loginAdmin.response.body.$.access_token}}
 
-### CONVERSATIONS (GET ALL y DELETE: ADMIN; sin PUT) - POST
+### CONVERSATIONS - POST
 POST {{baseUrl}}/conversations/
 Content-Type: application/json
 Authorization: Bearer {{loginAdmin.response.body.$.access_token}}
@@ -491,7 +566,28 @@ Authorization: Bearer {{loginAdmin.response.body.$.access_token}}
     "buyerId": 1
 }
 
-### CONVERSATIONS (GET ALL y DELETE: ADMIN; sin PUT) - DELETE
+### CREAR CONVERSACIÓN SIN MENSAJES PARA PROBAR LA EDICIÓN
+# @name createConversationToUpdate
+POST {{baseUrl}}/conversations/
+Authorization: Bearer {{loginAdmin.response.body.$.access_token}}
+Content-Type: application/json
+
+{
+    "itemId": 4,
+    "buyerId": 6
+}
+
+### EDITAR CONVERSACIÓN SIN MENSAJES (ADMIN)
+PUT {{baseUrl}}/conversations/{{createConversationToUpdate.response.body.$.conversationId}}
+Authorization: Bearer {{loginAdmin.response.body.$.access_token}}
+Content-Type: application/json
+
+{
+    "itemId": 4,
+    "buyerId": 5
+}
+
+### CONVERSATIONS - DELETE
 DELETE {{baseUrl}}/conversations/1
 Authorization: Bearer {{loginAdmin.response.body.$.access_token}}
 
@@ -618,22 +714,22 @@ DELETE {{baseUrl}}/messages/4
 Authorization: Bearer {{loginAdmin.response.body.$.access_token}}
 
 # =====================================================================
-#  FAVORITE ITEMS (sin PUT: solo hay clave)
+#  FAVORITE ITEMS
 # =====================================================================
 
-### FAVORITE ITEMS (sin PUT: solo hay clave) - GET ALL
+### FAVORITE ITEMS - GET ALL
 GET {{baseUrl}}/favorite-items/
 Authorization: Bearer {{loginAdmin.response.body.$.access_token}}
 
-### FAVORITE ITEMS (sin PUT: solo hay clave) - GET ALL (paginado y ordenado)
+### FAVORITE ITEMS - GET ALL (paginado y ordenado)
 GET {{baseUrl}}/favorite-items/?page=0&size=5&sort=itemId,asc
 Authorization: Bearer {{loginAdmin.response.body.$.access_token}}
 
-### FAVORITE ITEMS (sin PUT: solo hay clave) - GET BY ID
+### FAVORITE ITEMS - GET BY ID
 GET {{baseUrl}}/favorite-items/3/1
 Authorization: Bearer {{loginAdmin.response.body.$.access_token}}
 
-### FAVORITE ITEMS (sin PUT: solo hay clave) - POST
+### FAVORITE ITEMS - POST
 POST {{baseUrl}}/favorite-items/
 Content-Type: application/json
 Authorization: Bearer {{loginAdmin.response.body.$.access_token}}
@@ -643,10 +739,57 @@ Authorization: Bearer {{loginAdmin.response.body.$.access_token}}
     "itemId": 1
 }
 
-### FAVORITE ITEMS (sin PUT: solo hay clave) - DELETE
+### EDITAR ARTÍCULO FAVORITO (ADMIN o propietario)
+PUT {{baseUrl}}/favorite-items/2/2
+Authorization: Bearer {{loginAdmin.response.body.$.access_token}}
+Content-Type: application/json
+
+{
+    "newItemId": 3
+}
+
+### FAVORITE ITEMS - DELETE
 DELETE {{baseUrl}}/favorite-items/1/1
 Authorization: Bearer {{loginAdmin.response.body.$.access_token}}
 
+### LISTAR PROMOCIONES FAVORITAS (ADMIN)
+GET {{baseUrl}}/favorite-promotions/?page=0&size=10
+Authorization: Bearer {{loginAdmin.response.body.$.access_token}}
+
+### AÑADIR PROMOCIÓN FAVORITA DE PRUEBA (MANUEL)
+POST {{baseUrl}}/favorite-promotions/
+Authorization: Bearer {{loginUser.response.body.$.access_token}}
+Content-Type: application/json
+
+{
+    "userId": 2,
+    "promotionId": 8
+}
+
+### CONSULTAR PROMOCIÓN FAVORITA DE PRUEBA
+GET {{baseUrl}}/favorite-promotions/2/8
+Authorization: Bearer {{loginUser.response.body.$.access_token}}
+
+### EDITAR PROMOCIÓN FAVORITA (ADMIN o propietario)
+PUT {{baseUrl}}/favorite-promotions/2/1
+Authorization: Bearer {{loginAdmin.response.body.$.access_token}}
+Content-Type: application/json
+
+{
+    "newPromotionId": 3
+}
+
+### BORRAR PROMOCIÓN FAVORITA DE PRUEBA
+DELETE {{baseUrl}}/favorite-promotions/2/8
+Authorization: Bearer {{loginUser.response.body.$.access_token}}
+
 ### SWAGGER
-http://localhost:8080/swagger-ui/index.html
+GET http://localhost:8080/swagger-ui/index.html
+
+### HEALTH (ACTUATOR)
+GET http://localhost:8080/actuator/health
+Authorization: Bearer {{loginAdmin.response.body.$.access_token}}
+
+### MÉTRICAS (ACTUATOR)
+GET http://localhost:8080/actuator/metrics
 Authorization: Bearer {{loginAdmin.response.body.$.access_token}}

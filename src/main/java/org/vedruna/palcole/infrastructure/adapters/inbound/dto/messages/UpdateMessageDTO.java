@@ -9,6 +9,7 @@ import lombok.Data;
 @Data
 public class UpdateMessageDTO {
 
+  /** Texto que se envía en el mensaje. */
   @Schema(
       description = "Nuevo contenido del mensaje",
       example = "Hola, ¿podemos quedar mañana en la entrada?",

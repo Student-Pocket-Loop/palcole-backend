@@ -65,6 +65,19 @@ public interface ReviewUseCase {
   List<Review> findReviewsForUser(Integer revieweeId);
 
   /**
+   * Actualiza la puntuación y el comentario de una valoración activa.
+   *
+   * @param reviewId identificador de la valoración que se edita
+   * @param rating nueva puntuación
+   * @param comment nuevo comentario
+   * @param userId identificador de quien solicita la edición
+   * @param administrator indica si quien solicita la edición tiene el rol ADMIN
+   * @return la valoración actualizada
+   */
+  Review updateReview(
+      Integer reviewId, Integer rating, String comment, Integer userId, boolean administrator);
+
+  /**
    * Elimina una valoración.
    *
    * @param reviewId identificador de la valoración que se desea eliminar

@@ -8,12 +8,14 @@ import lombok.Data;
 @Data
 public class RoleDTO {
 
+  /** Identificador del rol de autorización. */
   @Schema(
       description = "Identificador único del rol",
       example = "1",
       accessMode = Schema.AccessMode.READ_ONLY)
   Integer roleId;
 
+  /** Nombre del rol de autorización. */
   @Schema(description = "Nombre identificativo del rol", example = "ROLE_USER")
   String name;
 }

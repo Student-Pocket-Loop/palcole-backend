@@ -34,6 +34,17 @@ public interface MarketplaceTransactionStorage {
   MarketplaceTransaction insertMarketplaceTransaction(Integer itemId, Integer buyerId);
 
   /**
+   * Guarda los nuevos datos de una reserva activa y sincroniza los artículos afectados.
+   *
+   * @param transactionId identificador de la reserva
+   * @param itemId identificador del artículo que quedará reservado
+   * @param buyerId identificador del comprador
+   * @return la reserva actualizada
+   */
+  MarketplaceTransaction updateMarketplaceTransaction(
+      Integer transactionId, Integer itemId, Integer buyerId);
+
+  /**
    * Elimina una transacción del marketplace por su identificador.
    *
    * @param transactionId identificador de la transacción a eliminar.

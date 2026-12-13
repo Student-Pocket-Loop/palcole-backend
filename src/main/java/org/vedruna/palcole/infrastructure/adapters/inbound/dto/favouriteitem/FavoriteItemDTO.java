@@ -9,9 +9,11 @@ import lombok.Data;
 @Data
 public class FavoriteItemDTO {
 
+  /** Identificador de la cuenta vinculada al recurso. */
   @Schema(description = "Identificador único del usuario", example = "1")
   Integer userId;
 
+  /** Identificador del artículo asociado. */
   @Schema(description = "Identificador único del artículo académico favorito", example = "10")
   Integer itemId;
 }

@@ -23,6 +23,7 @@ import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
@@ -31,9 +32,11 @@ import org.vedruna.palcole.domain.ports.inbound.favoritePromotions.DeleteFavorit
 import org.vedruna.palcole.domain.ports.inbound.favoritePromotions.NewFavoritePromotionUseCase;
 import org.vedruna.palcole.domain.ports.inbound.favoritePromotions.SelectAllFavoritePromotionsUseCase;
 import org.vedruna.palcole.domain.ports.inbound.favoritePromotions.SelectFavoritePromotionByIdUseCase;
+import org.vedruna.palcole.domain.ports.inbound.favoritePromotions.UpdateFavoritePromotionUseCase;
 import org.vedruna.palcole.infrastructure.adapters.inbound.converter.FavoritePromotionInConverter;
 import org.vedruna.palcole.infrastructure.adapters.inbound.dto.favoritePromotions.FavoritePromotionDTO;
 import org.vedruna.palcole.infrastructure.adapters.inbound.dto.favoritePromotions.InsertFavoritePromotionDTO;
+import org.vedruna.palcole.infrastructure.adapters.inbound.dto.favoritePromotions.UpdateFavoritePromotionDTO;
 
 /**
  * Controlador REST para la gestión de promociones marcadas como favoritas por los usuarios.
@@ -53,10 +56,19 @@ import org.vedruna.palcole.infrastructure.adapters.inbound.dto.favoritePromotion
 @RequestMapping("/api/v1/favorite-promotions")
 public class FavoritePromotionController {
 
+  /** Caso de uso que crea promociones favoritas. */
   private final NewFavoritePromotionUseCase newFavoritePromotionUseCase;
+  /** Caso de uso que elimina promociones favoritas. */
   private final DeleteFavoritePromotionUseCase deleteFavoritePromotionUseCase;
+  /** Caso de uso que lista promociones favoritas. */
   private final SelectAllFavoritePromotionsUseCase selectAllFavoritePromotionsUseCase;
+  /** Caso de uso que consulta promociones favoritas por identificador. */
   private final SelectFavoritePromotionByIdUseCase selectFavoritePromotionByIdUseCase;
+
+  /** Caso de uso que valida y guarda la edición. */
+  private final UpdateFavoritePromotionUseCase updateFavoritePromotionUseCase;
+
+  /** Conversor entre los modelos de dominio y los DTO de promociones favoritas. */
   private final FavoritePromotionInConverter favoritePromotionInConverter;
 
   /**
@@ -297,5 +309,41 @@ public class FavoritePromotionController {
           Integer promotionId) {
     deleteFavoritePromotionUseCase.deleteFavoritePromotion(userId, promotionId);
     return ResponseEntity.noContent().build();
+  }
+
+  /**
+   * Actualiza una promoción favorita. Disponible para el propietario y para el rol ADMIN.
+   *
+   * @param userId identificador del propietario del favorito
+   * @param promotionId identificador de la promoción actualmente guardada
+   * @param updateDTO datos que se quieren guardar
+   * @return respuesta HTTP 200 con el favorito con la nueva promoción
+   */
+  @Operation(
+      summary = "Actualizar una promoción favorita",
+      description = "Cambia la promoción de un favorito. Disponible para su propietario y ADMIN.")
+  @ApiResponses({
+    @ApiResponse(responseCode = "200", description = "Registro actualizado"),
+    @ApiResponse(responseCode = "400", description = "Datos inválidos", content = @Content),
+    @ApiResponse(responseCode = "403", description = "Permisos insuficientes", content = @Content),
+    @ApiResponse(
+        responseCode = "404",
+        description = "Registro o relación inexistente",
+        content = @Content),
+    @ApiResponse(
+        responseCode = "409",
+        description = "La actualización entra en conflicto con los datos actuales",
+        content = @Content)
+  })
+  @PreAuthorize("hasRole('ADMIN') or #userId == principal.userId")
+  @PutMapping("/{userId}/{promotionId}")
+  public ResponseEntity<FavoritePromotionDTO> updateFavoritePromotion(
+      @PathVariable Integer userId,
+      @PathVariable Integer promotionId,
+      @Valid @RequestBody UpdateFavoritePromotionDTO updateDTO) {
+    return ResponseEntity.ok(
+        favoritePromotionInConverter.toDto(
+            updateFavoritePromotionUseCase.updateFavoritePromotion(
+                userId, promotionId, updateDTO.getNewPromotionId())));
   }
 }

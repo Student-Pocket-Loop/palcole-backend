@@ -6,22 +6,29 @@ import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.eq;
+import static org.mockito.Mockito.doAnswer;
+import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
 import io.jsonwebtoken.JwtException;
-import java.util.NoSuchElementException;
 import java.util.Optional;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
+import org.springframework.cache.concurrent.ConcurrentMapCacheManager;
 import org.springframework.security.authentication.AuthenticationManager;
+import org.springframework.security.authentication.BadCredentialsException;
+import org.springframework.security.authentication.LockedException;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.userdetails.UserDetailsService;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.vedruna.palcole.controller.dto.authdto.AuthResponseDto;
+import org.vedruna.palcole.domain.exception.roles.DefaultRoleNotFoundException;
+import org.vedruna.palcole.domain.exception.users.AuthenticationUserNotFoundException;
 import org.vedruna.palcole.domain.exception.users.TooManyLoginAttemptsException;
 import org.vedruna.palcole.persistance.model.RoleEntity;
 import org.vedruna.palcole.persistance.model.UserEntity;
@@ -91,7 +98,7 @@ class AuthServiceImplTest {
   }
 
   /**
-   * Verifica que se lanza {@link NoSuchElementException} si el usuario no existe en base de datos.
+   * Verifica que se lanza {@link AuthenticationUserNotFoundException} si el usuario no existe en base de datos.
    */
   @Test
   void testLogin_userNotFoundInDb() {
@@ -101,8 +108,8 @@ class AuthServiceImplTest {
 
     when(userRepo.findByUsername("nonexistent")).thenReturn(Optional.empty());
 
-    NoSuchElementException ex =
-        assertThrows(NoSuchElementException.class, () -> authService.login(inputUser));
+    AuthenticationUserNotFoundException ex =
+        assertThrows(AuthenticationUserNotFoundException.class, () -> authService.login(inputUser));
 
     assertEquals("User not found", ex.getMessage());
     verify(authenticationManager)
@@ -141,6 +148,97 @@ class AuthServiceImplTest {
         org.springframework.security.authentication.BadCredentialsException.class,
         () -> authService.login(inputUser));
     verify(loginAttemptService).loginFailed("testuser");
+    verify(userRepo, never()).lockAccountById(any());
+  }
+
+  /**
+   * Comprueba que el tercer fallo bloquea la cuenta, incluso ante un intento posterior con la
+   * contraseña correcta.
+   */
+  @Test
+  void thirdWrongPasswordLocksTheAccountAndRejectsTheCorrectPasswordAfterwards() {
+    UserEntity account = new UserEntity();
+    account.setUserId(12);
+    account.setUsername("testuser");
+    UserEntity credentials = new UserEntity();
+    credentials.setUsername("testuser");
+    credentials.setPassword("wrong");
+    LoginAttemptService attempts =
+        new LoginAttemptService(
+            new ConcurrentMapCacheManager(LoginAttemptService.LOGIN_ATTEMPTS_CACHE));
+    AuthServiceImpl service =
+        new AuthServiceImpl(
+            userRepo,
+            rolRepo,
+            jwtService,
+            passwordEncoder,
+            authenticationManager,
+            userDetailsService,
+            attempts);
+    when(userRepo.findByUsername("testuser")).thenReturn(Optional.of(account));
+    when(authenticationManager.authenticate(
+            eq(new UsernamePasswordAuthenticationToken("testuser", "wrong"))))
+        .thenThrow(new BadCredentialsException("Bad"));
+    doAnswer(
+            invocation -> {
+              account.setIsLocked(true);
+              return null;
+            })
+        .when(userRepo)
+        .lockAccountById(12);
+
+    assertThrows(BadCredentialsException.class, () -> service.login(credentials));
+    assertThrows(BadCredentialsException.class, () -> service.login(credentials));
+    assertTrue(account.isAccountNonLocked());
+
+    assertThrows(LockedException.class, () -> service.login(credentials));
+    verify(userRepo).lockAccountById(12);
+    credentials.setPassword("correct");
+    assertThrows(LockedException.class, () -> service.login(credentials));
+    verify(jwtService, never()).generateAccessToken(any());
+  }
+
+  /** Comprueba que el último administrador solo recibe el límite temporal de intentos. */
+  @Test
+  void lastAvailableAdministratorIsTemporarilyLimited() {
+    UserEntity account = new UserEntity();
+    account.setUserId(1);
+    account.setUsername("admin");
+    RoleEntity adminRole = new RoleEntity();
+    adminRole.setName("ADMIN");
+    account.setUserRol(adminRole);
+    when(authenticationManager.authenticate(any())).thenThrow(new BadCredentialsException("Bad"));
+    when(userRepo.findByUsername("admin")).thenReturn(Optional.of(account));
+    when(loginAttemptService.loginFailed("admin")).thenReturn(3);
+    when(userRepo.countAvailableAdminsExcluding("ADMIN", 1)).thenReturn(0L);
+
+    assertThrows(TooManyLoginAttemptsException.class, () -> authService.login(account));
+    verify(userRepo, never()).lockAccountById(any());
+    verify(loginAttemptService, never()).loginSucceeded(any());
+  }
+
+  /** Comprueba que superar el límite con un nombre desconocido no modifica ninguna cuenta. */
+  @Test
+  void unknownUsernameIsTemporarilyLimited() {
+    UserEntity credentials = new UserEntity();
+    credentials.setUsername("unknown");
+    when(authenticationManager.authenticate(any())).thenThrow(new BadCredentialsException("Bad"));
+    when(loginAttemptService.loginFailed("unknown")).thenReturn(3);
+
+    assertThrows(TooManyLoginAttemptsException.class, () -> authService.login(credentials));
+    verify(userRepo, never()).lockAccountById(any());
+  }
+
+  /** Comprueba que el token de renovación no se puede usar si la cuenta está bloqueada. */
+  @Test
+  void lockedAccountCannotRenewItsToken() {
+    UserEntity account = new UserEntity();
+    account.setIsLocked(true);
+    when(jwtService.getUsernameFromRefreshToken("refresh")).thenReturn("testuser");
+    when(userDetailsService.loadUserByUsername("testuser")).thenReturn(account);
+
+    assertThrows(LockedException.class, () -> authService.refreshToken("refresh"));
+    verify(jwtService, never()).generateAccessToken(any());
   }
 
   /**
@@ -178,7 +276,7 @@ class AuthServiceImplTest {
   }
 
   /**
-   * Verifica que el registro lanza {@link NoSuchElementException} si no existe el rol por defecto.
+   * Verifica que el registro lanza {@link DefaultRoleNotFoundException} si no existe el rol por defecto.
    */
   @Test
   void testRegister_roleNotFound() {
@@ -187,10 +285,10 @@ class AuthServiceImplTest {
 
     when(rolRepo.findByName("USER")).thenReturn(Optional.empty());
 
-    NoSuchElementException ex =
-        assertThrows(NoSuchElementException.class, () -> authService.register(inputUser));
+    DefaultRoleNotFoundException ex =
+        assertThrows(DefaultRoleNotFoundException.class, () -> authService.register(inputUser));
 
-    assertEquals("Rol not found", ex.getMessage());
+    assertTrue(ex.getMessage().contains("USER"));
   }
 
   /** Verifica que la renovación con un refresh token válido genera un nuevo access token. */
@@ -228,7 +326,7 @@ class AuthServiceImplTest {
     IllegalArgumentException ex =
         assertThrows(IllegalArgumentException.class, () -> authService.refreshToken(refreshToken));
 
-    assertTrue(ex.getMessage().contains("Refresh Token inválido: Token is malformed"));
+    assertEquals("Refresh Token inválido.", ex.getMessage());
   }
 
   /**

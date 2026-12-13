@@ -23,6 +23,7 @@ import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageImpl;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
+import org.vedruna.palcole.domain.exception.academicItems.AcademicItemNotFoundException;
 import org.vedruna.palcole.domain.exception.favoriteItems.FavoriteItemAlreadyExistsException;
 import org.vedruna.palcole.domain.exception.favoriteItems.FavoriteItemNotFoundException;
 import org.vedruna.palcole.domain.model.FavoriteItem;
@@ -31,6 +32,7 @@ import org.vedruna.palcole.domain.modelutils.PageableModel;
 import org.vedruna.palcole.infrastructure.adapters.outbound.converter.FavoriteItemOutConverter;
 import org.vedruna.palcole.infrastructure.adapters.outbound.storage.entity.FavoriteItemEntity;
 import org.vedruna.palcole.infrastructure.adapters.outbound.storage.entity.FavoriteItemId;
+import org.vedruna.palcole.infrastructure.adapters.outbound.storage.repository.AcademicItemRepository;
 import org.vedruna.palcole.infrastructure.adapters.outbound.storage.repository.FavoriteItemRepository;
 
 /**
@@ -43,6 +45,9 @@ import org.vedruna.palcole.infrastructure.adapters.outbound.storage.repository.F
 class FavoriteItemStorageImplTest {
 
   @Mock private FavoriteItemRepository favoriteItemRepository;
+
+  /** Dependencia simulada para probar la edición. */
+  @Mock private AcademicItemRepository academicItemRepository;
 
   @Mock private FavoriteItemOutConverter favoriteItemOutConverter;
 
@@ -344,5 +349,38 @@ class FavoriteItemStorageImplTest {
     assertEquals(
         "No se encuentra el favorito de artículo con userId: 99 e itemId: 98", ex.getMessage());
     verify(favoriteItemRepository, never()).deleteById(any());
+  }
+
+  /** Comprueba que la edición devuelve el favorito con la nueva clave de usuario y artículo. */
+  @Test
+  void updateFavoriteReturnsTheFavoriteWithItsNewTarget() {
+    FavoriteItemEntity updated = crearFavoriteItemEntity(2, 4);
+    FavoriteItem expected = crearFavoriteItem(2, 4);
+    when(academicItemRepository.existsById(4)).thenReturn(true);
+    when(favoriteItemRepository.replaceTarget(2, 3, 4)).thenReturn(1);
+    when(favoriteItemRepository.findById(new FavoriteItemId(2, 4)))
+        .thenReturn(Optional.of(updated));
+    when(favoriteItemOutConverter.toDomain(updated)).thenReturn(expected);
+
+    assertEquals(expected, favoriteItemStorageImpl.updateFavoriteItem(2, 3, 4));
+  }
+
+  /** Comprueba que la edición se rechaza si el artículo de destino no existe. */
+  @Test
+  void updateFavoriteRejectsAMissingTarget() {
+    assertThrows(
+        AcademicItemNotFoundException.class,
+        () -> favoriteItemStorageImpl.updateFavoriteItem(2, 3, 4));
+    verify(favoriteItemRepository, never()).replaceTarget(2, 3, 4);
+  }
+
+  /** Comprueba que la edición se rechaza si no existe el favorito original. */
+  @Test
+  void updateFavoriteRejectsAMissingFavorite() {
+    when(academicItemRepository.existsById(4)).thenReturn(true);
+
+    assertThrows(
+        FavoriteItemNotFoundException.class,
+        () -> favoriteItemStorageImpl.updateFavoriteItem(2, 3, 4));
   }
 }

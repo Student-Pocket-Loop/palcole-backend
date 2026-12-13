@@ -39,29 +39,36 @@ import org.vedruna.palcole.persistance.model.UserEntity;
 @EqualsAndHashCode(onlyExplicitlyIncluded = true)
 public class AcademicItemEntity {
 
+  /** Identificador del artículo asociado. */
   @Id
   @EqualsAndHashCode.Include
   @GeneratedValue(strategy = GenerationType.IDENTITY)
   @Column(name = "item_id")
   Integer itemId;
 
+  /** Cuenta del estudiante propietario de la publicación. */
   @ManyToOne(fetch = FetchType.LAZY, optional = false)
   @JoinColumn(name = "student_id", referencedColumnName = "user_id", nullable = false)
   UserEntity student;
 
+  /** Categoría que agrupa el recurso dentro del catálogo. */
   @ManyToOne(fetch = FetchType.LAZY, optional = false)
   @JoinColumn(name = "category_id", referencedColumnName = "category_id", nullable = false)
   CategoryEntity category;
 
+  /** Título visible del recurso en el catálogo. */
   @Column(name = "title", nullable = false, length = 150)
   String title;
 
+  /** Descripción que acompaña a la publicación en el catálogo. */
   @Column(name = "description", nullable = false, columnDefinition = "TEXT")
   String description;
 
+  /** Importe de venta anunciado para el artículo. */
   @Column(name = "price", precision = 8, scale = 2)
   BigDecimal price;
 
+  /** Estado de conservación declarado para el artículo. */
   @Convert(converter = ItemConditionConverter.class)
   @Column(
       name = "item_condition",
@@ -69,6 +76,7 @@ public class AcademicItemEntity {
       columnDefinition = "enum('nuevo','como_nuevo','usado','deteriorado')")
   ItemCondition itemCondition;
 
+  /** Modalidad de publicación del artículo. */
   @Convert(converter = ListingTypeConverter.class)
   @Column(
       name = "listing_type",
@@ -76,6 +84,7 @@ public class AcademicItemEntity {
       columnDefinition = "enum('venta','intercambio','regalo')")
   ListingType listingType;
 
+  /** Disponibilidad del artículo para el mercadillo. */
   @Convert(converter = SaleStatusConverter.class)
   @Column(
       name = "sale_status",
@@ -83,9 +92,11 @@ public class AcademicItemEntity {
       columnDefinition = "enum('disponible','reservado','entregado')")
   SaleStatus saleStatus;
 
+  /** Fecha y hora en que se publicó el artículo. */
   @Column(name = "published_at")
   LocalDateTime publishedAt;
 
+  /** Imágenes asociadas al artículo en el catálogo. */
   @OneToMany(mappedBy = "academicItem")
   @OrderBy("position ASC")
   @OnDelete(action = OnDeleteAction.CASCADE)
@@ -94,6 +105,7 @@ public class AcademicItemEntity {
   List<AcademicItemImageEntity> images;
 
   // La FK conversations.item_id es ON DELETE CASCADE: lo hace la base de datos
+  /** Conversaciones abiertas para este artículo. */
   @OneToMany(mappedBy = "item")
   @OnDelete(action = OnDeleteAction.CASCADE)
   @ToString.Exclude
@@ -101,6 +113,7 @@ public class AcademicItemEntity {
   List<ConversationEntity> conversations;
 
   // Lado inverso de la relación N:M (la tabla puente favorite_items la declara el lado dueño)
+  /** Cuentas que han guardado este recurso como favorito. */
   @ManyToMany(mappedBy = "favoriteItems")
   @ToString.Exclude
   @EqualsAndHashCode.Exclude

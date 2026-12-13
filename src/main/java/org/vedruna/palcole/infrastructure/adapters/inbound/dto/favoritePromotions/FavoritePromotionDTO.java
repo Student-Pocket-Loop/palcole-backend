@@ -8,9 +8,11 @@ import lombok.Data;
 @Data
 public class FavoritePromotionDTO {
 
+  /** Identificador de la cuenta vinculada al recurso. */
   @Schema(description = "Identificador único del usuario", example = "1")
   Integer userId;
 
+  /** Identificador de la promoción asociada. */
   @Schema(description = "Identificador único de la promoción favorita", example = "5")
   Integer promotionId;
 }

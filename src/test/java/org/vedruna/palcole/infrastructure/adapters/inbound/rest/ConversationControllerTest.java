@@ -40,12 +40,14 @@ import org.vedruna.palcole.domain.ports.inbound.conversations.NewConversationUse
 import org.vedruna.palcole.domain.ports.inbound.conversations.SelectAllConversationsUseCase;
 import org.vedruna.palcole.domain.ports.inbound.conversations.SelectConversationByIdUseCase;
 import org.vedruna.palcole.domain.ports.inbound.conversations.SelectMyConversationsUseCase;
+import org.vedruna.palcole.domain.ports.inbound.conversations.UpdateConversationUseCase;
 import org.vedruna.palcole.domain.ports.inbound.messages.SelectConversationMessagesUseCase;
 import org.vedruna.palcole.infrastructure.adapters.inbound.converter.ConversationInConverter;
 import org.vedruna.palcole.infrastructure.adapters.inbound.converter.MessageInConverter;
 import org.vedruna.palcole.infrastructure.adapters.inbound.dto.conversations.ConversationDTO;
 import org.vedruna.palcole.infrastructure.adapters.inbound.dto.conversations.ConversationSummaryDTO;
 import org.vedruna.palcole.infrastructure.adapters.inbound.dto.conversations.InsertConversationDTO;
+import org.vedruna.palcole.infrastructure.adapters.inbound.dto.conversations.UpdateConversationDTO;
 import org.vedruna.palcole.infrastructure.adapters.inbound.dto.messages.MessageDTO;
 import org.vedruna.palcole.persistance.model.UserEntity;
 
@@ -68,6 +70,9 @@ class ConversationControllerTest {
   @Mock private ConversationInConverter conversationInConverter;
 
   @Mock private MessageInConverter messageInConverter;
+
+  /** Dependencia simulada para probar la edición. */
+  @Mock private UpdateConversationUseCase updateConversationUseCase;
 
   @InjectMocks private ConversationController conversationController;
 
@@ -642,5 +647,22 @@ class ConversationControllerTest {
 
     assertEquals("No se encuentra la conversación con id: 99", ex.getMessage());
     verify(messageInConverter, never()).toDto(any(Message.class));
+  }
+
+  /** Comprueba que la edición devuelve HTTP 200 y la conversación actualizada. */
+  @Test
+  void updateReturnsTheUpdatedRecord() {
+    UpdateConversationDTO update = new UpdateConversationDTO();
+    update.setItemId(3);
+    update.setBuyerId(4);
+    Conversation updated = new Conversation();
+    ConversationDTO expected = new ConversationDTO();
+    when(updateConversationUseCase.updateConversation(2, 3, 4)).thenReturn(updated);
+    when(conversationInConverter.toDto(updated)).thenReturn(expected);
+
+    ResponseEntity<ConversationDTO> response = conversationController.updateConversation(2, update);
+
+    assertEquals(HttpStatus.OK, response.getStatusCode());
+    assertEquals(expected, response.getBody());
   }
 }

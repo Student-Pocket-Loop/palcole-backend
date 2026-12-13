@@ -11,6 +11,14 @@ import org.vedruna.palcole.infrastructure.adapters.outbound.storage.entity.Messa
 public interface MessageRepository extends JpaRepository<MessageEntity, Integer> {
 
   /**
+   * Comprueba si una conversación ya tiene mensajes.
+   *
+   * @param conversationId identificador de la conversación
+   * @return {@code true} si hay al menos un mensaje
+   */
+  boolean existsByConversation_ConversationId(Integer conversationId);
+
+  /**
    * Obtiene el ��ltimo mensaje de una conversaci��n.
    *
    * @param conversationId identificador de la conversaci��n

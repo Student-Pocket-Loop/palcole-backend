@@ -9,6 +9,7 @@ import lombok.Data;
 @Data
 public class InsertFavoritePromotionDTO {
 
+  /** Identificador de la cuenta vinculada al recurso. */
   @Schema(
       description = "Identificador del usuario que guarda la promoción",
       example = "1",
@@ -16,6 +17,7 @@ public class InsertFavoritePromotionDTO {
   @NotNull(message = "El campo es obligatorio")
   Integer userId;
 
+  /** Identificador de la promoción asociada. */
   @Schema(
       description = "Identificador de la promoción que se desea guardar como favorita",
       example = "5",

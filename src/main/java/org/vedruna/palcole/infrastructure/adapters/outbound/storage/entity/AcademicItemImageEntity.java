@@ -29,23 +29,28 @@ import lombok.ToString;
 @EqualsAndHashCode(onlyExplicitlyIncluded = true)
 public class AcademicItemImageEntity {
 
+  /** Identificador de la imagen del artículo. */
   @Id
   @EqualsAndHashCode.Include
   @GeneratedValue(strategy = GenerationType.IDENTITY)
   @Column(name = "image_id")
   Integer imageId;
 
+  /** Artículo al que pertenece esta imagen. */
   @ManyToOne(fetch = FetchType.LAZY, optional = false)
   @JoinColumn(name = "item_id", nullable = false)
   @ToString.Exclude
   AcademicItemEntity academicItem;
 
+  /** Referencia que permite localizar la imagen dentro de Cloudinary. */
   @Column(name = "cloudinary_public_id", length = 255, unique = true)
   String cloudinaryPublicId;
 
+  /** URL pública de la imagen que consume el cliente. */
   @Column(name = "image_url", nullable = false, length = 2048)
   String imageUrl;
 
+  /** Posición de la imagen dentro de la galería del artículo. */
   @Column(name = "image_position", nullable = false)
   Integer position;
 }

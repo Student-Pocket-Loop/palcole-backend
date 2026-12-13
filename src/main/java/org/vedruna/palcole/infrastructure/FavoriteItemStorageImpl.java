@@ -7,6 +7,8 @@ import org.springframework.cache.annotation.Caching;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Component;
+import org.springframework.transaction.annotation.Transactional;
+import org.vedruna.palcole.domain.exception.academicItems.AcademicItemNotFoundException;
 import org.vedruna.palcole.domain.exception.favoriteItems.FavoriteItemAlreadyExistsException;
 import org.vedruna.palcole.domain.exception.favoriteItems.FavoriteItemNotFoundException;
 import org.vedruna.palcole.domain.model.FavoriteItem;
@@ -16,6 +18,7 @@ import org.vedruna.palcole.domain.ports.outbound.FavoriteItemStorage;
 import org.vedruna.palcole.infrastructure.adapters.outbound.converter.FavoriteItemOutConverter;
 import org.vedruna.palcole.infrastructure.adapters.outbound.storage.entity.FavoriteItemEntity;
 import org.vedruna.palcole.infrastructure.adapters.outbound.storage.entity.FavoriteItemId;
+import org.vedruna.palcole.infrastructure.adapters.outbound.storage.repository.AcademicItemRepository;
 import org.vedruna.palcole.infrastructure.adapters.outbound.storage.repository.FavoriteItemRepository;
 
 /**
@@ -35,6 +38,9 @@ public class FavoriteItemStorageImpl implements FavoriteItemStorage {
 
   /** Conversor entre entidades y modelos de dominio de artículo favorito. */
   private final FavoriteItemOutConverter favoriteItemOutConverter;
+
+  /** Repositorio que comprueba la existencia del artículo de destino. */
+  private final AcademicItemRepository academicItemRepository;
 
   /**
    * Recupera todos los artículos favoritos de forma paginada. El resultado se cachea por página,
@@ -90,6 +96,40 @@ public class FavoriteItemStorageImpl implements FavoriteItemStorage {
     }
     return favoriteItemOutConverter.toDomain(
         favoriteItemRepository.save(favoriteItemOutConverter.toEntity(newFavoriteItem)));
+  }
+
+  /**
+   * Sustituye el artículo asociado al favorito en una única operación de escritura.
+   *
+   * <p>Invalida las entradas anterior y nueva del favorito, además del listado paginado.
+   *
+   * @param userId identificador del propietario del favorito
+   * @param itemId identificador del artículo que se sustituye
+   * @param newItemId identificador del artículo que pasa a estar guardado
+   * @return el favorito actualizado
+   * @throws AcademicItemNotFoundException si el destino no existe
+   * @throws FavoriteItemNotFoundException si el favorito original no existe
+   */
+  @Override
+  @Transactional
+  @Caching(
+      evict = {
+        @CacheEvict(value = "favoriteItems", key = "#userId + '-' + #itemId"),
+        @CacheEvict(value = "favoriteItems", key = "#userId + '-' + #newItemId"),
+        @CacheEvict(value = "favoriteItemsPage", allEntries = true)
+      })
+  public FavoriteItem updateFavoriteItem(Integer userId, Integer itemId, Integer newItemId) {
+    if (itemId.equals(newItemId)) {
+      return findFavoriteItemById(userId, itemId);
+    }
+    if (!academicItemRepository.existsById(newItemId)) {
+      throw new AcademicItemNotFoundException(newItemId);
+    }
+    // La clave primaria rechaza el duplicado incluso si hay dos peticiones simultáneas.
+    if (favoriteItemRepository.replaceTarget(userId, itemId, newItemId) == 0) {
+      throw new FavoriteItemNotFoundException(userId, itemId);
+    }
+    return findFavoriteItemById(userId, newItemId);
   }
 
   /**

@@ -16,10 +16,12 @@ import lombok.Data;
 @IdClass(FavoriteItemId.class)
 public class FavoriteItemEntity {
 
+  /** Identificador de la cuenta vinculada al recurso. */
   @Id
   @Column(name = "user_id")
   Integer userId;
 
+  /** Identificador del artículo asociado. */
   @Id
   @Column(name = "item_id")
   Integer itemId;

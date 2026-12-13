@@ -19,7 +19,8 @@ import org.vedruna.palcole.domain.model.AcademicItemImageUpload;
  */
 class AcademicItemImageUploadConverterTest {
 
-  private final AcademicItemImageUploadConverter converter = new AcademicItemImageUploadConverter();
+  private final AcademicItemImageUploadConverter converter =
+      org.mapstruct.factory.Mappers.getMapper(AcademicItemImageUploadConverter.class);
 
   /**
    * Comprueba que {@code toUpload} extrae los bytes y el tipo de contenido de un archivo multipart.

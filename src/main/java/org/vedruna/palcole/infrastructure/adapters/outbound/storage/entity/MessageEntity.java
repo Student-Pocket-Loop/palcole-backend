@@ -22,22 +22,27 @@ import org.vedruna.palcole.persistance.model.UserEntity;
 @Table(name = "messages")
 public class MessageEntity {
 
+  /** Identificador del mensaje dentro del sistema. */
   @Id
   @GeneratedValue(strategy = GenerationType.IDENTITY)
   @Column(name = "message_id")
   Integer messageId;
 
+  /** Conversación a la que pertenece este mensaje. */
   @ManyToOne(fetch = FetchType.LAZY, optional = false)
   @JoinColumn(name = "conversation_id", referencedColumnName = "conversation_id", nullable = false)
   ConversationEntity conversation;
 
+  /** Cuenta que envió el mensaje. */
   @ManyToOne(fetch = FetchType.LAZY, optional = false)
   @JoinColumn(name = "sender_id", referencedColumnName = "user_id", nullable = false)
   UserEntity sender;
 
+  /** Texto que se envía en el mensaje. */
   @Column(name = "content", nullable = false, columnDefinition = "TEXT")
   String content;
 
+  /** Fecha y hora en que se envió el mensaje. */
   @Column(name = "sent_at")
   LocalDateTime sentAt;
 }

@@ -8,8 +8,12 @@ import lombok.Data;
 @Data
 public class AcademicItemImageDTO {
 
+  /** Identificador de la imagen del artículo. */
   Integer imageId;
+  /** Identificador del artículo asociado. */
   Integer itemId;
+  /** URL pública de la imagen que consume el cliente. */
   String imageUrl;
+  /** Posición de la imagen dentro de la galería del artículo. */
   Integer position;
 }

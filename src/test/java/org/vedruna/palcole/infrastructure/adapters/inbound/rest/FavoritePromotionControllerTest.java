@@ -34,9 +34,11 @@ import org.vedruna.palcole.domain.ports.inbound.favoritePromotions.DeleteFavorit
 import org.vedruna.palcole.domain.ports.inbound.favoritePromotions.NewFavoritePromotionUseCase;
 import org.vedruna.palcole.domain.ports.inbound.favoritePromotions.SelectAllFavoritePromotionsUseCase;
 import org.vedruna.palcole.domain.ports.inbound.favoritePromotions.SelectFavoritePromotionByIdUseCase;
+import org.vedruna.palcole.domain.ports.inbound.favoritePromotions.UpdateFavoritePromotionUseCase;
 import org.vedruna.palcole.infrastructure.adapters.inbound.converter.FavoritePromotionInConverter;
 import org.vedruna.palcole.infrastructure.adapters.inbound.dto.favoritePromotions.FavoritePromotionDTO;
 import org.vedruna.palcole.infrastructure.adapters.inbound.dto.favoritePromotions.InsertFavoritePromotionDTO;
+import org.vedruna.palcole.infrastructure.adapters.inbound.dto.favoritePromotions.UpdateFavoritePromotionDTO;
 
 /**
  * Tests unitarios de {@link FavoritePromotionController}, controlador REST para promociones
@@ -54,6 +56,9 @@ class FavoritePromotionControllerTest {
   @Mock private SelectFavoritePromotionByIdUseCase selectFavoritePromotionByIdUseCase;
 
   @Mock private FavoritePromotionInConverter favoritePromotionInConverter;
+
+  /** Dependencia simulada para probar la edición. */
+  @Mock private UpdateFavoritePromotionUseCase updateFavoritePromotionUseCase;
 
   @InjectMocks private FavoritePromotionController favoritePromotionController;
 
@@ -383,5 +388,22 @@ class FavoritePromotionControllerTest {
     assertEquals(
         "No se encuentra el favorito de promoción con userId: 99 e promotionId: 98",
         ex.getMessage());
+  }
+
+  /** Comprueba que la edición devuelve HTTP 200 y el favorito con su nueva promoción. */
+  @Test
+  void updateReturnsTheUpdatedRecord() {
+    UpdateFavoritePromotionDTO update = new UpdateFavoritePromotionDTO();
+    update.setNewPromotionId(4);
+    FavoritePromotion updated = new FavoritePromotion();
+    FavoritePromotionDTO expected = new FavoritePromotionDTO();
+    when(updateFavoritePromotionUseCase.updateFavoritePromotion(2, 3, 4)).thenReturn(updated);
+    when(favoritePromotionInConverter.toDto(updated)).thenReturn(expected);
+
+    ResponseEntity<FavoritePromotionDTO> response =
+        favoritePromotionController.updateFavoritePromotion(2, 3, update);
+
+    assertEquals(HttpStatus.OK, response.getStatusCode());
+    assertEquals(expected, response.getBody());
   }
 }

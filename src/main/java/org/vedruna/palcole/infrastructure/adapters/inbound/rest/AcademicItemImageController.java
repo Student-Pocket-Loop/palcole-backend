@@ -45,12 +45,19 @@ import org.vedruna.palcole.infrastructure.adapters.inbound.dto.academicItemImage
 @RequestMapping("/api/v1/academic-items/{itemId}/images")
 public class AcademicItemImageController {
 
+  /** Caso de uso que crea imágenes de artículos. */
   private final NewAcademicItemImageUseCase newAcademicItemImageUseCase;
+  /** Caso de uso que lista imágenes de artículos. */
   private final SelectAllAcademicItemImagesUseCase selectAllAcademicItemImagesUseCase;
+  /** Caso de uso que consulta imágenes de artículos por identificador. */
   private final SelectAcademicItemImageByIdUseCase selectAcademicItemImageByIdUseCase;
+  /** Caso de uso que actualiza imágenes de artículos. */
   private final UpdateAcademicItemImageUseCase updateAcademicItemImageUseCase;
+  /** Caso de uso que elimina imágenes de artículos. */
   private final DeleteAcademicItemImageUseCase deleteAcademicItemImageUseCase;
+  /** Conversor entre los modelos de dominio y los DTO de imágenes de artículos. */
   private final AcademicItemImageInConverter academicItemImageInConverter;
+  /** Conversor de archivos multipart al modelo de carga de imágenes. */
   private final AcademicItemImageUploadConverter academicItemImageUploadConverter;
 
   /**

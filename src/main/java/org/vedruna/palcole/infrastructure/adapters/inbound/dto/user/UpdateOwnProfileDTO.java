@@ -11,6 +11,7 @@ import lombok.Data;
 @Data
 public class UpdateOwnProfileDTO {
 
+  /** Nombre que identifica a la cuenta al iniciar sesión. */
   @Schema(
       description = "Nombre de usuario único en la plataforma (máximo 100 caracteres)",
       example = "juan.perez",
@@ -19,6 +20,7 @@ public class UpdateOwnProfileDTO {
   @Size(max = 100, message = "El nombre de usuario no puede superar los 100 caracteres")
   String username;
 
+  /** Dirección de correo asociada a la cuenta. */
   @Schema(
       description = "Correo electrónico válido del usuario (máximo 150 caracteres)",
       example = "juan.perez@vedruna.es",
@@ -29,6 +31,7 @@ public class UpdateOwnProfileDTO {
   @Size(max = 150, message = "El email no puede superar los 150 caracteres")
   String email;
 
+  /** Contraseña que se utiliza para registrar o actualizar las credenciales. */
   @Schema(
       description =
           "Nueva contraseña. Si no se informa se conserva la contraseña actual (máximo 255 caracteres)",

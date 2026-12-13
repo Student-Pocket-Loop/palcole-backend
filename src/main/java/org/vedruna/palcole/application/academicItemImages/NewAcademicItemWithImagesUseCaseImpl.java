@@ -1,6 +1,7 @@
 package org.vedruna.palcole.application.academicItemImages;
 
 import java.util.List;
+import org.vedruna.palcole.domain.exception.academicItemImages.InvalidAcademicItemImageException;
 import org.vedruna.palcole.domain.model.AcademicItem;
 import org.vedruna.palcole.domain.model.AcademicItemImage;
 import org.vedruna.palcole.domain.model.AcademicItemImageUpload;
@@ -69,7 +70,7 @@ public class NewAcademicItemWithImagesUseCaseImpl implements NewAcademicItemWith
   public AcademicItem newAcademicItem(
       AcademicItem academicItem, List<AcademicItemImageUpload> imageUploads) {
     if (imageUploads != null && imageUploads.size() > 5) {
-      throw new IllegalArgumentException("Un artículo puede tener como máximo 5 imágenes");
+      throw new InvalidAcademicItemImageException("Un artículo puede tener como máximo 5 imágenes");
     }
 
     AcademicItem createdItem = newAcademicItemUseCase.newAcademicItem(academicItem);
