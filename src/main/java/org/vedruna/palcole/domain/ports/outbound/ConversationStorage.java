@@ -1,6 +1,9 @@
 package org.vedruna.palcole.domain.ports.outbound;
 
+import java.util.List;
+import java.util.Optional;
 import org.vedruna.palcole.domain.model.Conversation;
+import org.vedruna.palcole.domain.model.ConversationSummary;
 import org.vedruna.palcole.domain.modelutils.PageModel;
 import org.vedruna.palcole.domain.modelutils.PageableModel;
 
@@ -22,6 +25,23 @@ public interface ConversationStorage {
    * @return la conversación encontrada.
    */
   Conversation findConversationById(Integer conversationId);
+
+  /**
+   * Busca la conversación de un comprador sobre un artículo concreto.
+   *
+   * @param itemId identificador del artículo.
+   * @param buyerId identificador del comprador.
+   * @return la conversación existente, o vacío si todavía no se ha abierto.
+   */
+  Optional<Conversation> findConversationByItemAndBuyer(Integer itemId, Integer buyerId);
+
+  /**
+   * Obtiene el resumen de todas las conversaciones en las que participa un usuario.
+   *
+   * @param userId identificador del usuario.
+   * @return conversaciones del usuario con interlocutor, artículo y último mensaje.
+   */
+  List<ConversationSummary> selectConversationsByUser(Integer userId);
 
   /**
    * Registra una nueva conversación.

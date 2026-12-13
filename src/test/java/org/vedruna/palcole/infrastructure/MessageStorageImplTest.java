@@ -4,6 +4,7 @@ import static org.junit.jupiter.api.Assertions.assertAll;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.doNothing;
 import static org.mockito.Mockito.never;
@@ -388,5 +389,126 @@ class MessageStorageImplTest {
 
     assertEquals("No se encuentra el mensaje con id: 99", ex.getMessage());
     verify(messageRepository, never()).deleteById(any());
+  }
+
+  /**
+   * Comprueba que {@code selectMessagesByConversation} devuelve el historial completo cuando no se
+   * indica {@code afterMessageId}.
+   */
+  @Test
+  @DisplayName("Test storage selectMessagesByConversation Ok (historial completo)")
+  void selectMessagesByConversationOkTest() {
+
+    // INPUT
+    Integer conversationIdInput = 1;
+
+    // ESPERADO
+    Message message1 = crearMessage(1, "Hola");
+    Message message2 = crearMessage(2, "¿Sigue disponible?");
+
+    // MOCKS
+    MessageEntity entity1 = crearMessageEntity(1, "Hola");
+    MessageEntity entity2 = crearMessageEntity(2, "¿Sigue disponible?");
+
+    when(messageRepository.findByConversation_ConversationIdOrderByMessageIdAsc(
+            conversationIdInput))
+        .thenReturn(List.of(entity1, entity2));
+    when(messageOutConverter.toDomain(entity1)).thenReturn(message1);
+    when(messageOutConverter.toDomain(entity2)).thenReturn(message2);
+
+    // EJECUCIÓN
+    List<Message> res = messageStorageImpl.selectMessagesByConversation(conversationIdInput, null);
+
+    // VALIDACIONES
+    assertAll(
+        () -> {
+          assertEquals(2, res.size());
+          assertEquals(List.of(message1, message2), res);
+        });
+  }
+
+  /**
+   * Comprueba que {@code selectMessagesByConversation} devuelve el historial completo cuando {@code
+   * afterMessageId} es cero.
+   */
+  @Test
+  @DisplayName("Test storage selectMessagesByConversation Ok (afterMessageId cero)")
+  void selectMessagesByConversationZeroAfterTest() {
+
+    // INPUT
+    Integer conversationIdInput = 1;
+
+    // ESPERADO
+    Message message1 = crearMessage(1, "Hola");
+
+    // MOCKS
+    MessageEntity entity1 = crearMessageEntity(1, "Hola");
+
+    when(messageRepository.findByConversation_ConversationIdOrderByMessageIdAsc(
+            conversationIdInput))
+        .thenReturn(List.of(entity1));
+    when(messageOutConverter.toDomain(entity1)).thenReturn(message1);
+
+    // EJECUCIÓN
+    List<Message> res = messageStorageImpl.selectMessagesByConversation(conversationIdInput, 0);
+
+    // VALIDACIONES
+    assertEquals(List.of(message1), res);
+  }
+
+  /**
+   * Comprueba que {@code selectMessagesByConversation} devuelve solo los mensajes posteriores al
+   * identificador indicado.
+   */
+  @Test
+  @DisplayName("Test storage selectMessagesByConversation Ok (solo nuevos)")
+  void selectMessagesByConversationAfterTest() {
+
+    // INPUT
+    Integer conversationIdInput = 1;
+    Integer afterMessageIdInput = 5;
+
+    // ESPERADO
+    Message message6 = crearMessage(6, "Hola");
+    Message message7 = crearMessage(7, "¿Sigue disponible?");
+
+    // MOCKS
+    MessageEntity entity6 = crearMessageEntity(6, "Hola");
+    MessageEntity entity7 = crearMessageEntity(7, "¿Sigue disponible?");
+
+    when(messageRepository
+            .findByConversation_ConversationIdAndMessageIdGreaterThanOrderByMessageIdAsc(
+                conversationIdInput, afterMessageIdInput))
+        .thenReturn(List.of(entity6, entity7));
+    when(messageOutConverter.toDomain(entity6)).thenReturn(message6);
+    when(messageOutConverter.toDomain(entity7)).thenReturn(message7);
+
+    // EJECUCIÓN
+    List<Message> res =
+        messageStorageImpl.selectMessagesByConversation(conversationIdInput, afterMessageIdInput);
+
+    // VALIDACIONES
+    assertEquals(List.of(message6, message7), res);
+  }
+
+  /** Comprueba que una conversación sin mensajes devuelve una lista vacía. */
+  @Test
+  @DisplayName("Test storage selectMessagesByConversation vacío")
+  void selectMessagesByConversationEmptyTest() {
+
+    // INPUT
+    Integer conversationIdInput = 1;
+
+    // MOCKS
+    when(messageRepository.findByConversation_ConversationIdOrderByMessageIdAsc(
+            conversationIdInput))
+        .thenReturn(List.of());
+
+    // EJECUCIÓN
+    List<Message> res = messageStorageImpl.selectMessagesByConversation(conversationIdInput, null);
+
+    // VALIDACIONES
+    assertTrue(res.isEmpty());
+    verify(messageOutConverter, never()).toDomain(any(MessageEntity.class));
   }
 }

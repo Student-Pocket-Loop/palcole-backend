@@ -42,6 +42,7 @@ import org.vedruna.palcole.application.conversations.DeleteConversationUseCaseIm
 import org.vedruna.palcole.application.conversations.NewConversationUseCaseImpl;
 import org.vedruna.palcole.application.conversations.SelectAllConversationsUseCaseImpl;
 import org.vedruna.palcole.application.conversations.SelectConversationByIdUseCaseImpl;
+import org.vedruna.palcole.application.conversations.SelectMyConversationsUseCaseImpl;
 import org.vedruna.palcole.application.favoritePromotions.DeleteFavoritePromotionUseCaseImpl;
 import org.vedruna.palcole.application.favoritePromotions.NewFavoritePromotionUseCaseImpl;
 import org.vedruna.palcole.application.favoritePromotions.SelectAllFavoritePromotionsUseCaseImpl;
@@ -54,6 +55,7 @@ import org.vedruna.palcole.application.marketplace.MarketplaceTransactionUseCase
 import org.vedruna.palcole.application.messages.DeleteMessageUseCaseImpl;
 import org.vedruna.palcole.application.messages.NewMessageUseCaseImpl;
 import org.vedruna.palcole.application.messages.SelectAllMessagesUseCaseImpl;
+import org.vedruna.palcole.application.messages.SelectConversationMessagesUseCaseImpl;
 import org.vedruna.palcole.application.messages.SelectMessageByIdUseCaseImpl;
 import org.vedruna.palcole.application.messages.UpdateMessageUseCaseImpl;
 import org.vedruna.palcole.application.promotions.DeletePromotionUseCaseImpl;
@@ -89,6 +91,7 @@ import org.vedruna.palcole.domain.ports.inbound.conversations.DeleteConversation
 import org.vedruna.palcole.domain.ports.inbound.conversations.NewConversationUseCase;
 import org.vedruna.palcole.domain.ports.inbound.conversations.SelectAllConversationsUseCase;
 import org.vedruna.palcole.domain.ports.inbound.conversations.SelectConversationByIdUseCase;
+import org.vedruna.palcole.domain.ports.inbound.conversations.SelectMyConversationsUseCase;
 import org.vedruna.palcole.domain.ports.inbound.favoritePromotions.DeleteFavoritePromotionUseCase;
 import org.vedruna.palcole.domain.ports.inbound.favoritePromotions.NewFavoritePromotionUseCase;
 import org.vedruna.palcole.domain.ports.inbound.favoritePromotions.SelectAllFavoritePromotionsUseCase;
@@ -101,6 +104,7 @@ import org.vedruna.palcole.domain.ports.inbound.marketplace.MarketplaceTransacti
 import org.vedruna.palcole.domain.ports.inbound.messages.DeleteMessageUseCase;
 import org.vedruna.palcole.domain.ports.inbound.messages.NewMessageUseCase;
 import org.vedruna.palcole.domain.ports.inbound.messages.SelectAllMessagesUseCase;
+import org.vedruna.palcole.domain.ports.inbound.messages.SelectConversationMessagesUseCase;
 import org.vedruna.palcole.domain.ports.inbound.messages.SelectMessageByIdUseCase;
 import org.vedruna.palcole.domain.ports.inbound.messages.UpdateMessageUseCase;
 import org.vedruna.palcole.domain.ports.inbound.promotions.DeletePromotionUseCase;
@@ -786,6 +790,19 @@ public class ApplicationConfig {
   }
 
   /**
+   * Define el bean del caso de uso {@link SelectMyConversationsUseCase}, encargado de listar las
+   * conversaciones del usuario autenticado.
+   *
+   * @param conversationStorage almacén de conversaciones utilizado por el caso de uso.
+   * @return implementación de {@link SelectMyConversationsUseCase}.
+   */
+  @Bean
+  SelectMyConversationsUseCase getSelectMyConversationsUseCase(
+      ConversationStorage conversationStorage) {
+    return new SelectMyConversationsUseCaseImpl(conversationStorage);
+  }
+
+  /**
    * Define el bean del caso de uso {@link DeleteConversationUseCase}, encargado de eliminar
    * conversaciones.
    *
@@ -818,6 +835,19 @@ public class ApplicationConfig {
   @Bean
   SelectAllMessagesUseCase getSelectAllMessagesUseCase(MessageStorage messageStorage) {
     return new SelectAllMessagesUseCaseImpl(messageStorage);
+  }
+
+  /**
+   * Define el bean del caso de uso {@link SelectConversationMessagesUseCase}, encargado de listar
+   * los mensajes de una conversación.
+   *
+   * @param messageStorage almacén de mensajes utilizado por el caso de uso.
+   * @return implementación de {@link SelectConversationMessagesUseCase}.
+   */
+  @Bean
+  SelectConversationMessagesUseCase getSelectConversationMessagesUseCase(
+      MessageStorage messageStorage) {
+    return new SelectConversationMessagesUseCaseImpl(messageStorage);
   }
 
   /**
