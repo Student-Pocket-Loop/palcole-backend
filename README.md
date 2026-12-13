@@ -119,14 +119,14 @@ Las cuentas de abajo se cargan con `data.sql`. Las tres usan la contraseña `Abc
 | --- | --- | --- |
 | `joaquin` | `ADMIN` | Probar las operaciones del panel. |
 | `lucia` | `USER` | Reservar el libro y valorar la entrega. |
-| `manuel` | `USER` | Confirmar la entrega como propietario del libro. |
+| `manuel` | `USER` | Vendedor del libro y destinatario de la valoración. |
 
 1. En Swagger, ejecuta `POST /api/v1/auth/login` con `lucia` y copia el `access_token` en **Authorize**. Pega el token sin escribir el prefijo `Bearer`.
 2. Consulta `GET /api/v1/academic-items/explore`. Con los datos iniciales, el artículo `1` es un libro publicado por Manuel. Resérvalo con `POST /api/v1/marketplace-transactions/items/1/reserve` y guarda el `transactionId` que devuelve la API.
-3. Inicia sesión con `manuel`, cambia el token en **Authorize** y confirma la entrega con `POST /api/v1/marketplace-transactions/{transactionId}/complete`. El artículo pasa a `ENTREGADO` y la transacción a `COMPLETADO`.
-4. Vuelve a autorizarte con el token de `lucia` y llama a `POST /api/v1/reviews/`. Envía el `transactionId` obtenido, `rating: 5` y un `comment` no vacío. Comprueba que la respuesta incluye `itemId: 1`. Puedes consultar la valoración recibida por Manuel en `GET /api/v1/reviews/users/2`.
+3. Tras recibir el artículo, confirma la recepción con el token de `lucia` mediante `POST /api/v1/marketplace-transactions/{transactionId}/complete`. El artículo pasa a `ENTREGADO` y la transacción a `COMPLETADO`.
+4. Con el mismo token, llama a `POST /api/v1/reviews/`. Envía el `transactionId` obtenido, `rating: 5` y un `comment` no vacío. Comprueba que la respuesta incluye `itemId: 1`. Puedes consultar la valoración recibida por Manuel en `GET /api/v1/reviews/users/2`.
 
-Si pruebas con datos ya utilizados, elige otro artículo disponible y usa el token de su propietario para confirmar la entrega. Para repetir solo la parte de reserva, puedes cancelarla mientras esté activa.
+Si pruebas con datos ya utilizados, elige otro artículo disponible y usa el token de la cuenta que ha hecho la reserva para confirmar la recepción. Para repetir solo la parte de reserva, puedes cancelarla mientras esté activa.
 
 Para mostrar la edición desde el panel, inicia sesión con `joaquin` y ejecuta los bloques **EDITAR ARTÍCULO FAVORITO**, **EDITAR PROMOCIÓN FAVORITA** y **EDITAR VALORACIÓN**. Para editar una conversación, ejecuta primero **CREAR CONVERSACIÓN SIN MENSAJES PARA PROBAR LA EDICIÓN**. Los bloques de favoritos usan los identificadores de los datos iniciales. Después de cada sustitución, el favorito queda identificado por el artículo o la promoción de destino.
 
@@ -563,7 +563,7 @@ Todas las rutas de estas tablas usan el prefijo `/api/v1`. [Swagger UI](http://l
 | `GET` | `/marketplace-transactions/{transactionId}` | Consulta una transacción. | Participante o `ADMIN` |
 | `PUT` | `/marketplace-transactions/{transactionId}` | Reemplaza el artículo y comprador de una reserva activa usando `itemId` y `buyerId`. Devuelve `200 OK` con la reserva actualizada. | `ADMIN` |
 | `DELETE` | `/marketplace-transactions/{transactionId}` | Cancela una reserva activa y conserva su historial. | `ADMIN` |
-| `POST` | `/marketplace-transactions/{transactionId}/complete` | Confirma la entrega de una reserva activa. | Vendedor |
+| `POST` | `/marketplace-transactions/{transactionId}/complete` | Confirma la recepción de una reserva activa. | Comprador |
 | `POST` | `/marketplace-transactions/{transactionId}/cancel` | Cancela una reserva activa y devuelve el artículo al catálogo disponible. | Comprador o vendedor |
 
 Al cambiar de artículo, el anterior vuelve a estar disponible y el nuevo queda reservado. El servidor obtiene el vendedor y el importe del nuevo artículo. Si solo cambia el comprador, conserva el importe registrado. Una transacción completada o cancelada devuelve `409 Conflict` al intentar editarla.

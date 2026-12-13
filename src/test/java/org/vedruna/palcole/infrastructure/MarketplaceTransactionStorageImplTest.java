@@ -324,7 +324,7 @@ class MarketplaceTransactionStorageImplTest {
     verify(academicItemRepository, never()).saveAndFlush(any());
   }
 
-  /** Comprueba que {@code completeTransaction} marca el artículo como entregado. */
+  /** Comprueba que el comprador puede completar la compra y marcar el artículo como entregado. */
   @Test
   void completeTransactionMarksListingAsDelivered() {
     AcademicItemEntity item = createItem(SaleStatus.RESERVADO, ListingType.VENTA);
@@ -341,7 +341,7 @@ class MarketplaceTransactionStorageImplTest {
     when(marketplaceTransactionOutConverter.toDomain(entity)).thenReturn(completed);
 
     MarketplaceTransaction result =
-        marketplaceTransactionStorage.completeTransaction(TRANSACTION_ID, SELLER_ID);
+        marketplaceTransactionStorage.completeTransaction(TRANSACTION_ID, BUYER_ID);
 
     assertEquals(completed, result);
     assertEquals(SaleStatus.ENTREGADO, item.getSaleStatus());
@@ -402,9 +402,9 @@ class MarketplaceTransactionStorageImplTest {
     verify(marketplaceTransactionRepository).save(entity);
   }
 
-  /** Comprueba que {@code completeTransaction} rechaza a usuarios distintos del vendedor. */
+  /** Comprueba que el vendedor no puede confirmar la recepción del artículo. */
   @Test
-  void completeTransactionRejectsNonSeller() {
+  void completeTransactionRejectsSeller() {
     AcademicItemEntity item = createItem(SaleStatus.RESERVADO, ListingType.VENTA);
     MarketplaceTransactionEntity entity =
         createTransactionEntity(MarketplaceTransactionStatus.RESERVADO, item);
@@ -415,7 +415,7 @@ class MarketplaceTransactionStorageImplTest {
 
     assertThrows(
         AccessDeniedException.class,
-        () -> marketplaceTransactionStorage.completeTransaction(TRANSACTION_ID, BUYER_ID));
+        () -> marketplaceTransactionStorage.completeTransaction(TRANSACTION_ID, SELLER_ID));
 
     assertEquals(SaleStatus.RESERVADO, item.getSaleStatus());
     verify(academicItemRepository, never()).saveAndFlush(any());

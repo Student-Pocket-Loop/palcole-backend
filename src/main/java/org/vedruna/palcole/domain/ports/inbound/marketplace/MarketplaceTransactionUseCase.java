@@ -97,13 +97,13 @@ public interface MarketplaceTransactionUseCase {
   MarketplaceTransaction reserveItem(Integer itemId, Integer buyerId);
 
   /**
-   * Confirma la entrega de una transacción reservada.
+   * Confirma la recepción del artículo de una transacción reservada.
    *
    * <p>Marca el artículo como entregado y la transacción como completada, registrando la fecha de
-   * finalización. Solo el vendedor puede confirmar la entrega.
+   * finalización. Solo el comprador puede confirmar la recepción.
    *
    * @param transactionId identificador de la transacción que se desea completar
-   * @param sellerId identificador del usuario que actúa como vendedor
+   * @param buyerId identificador del comprador que confirma la recepción
    * @return la transacción completada
    * @throws
    *     org.vedruna.palcole.domain.exception.marketplace.MarketplaceTransactionNotFoundException si
@@ -112,9 +112,9 @@ public interface MarketplaceTransactionUseCase {
    *     org.vedruna.palcole.domain.exception.marketplace.MarketplaceTransactionConflictException si
    *     la reserva ya no está activa
    * @throws org.springframework.security.access.AccessDeniedException si el usuario no es el
-   *     vendedor de la transacción
+   *     comprador de la transacción
    */
-  MarketplaceTransaction completeTransaction(Integer transactionId, Integer sellerId);
+  MarketplaceTransaction completeTransaction(Integer transactionId, Integer buyerId);
 
   /**
    * Cancela una transacción reservada y devuelve el artículo al estado disponible.

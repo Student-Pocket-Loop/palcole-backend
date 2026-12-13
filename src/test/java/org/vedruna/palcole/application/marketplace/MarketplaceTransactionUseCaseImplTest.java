@@ -277,14 +277,14 @@ class MarketplaceTransactionUseCaseImplTest {
   @DisplayName("Test caso de uso completeTransaction Ok")
   void completeTransactionOkTest() {
     MarketplaceTransaction expected = createTransaction();
-    when(marketplaceTransactionStorage.completeTransaction(TRANSACTION_ID, SELLER_ID))
+    when(marketplaceTransactionStorage.completeTransaction(TRANSACTION_ID, BUYER_ID))
         .thenReturn(expected);
 
     MarketplaceTransaction result =
-        marketplaceTransactionUseCase.completeTransaction(TRANSACTION_ID, SELLER_ID);
+        marketplaceTransactionUseCase.completeTransaction(TRANSACTION_ID, BUYER_ID);
 
     assertEquals(expected, result);
-    verify(marketplaceTransactionStorage).completeTransaction(TRANSACTION_ID, SELLER_ID);
+    verify(marketplaceTransactionStorage).completeTransaction(TRANSACTION_ID, BUYER_ID);
   }
 
   /**
@@ -296,13 +296,13 @@ class MarketplaceTransactionUseCaseImplTest {
   @Test
   @DisplayName("Test caso de uso completeTransaction Ko")
   void completeTransactionKoTest() {
-    when(marketplaceTransactionStorage.completeTransaction(TRANSACTION_ID, SELLER_ID))
+    when(marketplaceTransactionStorage.completeTransaction(TRANSACTION_ID, BUYER_ID))
         .thenThrow(new IllegalStateException("La reserva ya no está activa"));
 
     IllegalStateException exception =
         assertThrows(
             IllegalStateException.class,
-            () -> marketplaceTransactionUseCase.completeTransaction(TRANSACTION_ID, SELLER_ID));
+            () -> marketplaceTransactionUseCase.completeTransaction(TRANSACTION_ID, BUYER_ID));
 
     assertEquals("La reserva ya no está activa", exception.getMessage());
   }

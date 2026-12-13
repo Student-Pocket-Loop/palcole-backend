@@ -559,9 +559,13 @@ Authorization: Bearer {{loginUser.response.body.$.access_token}}
 GET {{baseUrl}}/marketplace-transactions/{{reserveItem.response.body.$.transactionId}}
 Authorization: Bearer {{loginUser.response.body.$.access_token}}
 
-### COMPLETAR COMPRA (solo vendedor, confirmar entrega)
+### CONFIRMAR RECEPCIÓN COMO VENDEDOR (debe devolver 403)
 POST {{baseUrl}}/marketplace-transactions/{{reserveItem.response.body.$.transactionId}}/complete
 Authorization: Bearer {{loginUser.response.body.$.access_token}}
+
+### COMPLETAR COMPRA (Lucía confirma la recepción)
+POST {{baseUrl}}/marketplace-transactions/{{reserveItem.response.body.$.transactionId}}/complete
+Authorization: Bearer {{loginLucia.response.body.$.access_token}}
 
 ### CANCELAR RESERVA (alternativa a completar; comprador o vendedor)
 POST {{baseUrl}}/marketplace-transactions/{{reserveItem.response.body.$.transactionId}}/cancel
