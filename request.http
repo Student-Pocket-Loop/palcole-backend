@@ -372,6 +372,37 @@ Authorization: Bearer {{loginAdmin.response.body.$.access_token}}
     "itemCondition": "COMO_NUEVO"
 }
 
+### PUBLICAR ARTÍCULO CON IMAGEN EN UNA SOLA PETICIÓN
+# Requiere CLOUDINARY_URL. El archivo PNG está incluido con las pruebas.
+# @name createItemWithImage
+POST {{baseUrl}}/academic-items/
+Authorization: Bearer {{loginUser.response.body.$.access_token}}
+Content-Type: multipart/form-data; boundary=PalcoleCreateItemBoundary
+
+--PalcoleCreateItemBoundary
+Content-Disposition: form-data; name="item"
+Content-Type: application/json
+
+{
+    "studentId": 2,
+    "categoryId": 1,
+    "title": "Libro con imagen de prueba",
+    "description": "Anuncio publicado con su imagen en una sola petición.",
+    "price": 5.00,
+    "itemCondition": "USADO",
+    "listingType": "VENTA"
+}
+--PalcoleCreateItemBoundary
+Content-Disposition: form-data; name="images"; filename="test-image.png"
+Content-Type: image/png
+
+< ./src/test/resources/test-image.png
+--PalcoleCreateItemBoundary--
+
+### BORRAR EL ARTÍCULO PUBLICADO CON IMAGEN
+DELETE {{baseUrl}}/academic-items/{{createItemWithImage.response.body.$.itemId}}
+Authorization: Bearer {{loginUser.response.body.$.access_token}}
+
 ### ACADEMIC ITEMS - CREATE AN ITEM FOR IMAGE CRUD TEST
 # Ejecuta primero LOGIN ADMIN. Devuelve itemId para las siguientes peticiones.
 # @name createImageCrudItem
@@ -528,9 +559,13 @@ Authorization: Bearer {{loginUser.response.body.$.access_token}}
 GET {{baseUrl}}/marketplace-transactions/{{reserveItem.response.body.$.transactionId}}
 Authorization: Bearer {{loginUser.response.body.$.access_token}}
 
-### COMPLETAR COMPRA (solo vendedor, confirmar entrega)
+### CONFIRMAR RECEPCIÓN COMO VENDEDOR (debe devolver 403)
 POST {{baseUrl}}/marketplace-transactions/{{reserveItem.response.body.$.transactionId}}/complete
 Authorization: Bearer {{loginUser.response.body.$.access_token}}
+
+### COMPLETAR COMPRA (Lucía confirma la recepción)
+POST {{baseUrl}}/marketplace-transactions/{{reserveItem.response.body.$.transactionId}}/complete
+Authorization: Bearer {{loginLucia.response.body.$.access_token}}
 
 ### CANCELAR RESERVA (alternativa a completar; comprador o vendedor)
 POST {{baseUrl}}/marketplace-transactions/{{reserveItem.response.body.$.transactionId}}/cancel

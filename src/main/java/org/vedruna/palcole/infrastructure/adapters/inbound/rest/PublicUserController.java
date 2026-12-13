@@ -32,6 +32,7 @@ public class PublicUserController {
 
   /** Caso de uso que obtiene la información pública del perfil. */
   private final SelectPublicUserProfileUseCase selectPublicUserProfileUseCase;
+
   /** Conversor entre los modelos de dominio y los DTO de artículos académicos. */
   private final AcademicItemInConverter academicItemInConverter;
 

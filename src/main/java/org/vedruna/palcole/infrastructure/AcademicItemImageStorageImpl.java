@@ -72,7 +72,8 @@ public class AcademicItemImageStorageImpl implements AcademicItemImageStorage {
    * @param imageUploads imágenes a subir; si es {@code null} o está vacía no hace nada
    * @return lista de imágenes persistidas convertidas a dominio, en el orden de subida
    * @throws AcademicItemNotFoundException si el artículo no existe
-   * @throws InvalidAcademicItemImageException si se supera el límite de imágenes o alguna no es válida
+   * @throws InvalidAcademicItemImageException si se supera el límite de imágenes o alguna no es
+   *     válida
    */
   @Override
   @Transactional
@@ -93,7 +94,8 @@ public class AcademicItemImageStorageImpl implements AcademicItemImageStorage {
     }
 
     long existingCount = academicItemImageRepository.countByAcademicItemItemId(itemId);
-    log.debug("Solicitud de subida de {} imágenes para el artículo {}", imageUploads.size(), itemId);
+    log.debug(
+        "Solicitud de subida de {} imágenes para el artículo {}", imageUploads.size(), itemId);
     if (existingCount + imageUploads.size() > MAX_IMAGES_PER_ITEM) {
       throw new InvalidAcademicItemImageException("Un artículo puede tener como máximo 5 imágenes");
     }
@@ -277,8 +279,8 @@ public class AcademicItemImageStorageImpl implements AcademicItemImageStorage {
    * binaria coherente.
    *
    * @param imageUpload archivo a validar
-   * @throws InvalidAcademicItemImageException si el archivo está vacío, supera 10 MB o no es una imagen
-   *     JPEG, PNG o WebP válida
+   * @throws InvalidAcademicItemImageException si el archivo está vacío, supera 10 MB o no es una
+   *     imagen JPEG, PNG o WebP válida
    */
   private void validateUpload(AcademicItemImageUpload imageUpload) {
     if (imageUpload == null) {

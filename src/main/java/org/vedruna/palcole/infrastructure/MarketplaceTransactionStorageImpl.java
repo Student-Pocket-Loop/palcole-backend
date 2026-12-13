@@ -34,9 +34,9 @@ import org.vedruna.palcole.persistance.repository.UserRepository;
  * Adaptador de salida de las transacciones de marketplace. Implementa el puerto {@link
  * MarketplaceTransactionStorage} sobre los repositorios de transacciones y de artículos académicos.
  *
- * <p>Gestiona el ciclo de vida de una reserva: creación, cancelación y confirmación de entrega. El
- * estado del artículo se mantiene sincronizado con el de la transacción y todas las operaciones de
- * cambio bloquean el artículo y la transacción de forma pesimista para evitar reservas
+ * <p>Gestiona el ciclo de vida de una reserva: creación, cancelación y confirmación de recepción.
+ * El estado del artículo se mantiene sincronizado con el de la transacción y todas las operaciones
+ * de cambio bloquean el artículo y la transacción de forma pesimista para evitar reservas
  * concurrentes. Los cambios de estado invalidan la caché del artículo y los listados paginados,
  * incluido el de artículos disponibles.
  */
@@ -208,30 +208,30 @@ public class MarketplaceTransactionStorageImpl implements MarketplaceTransaction
   }
 
   /**
-   * Confirma la entrega de una reserva. Solo el vendedor puede completarla.
+   * Confirma la recepción de un artículo reservado. Solo el comprador puede completarla.
    *
    * <p>Marca el artículo como {@link SaleStatus#ENTREGADO} y la transacción como {@link
    * MarketplaceTransactionStatus#COMPLETADO}, registrando la fecha de finalización. La operación
    * bloquea el artículo y la transacción e invalida las cachés de artículos.
    *
    * @param transactionId identificador de la transacción
-   * @param sellerId identificador del vendedor que confirma la entrega
+   * @param buyerId identificador del comprador que confirma la recepción
    * @return la transacción completada convertida a dominio
    * @throws MarketplaceTransactionNotFoundException si la transacción no existe
    * @throws AcademicItemNotFoundException si el artículo asociado no existe
-   * @throws OperationNotAllowedException si el usuario no es el vendedor
+   * @throws OperationNotAllowedException si el usuario no es el comprador
    * @throws MarketplaceTransactionConflictException si la reserva ya no está activa
    */
   @Override
   @CacheEvict(
       value = {"academicItems", "academicItemsPage", "academicItemsAvailablePage"},
       allEntries = true)
-  public MarketplaceTransaction completeTransaction(Integer transactionId, Integer sellerId) {
+  public MarketplaceTransaction completeTransaction(Integer transactionId, Integer buyerId) {
     MarketplaceTransactionEntity transaction = lockTransaction(transactionId);
     AcademicItemEntity item = lockItem(transaction.getItem().getItemId());
 
-    if (!transaction.getSeller().getUserId().equals(sellerId)) {
-      throw new OperationNotAllowedException("Solo el vendedor puede confirmar la entrega.");
+    if (!transaction.getBuyer().getUserId().equals(buyerId)) {
+      throw new OperationNotAllowedException("Solo el comprador puede confirmar la recepción.");
     }
     requireReserved(transaction, item);
 
@@ -239,7 +239,7 @@ public class MarketplaceTransactionStorageImpl implements MarketplaceTransaction
     transaction.setStatus(MarketplaceTransactionStatus.COMPLETADO);
     transaction.setCompletedAt(LocalDateTime.now());
     academicItemRepository.saveAndFlush(item);
-    log.debug("Entrega registrada para la transacción {}", transactionId);
+    log.debug("Recepción confirmada para la transacción {}", transactionId);
     return marketplaceTransactionOutConverter.toDomain(
         marketplaceTransactionRepository.save(transaction));
   }
@@ -494,8 +494,7 @@ public class MarketplaceTransactionStorageImpl implements MarketplaceTransaction
   private void requireReserved(MarketplaceTransactionEntity transaction, AcademicItemEntity item) {
     requireActive(transaction);
     if (item.getSaleStatus() != SaleStatus.RESERVADO) {
-      throw new MarketplaceTransactionConflictException(
-          "El artículo ya no figura como reservado.");
+      throw new MarketplaceTransactionConflictException("El artículo ya no figura como reservado.");
     }
   }
 

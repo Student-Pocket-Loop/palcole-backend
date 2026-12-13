@@ -93,7 +93,8 @@ public class ReviewStorageImpl implements ReviewStorage {
    * @param reviewerId identificador del usuario que valora
    * @return la valoración persistida convertida a dominio
    * @throws MarketplaceTransactionNotFoundException si la transacción no existe
-   * @throws OperationNotAllowedException si el usuario no es comprador ni vendedor de la transacción
+   * @throws OperationNotAllowedException si el usuario no es comprador ni vendedor de la
+   *     transacción
    * @throws ReviewConflictException si la transacción no está completada o ya fue valorada por el
    *     usuario
    */

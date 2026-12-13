@@ -44,7 +44,7 @@ import org.vedruna.palcole.persistance.model.UserEntity;
  */
 @Tag(
     name = "Marketplace Transactions",
-    description = "Reservas, confirmación de entrega y cancelación de artículos")
+    description = "Reservas, confirmación de recepción y cancelación de artículos")
 @SecurityRequirement(name = "bearerAuth")
 @AllArgsConstructor
 @Validated
@@ -55,6 +55,7 @@ public class MarketplaceTransactionController {
 
   /** Puerto de entrada para consultar y modificar reservas del marketplace. */
   private final MarketplaceTransactionUseCase marketplaceTransactionUseCase;
+
   /** Conversor entre los modelos de dominio y los DTO de reservas. */
   private final MarketplaceTransactionInConverter marketplaceTransactionInConverter;
 
@@ -300,21 +301,21 @@ public class MarketplaceTransactionController {
   }
 
   /**
-   * Confirma la entrega del artículo por parte del vendedor y completa la transacción.
+   * Confirma la recepción del artículo por parte del comprador y completa la transacción.
    *
    * @param transactionId identificador de la transacción
-   * @param user usuario autenticado (debe ser el vendedor)
+   * @param user usuario autenticado (debe ser el comprador)
    * @return respuesta 200 con la {@link MarketplaceTransactionDTO} completada
    */
   @Operation(
-      summary = "Confirmar la entrega",
+      summary = "Confirmar la recepción",
       description =
-          "Solo el vendedor de la reserva puede confirmar la entrega y completar la compra.")
+          "Solo el comprador de la reserva puede confirmar la recepción y completar la compra.")
   @ApiResponses({
     @ApiResponse(responseCode = "200", description = "Compra completada"),
     @ApiResponse(
         responseCode = "403",
-        description = "Solo el vendedor puede completar la compra",
+        description = "Solo el comprador puede completar la compra",
         content = @Content),
     @ApiResponse(
         responseCode = "404",

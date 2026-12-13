@@ -49,7 +49,8 @@ class MarketplaceTransactionControllerTest {
     request.setBuyerId(BUYER_ID);
     MarketplaceTransaction updated =
         createTransaction(MarketplaceTransactionStatus.RESERVADO, null, null);
-    when(marketplaceTransactionUseCase.updateMarketplaceTransaction(TRANSACTION_ID, ITEM_ID, BUYER_ID))
+    when(marketplaceTransactionUseCase.updateMarketplaceTransaction(
+            TRANSACTION_ID, ITEM_ID, BUYER_ID))
         .thenReturn(updated);
 
     ResponseEntity<MarketplaceTransactionDTO> response =
@@ -408,22 +409,22 @@ class MarketplaceTransactionControllerTest {
     MarketplaceTransactionDTO expected =
         createDto(
             MarketplaceTransactionStatus.COMPLETADO, LocalDateTime.of(2026, 12, 1, 11, 0), null);
-    when(marketplaceTransactionUseCase.completeTransaction(TRANSACTION_ID, SELLER_ID))
+    when(marketplaceTransactionUseCase.completeTransaction(TRANSACTION_ID, BUYER_ID))
         .thenReturn(transaction);
 
     ResponseEntity<MarketplaceTransactionDTO> response =
-        marketplaceTransactionController.completeTransaction(TRANSACTION_ID, createUser(SELLER_ID));
+        marketplaceTransactionController.completeTransaction(TRANSACTION_ID, createUser(BUYER_ID));
 
     assertEquals(HttpStatus.OK, response.getStatusCode());
     assertEquals(expected, response.getBody());
-    verify(marketplaceTransactionUseCase).completeTransaction(TRANSACTION_ID, SELLER_ID);
+    verify(marketplaceTransactionUseCase).completeTransaction(TRANSACTION_ID, BUYER_ID);
   }
 
   /** Comprueba que {@code completeTransaction} propaga la excepción cuando falla el cierre. */
   @Test
   @DisplayName("Test controlador completeTransaction Ko")
   void completeTransactionKoTest() {
-    when(marketplaceTransactionUseCase.completeTransaction(TRANSACTION_ID, SELLER_ID))
+    when(marketplaceTransactionUseCase.completeTransaction(TRANSACTION_ID, BUYER_ID))
         .thenThrow(new IllegalStateException("La reserva ya no está activa"));
 
     IllegalStateException exception =
@@ -431,7 +432,7 @@ class MarketplaceTransactionControllerTest {
             IllegalStateException.class,
             () ->
                 marketplaceTransactionController.completeTransaction(
-                    TRANSACTION_ID, createUser(SELLER_ID)));
+                    TRANSACTION_ID, createUser(BUYER_ID)));
 
     assertEquals("La reserva ya no está activa", exception.getMessage());
   }

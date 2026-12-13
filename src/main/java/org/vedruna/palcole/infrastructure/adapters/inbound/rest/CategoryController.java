@@ -56,14 +56,19 @@ public class CategoryController {
 
   /** Caso de uso que crea categorías. */
   private final NewCategoryUseCase newCategoryUseCase;
+
   /** Caso de uso que elimina categorías. */
   private final DeleteCategoryUseCase deleteCategoryUseCase;
+
   /** Caso de uso que lista categorías. */
   private final SelectAllCategoriesUseCase selectAllCategoriesUseCase;
+
   /** Caso de uso que consulta categorías por identificador. */
   private final SelectCategoryByIdUseCase selectCategoryByIdUseCase;
+
   /** Caso de uso que actualiza categorías. */
   private final UpdateCategoryUseCase updateCategoryUseCase;
+
   /** Conversor entre los modelos de dominio y los DTO de categorías. */
   private final CategoryInConverter categoryInConverter;
 

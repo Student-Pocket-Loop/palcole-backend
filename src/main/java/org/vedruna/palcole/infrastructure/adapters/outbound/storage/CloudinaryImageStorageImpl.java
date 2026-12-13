@@ -20,6 +20,7 @@ public class CloudinaryImageStorageImpl implements CloudinaryImageStorage {
 
   /** URL de configuración que permite abrir la conexión con Cloudinary. */
   private final String cloudinaryUrl;
+
   /** Factoría que crea el cliente de Cloudinary a partir de su URL. */
   private final Function<String, Cloudinary> cloudinaryFactory;
 
@@ -50,8 +51,8 @@ public class CloudinaryImageStorageImpl implements CloudinaryImageStorage {
    * @param itemId identificador del artículo académico asociado.
    * @param imageUpload datos binarios y metadatos de la imagen a subir.
    * @return modelo de imagen con el identificador público y la URL segura generada.
-   * @throws AcademicItemImageStorageException si falla la subida o Cloudinary no devuelve la referencia
-   *     completa.
+   * @throws AcademicItemImageStorageException si falla la subida o Cloudinary no devuelve la
+   *     referencia completa.
    */
   @Override
   @SuppressWarnings("unchecked")
@@ -93,7 +94,8 @@ public class CloudinaryImageStorageImpl implements CloudinaryImageStorage {
    * Elimina una imagen almacenada en Cloudinary a partir de su identificador público.
    *
    * @param cloudinaryPublicId identificador público de la imagen en Cloudinary.
-   * @throws AcademicItemImageStorageException si falla la eliminación o Cloudinary no confirma la operación.
+   * @throws AcademicItemImageStorageException si falla la eliminación o Cloudinary no confirma la
+   *     operación.
    */
   @Override
   public void delete(String cloudinaryPublicId) {

@@ -98,7 +98,8 @@ class AuthServiceImplTest {
   }
 
   /**
-   * Verifica que se lanza {@link AuthenticationUserNotFoundException} si el usuario no existe en base de datos.
+   * Verifica que se lanza {@link AuthenticationUserNotFoundException} si el usuario no existe en
+   * base de datos.
    */
   @Test
   void testLogin_userNotFoundInDb() {
@@ -276,7 +277,8 @@ class AuthServiceImplTest {
   }
 
   /**
-   * Verifica que el registro lanza {@link DefaultRoleNotFoundException} si no existe el rol por defecto.
+   * Verifica que el registro lanza {@link DefaultRoleNotFoundException} si no existe el rol por
+   * defecto.
    */
   @Test
   void testRegister_roleNotFound() {

@@ -61,13 +61,13 @@ public interface MarketplaceTransactionStorage {
   MarketplaceTransaction reserveItem(Integer itemId, Integer buyerId);
 
   /**
-   * Completa una transacción por parte del vendedor.
+   * Completa una transacción cuando el comprador confirma la recepción.
    *
    * @param transactionId identificador de la transacción.
-   * @param sellerId identificador del usuario vendedor.
+   * @param buyerId identificador del usuario comprador.
    * @return la transacción actualizada como completada.
    */
-  MarketplaceTransaction completeTransaction(Integer transactionId, Integer sellerId);
+  MarketplaceTransaction completeTransaction(Integer transactionId, Integer buyerId);
 
   /**
    * Cancela una transacción por petición de uno de los participantes.

@@ -58,10 +58,13 @@ public class FavoritePromotionController {
 
   /** Caso de uso que crea promociones favoritas. */
   private final NewFavoritePromotionUseCase newFavoritePromotionUseCase;
+
   /** Caso de uso que elimina promociones favoritas. */
   private final DeleteFavoritePromotionUseCase deleteFavoritePromotionUseCase;
+
   /** Caso de uso que lista promociones favoritas. */
   private final SelectAllFavoritePromotionsUseCase selectAllFavoritePromotionsUseCase;
+
   /** Caso de uso que consulta promociones favoritas por identificador. */
   private final SelectFavoritePromotionByIdUseCase selectFavoritePromotionByIdUseCase;
 
