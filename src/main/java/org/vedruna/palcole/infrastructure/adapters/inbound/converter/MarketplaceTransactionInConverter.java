@@ -1,6 +1,5 @@
 package org.vedruna.palcole.infrastructure.adapters.inbound.converter;
 
-import java.util.ArrayList;
 import java.util.List;
 import org.mapstruct.Mapper;
 import org.springframework.data.domain.Page;
@@ -31,6 +30,14 @@ public interface MarketplaceTransactionInConverter {
   MarketplaceTransactionDTO toDto(MarketplaceTransaction transaction);
 
   /**
+   * Traduce una lista de transacciones a los DTO que devuelve la API.
+   *
+   * @param transactions transacciones del dominio
+   * @return lista de transacciones para la respuesta HTTP
+   */
+  List<MarketplaceTransactionDTO> toDtoList(List<MarketplaceTransaction> transactions);
+
+  /**
    * Adapta la paginación de Spring Data al modelo de paginación del dominio.
    *
    * @param pageable paginación recibida en la petición HTTP
@@ -51,10 +58,7 @@ public interface MarketplaceTransactionInConverter {
    */
   default Page<MarketplaceTransactionDTO> toMarketplaceTransactionsPage(
       PageModel<MarketplaceTransaction> pageModel, PageableModel pageableModel) {
-    List<MarketplaceTransactionDTO> transactions = new ArrayList<>(pageModel.getContent().size());
-    for (MarketplaceTransaction transaction : pageModel.getContent()) {
-      transactions.add(toDto(transaction));
-    }
+    List<MarketplaceTransactionDTO> transactions = toDtoList(pageModel.getContent());
     PageRequest pageRequest =
         PageableUtils.toPageRequest(
             pageModel.getNumber(),

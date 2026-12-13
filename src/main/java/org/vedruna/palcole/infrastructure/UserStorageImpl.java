@@ -2,6 +2,7 @@ package org.vedruna.palcole.infrastructure;
 
 import java.time.LocalDateTime;
 import lombok.AllArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.security.crypto.password.PasswordEncoder;
@@ -31,6 +32,7 @@ import org.vedruna.palcole.persistance.repository.UserRepository;
  */
 @Component
 @AllArgsConstructor
+@Slf4j
 public class UserStorageImpl implements UserStorage {
 
   /** Nombre del rol que se considera administrador dentro del sistema. */
@@ -97,7 +99,9 @@ public class UserStorageImpl implements UserStorage {
     userEntity.setEmail(newUser.getEmail());
     updatePasswordIfPresent(userEntity, newUser.getPassword());
 
-    return userOutConverter.toDomain(userRepository.save(userEntity));
+    UserEntity updated = userRepository.save(userEntity);
+    log.debug("Perfil {} actualizado", userId);
+    return userOutConverter.toDomain(updated);
   }
 
   /**
@@ -139,7 +143,9 @@ public class UserStorageImpl implements UserStorage {
     userEntity.setIsLocked(newLocked);
     updatePasswordIfPresent(userEntity, newUser.getPassword());
 
-    return userOutConverter.toDomain(userRepository.save(userEntity));
+    UserEntity updated = userRepository.save(userEntity);
+    log.debug("Cuenta {} editada desde administración", userId);
+    return userOutConverter.toDomain(updated);
   }
 
   /**
@@ -224,6 +230,7 @@ public class UserStorageImpl implements UserStorage {
 
     userEntity.setPassword(passwordEncoder.encode(newPassword));
     userRepository.save(userEntity);
+    log.info("Contraseña actualizada para la cuenta {}", userId);
   }
 
   /**

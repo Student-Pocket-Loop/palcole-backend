@@ -7,10 +7,13 @@ import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import lombok.AllArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Component;
+import org.springframework.transaction.annotation.Transactional;
 import org.vedruna.palcole.domain.exception.academicItems.AcademicItemNotFoundException;
+import org.vedruna.palcole.domain.exception.conversations.ConversationConflictException;
 import org.vedruna.palcole.domain.exception.conversations.ConversationNotFoundException;
 import org.vedruna.palcole.domain.exception.users.UserNotFoundException;
 import org.vedruna.palcole.domain.model.Conversation;
@@ -39,6 +42,7 @@ import org.vedruna.palcole.persistance.repository.UserRepository;
  */
 @Component
 @AllArgsConstructor
+@Slf4j
 public class ConversationStorageImpl implements ConversationStorage {
 
   /** Repositorio JPA de conversaciones. */
@@ -91,6 +95,9 @@ public class ConversationStorageImpl implements ConversationStorage {
   /**
    * Busca la conversación de un comprador sobre un artículo concreto.
    *
+   * <p>Bloquea el artículo durante la transacción de apertura para evitar que coincida con una
+   * edición de otra conversación del mismo artículo.
+   *
    * @param itemId identificador del artículo
    * @param buyerId identificador del comprador
    * @return la conversación existente, o vacío si todavía no se ha abierto
@@ -99,7 +106,7 @@ public class ConversationStorageImpl implements ConversationStorage {
   public Optional<Conversation> findConversationByItemAndBuyer(Integer itemId, Integer buyerId) {
     AcademicItemEntity item =
         academicItemRepository
-            .findById(itemId)
+            .findAcademicItemForUpdateByItemId(itemId)
             .orElseThrow(() -> new AcademicItemNotFoundException(itemId));
 
     UserEntity buyer =
@@ -179,6 +186,48 @@ public class ConversationStorageImpl implements ConversationStorage {
     conversationEntity.setBuyer(buyerEntity);
 
     return conversationOutConverter.toDomain(conversationRepository.save(conversationEntity));
+  }
+
+  /**
+   * Actualiza el artículo y comprador de una conversación sin mensajes.
+   *
+   * <p>Bloquea el artículo y la conversación para coordinar la edición con el alta de chats y el
+   * envío de mensajes.
+   *
+   * @param conversationId identificador de la conversación
+   * @param itemId identificador del nuevo artículo
+   * @param buyerId identificador del nuevo comprador
+   * @return la conversación actualizada
+   * @throws ConversationConflictException si hay mensajes o si ya existe un chat para la pareja
+   *     indicada
+   */
+  @Override
+  @Transactional
+  public Conversation updateConversation(Integer conversationId, Integer itemId, Integer buyerId) {
+    AcademicItemEntity item =
+        academicItemRepository
+            .findAcademicItemForUpdateByItemId(itemId)
+            .orElseThrow(() -> new AcademicItemNotFoundException(itemId));
+    ConversationEntity conversation =
+        conversationRepository
+            .findForUpdateByConversationId(conversationId)
+            .orElseThrow(() -> new ConversationNotFoundException(conversationId));
+    if (messageRepository.existsByConversation_ConversationId(conversationId)) {
+      throw new ConversationConflictException("La conversación ya contiene mensajes.");
+    }
+
+    UserEntity buyer =
+        userRepository.findById(buyerId).orElseThrow(() -> new UserNotFoundException(buyerId));
+    if (conversationRepository.existsByItemAndBuyerAndConversationIdNot(
+        item, buyer, conversationId)) {
+      throw new ConversationConflictException(
+          "Ya existe una conversación para ese artículo y comprador.");
+    }
+
+    conversation.setItem(item);
+    conversation.setBuyer(buyer);
+    log.debug("Conversación {} editada para el artículo {}", conversationId, itemId);
+    return conversationOutConverter.toDomain(conversationRepository.save(conversation));
   }
 
   /**

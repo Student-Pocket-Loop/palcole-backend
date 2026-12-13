@@ -28,23 +28,28 @@ import org.vedruna.palcole.persistance.model.UserEntity;
 @Table(name = "conversations")
 public class ConversationEntity {
 
+  /** Identificador de la conversación. */
   @Id
   @GeneratedValue(strategy = GenerationType.IDENTITY)
   @Column(name = "conversation_id")
   Integer conversationId;
 
+  /** Artículo sobre el que se realiza la operación. */
   @ManyToOne(fetch = FetchType.LAZY, optional = false)
   @JoinColumn(name = "item_id", referencedColumnName = "item_id", nullable = false)
   AcademicItemEntity item;
 
+  /** Cuenta compradora asociada al registro. */
   @ManyToOne(fetch = FetchType.LAZY, optional = false)
   @JoinColumn(name = "buyer_id", referencedColumnName = "user_id", nullable = false)
   UserEntity buyer;
 
+  /** Fecha y hora de apertura de la conversación. */
   @Column(name = "started_at")
   LocalDateTime startedAt;
 
   // La FK messages.conversation_id es ON DELETE CASCADE: lo hace la base de datos
+  /** Mensajes intercambiados dentro de la conversación. */
   @OneToMany(mappedBy = "conversation")
   @OnDelete(action = OnDeleteAction.CASCADE)
   @ToString.Exclude

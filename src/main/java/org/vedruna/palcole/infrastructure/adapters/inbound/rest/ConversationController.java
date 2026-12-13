@@ -26,6 +26,7 @@ import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
@@ -38,12 +39,14 @@ import org.vedruna.palcole.domain.ports.inbound.conversations.NewConversationUse
 import org.vedruna.palcole.domain.ports.inbound.conversations.SelectAllConversationsUseCase;
 import org.vedruna.palcole.domain.ports.inbound.conversations.SelectConversationByIdUseCase;
 import org.vedruna.palcole.domain.ports.inbound.conversations.SelectMyConversationsUseCase;
+import org.vedruna.palcole.domain.ports.inbound.conversations.UpdateConversationUseCase;
 import org.vedruna.palcole.domain.ports.inbound.messages.SelectConversationMessagesUseCase;
 import org.vedruna.palcole.infrastructure.adapters.inbound.converter.ConversationInConverter;
 import org.vedruna.palcole.infrastructure.adapters.inbound.converter.MessageInConverter;
 import org.vedruna.palcole.infrastructure.adapters.inbound.dto.conversations.ConversationDTO;
 import org.vedruna.palcole.infrastructure.adapters.inbound.dto.conversations.ConversationSummaryDTO;
 import org.vedruna.palcole.infrastructure.adapters.inbound.dto.conversations.InsertConversationDTO;
+import org.vedruna.palcole.infrastructure.adapters.inbound.dto.conversations.UpdateConversationDTO;
 import org.vedruna.palcole.infrastructure.adapters.inbound.dto.messages.MessageDTO;
 import org.vedruna.palcole.persistance.model.UserEntity;
 
@@ -65,13 +68,25 @@ import org.vedruna.palcole.persistance.model.UserEntity;
 @RequestMapping("/api/v1/conversations")
 public class ConversationController {
 
+  /** Caso de uso que crea conversaciones. */
   private final NewConversationUseCase newConversationUseCase;
+  /** Caso de uso que elimina conversaciones. */
   private final DeleteConversationUseCase deleteConversationUseCase;
+  /** Caso de uso que lista conversaciones. */
   private final SelectAllConversationsUseCase selectAllConversationsUseCase;
+  /** Caso de uso que consulta conversaciones por identificador. */
   private final SelectConversationByIdUseCase selectConversationByIdUseCase;
+
+  /** Caso de uso que valida y guarda la edición. */
+  private final UpdateConversationUseCase updateConversationUseCase;
+
+  /** Caso de uso que lista los chats en los que participa la cuenta. */
   private final SelectMyConversationsUseCase selectMyConversationsUseCase;
+  /** Caso de uso que consulta los mensajes de una conversación. */
   private final SelectConversationMessagesUseCase selectConversationMessagesUseCase;
+  /** Conversor entre los modelos de dominio y los DTO de conversaciones. */
   private final ConversationInConverter conversationInConverter;
+  /** Conversor entre los modelos de dominio y los DTO de mensajes. */
   private final MessageInConverter messageInConverter;
 
   /**
@@ -354,5 +369,39 @@ public class ConversationController {
           Integer conversationId) {
     deleteConversationUseCase.deleteConversation(conversationId);
     return ResponseEntity.noContent().build();
+  }
+
+  /**
+   * Actualiza una conversación sin mensajes. Requiere el rol ADMIN.
+   *
+   * @param conversationId identificador de la conversación que se quiere editar
+   * @param updateDTO datos que se quieren guardar
+   * @return respuesta HTTP 200 con la conversación actualizada
+   */
+  @Operation(
+      summary = "Actualizar una conversación",
+      description =
+          "Cambia el artículo y comprador de una conversación sin mensajes. Requiere ADMIN.")
+  @ApiResponses({
+    @ApiResponse(responseCode = "200", description = "Registro actualizado"),
+    @ApiResponse(responseCode = "400", description = "Datos inválidos", content = @Content),
+    @ApiResponse(responseCode = "403", description = "Permisos insuficientes", content = @Content),
+    @ApiResponse(
+        responseCode = "404",
+        description = "Registro o relación inexistente",
+        content = @Content),
+    @ApiResponse(
+        responseCode = "409",
+        description = "La actualización entra en conflicto con los datos actuales",
+        content = @Content)
+  })
+  @PreAuthorize("hasRole('ADMIN')")
+  @PutMapping("/{conversationId}")
+  public ResponseEntity<ConversationDTO> updateConversation(
+      @PathVariable Integer conversationId, @Valid @RequestBody UpdateConversationDTO updateDTO) {
+    return ResponseEntity.ok(
+        conversationInConverter.toDto(
+            updateConversationUseCase.updateConversation(
+                conversationId, updateDTO.getItemId(), updateDTO.getBuyerId())));
   }
 }

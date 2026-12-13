@@ -24,6 +24,7 @@ import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
@@ -33,6 +34,7 @@ import org.vedruna.palcole.domain.ports.inbound.reviews.ReviewUseCase;
 import org.vedruna.palcole.infrastructure.adapters.inbound.converter.ReviewInConverter;
 import org.vedruna.palcole.infrastructure.adapters.inbound.dto.reviews.CreateReviewDTO;
 import org.vedruna.palcole.infrastructure.adapters.inbound.dto.reviews.ReviewDTO;
+import org.vedruna.palcole.infrastructure.adapters.inbound.dto.reviews.UpdateReviewDTO;
 import org.vedruna.palcole.persistance.model.UserEntity;
 
 /**
@@ -49,7 +51,9 @@ import org.vedruna.palcole.persistance.model.UserEntity;
 @RequestMapping("/api/v1/reviews")
 public class ReviewController {
 
+  /** Puerto de entrada para crear, consultar y moderar valoraciones. */
   private final ReviewUseCase reviewUseCase;
+  /** Conversor entre los modelos de dominio y los DTO de valoraciones. */
   private final ReviewInConverter reviewInConverter;
 
   /**
@@ -175,5 +179,49 @@ public class ReviewController {
           Integer reviewId) {
     reviewUseCase.deleteReview(reviewId);
     return ResponseEntity.noContent().build();
+  }
+
+  /**
+   * Actualiza la puntuación y el comentario de una valoración activa.
+   *
+   * @param reviewId identificador de la valoración que se quiere editar
+   * @param updateDTO nueva puntuación y comentario
+   * @param user usuario autenticado que solicita la edición
+   * @return respuesta HTTP 200 con la valoración actualizada
+   */
+  @Operation(
+      summary = "Actualizar una valoración",
+      description =
+          "El autor o un ADMIN pueden editar la puntuación y el comentario de una valoración activa.")
+  @ApiResponses({
+    @ApiResponse(responseCode = "200", description = "Valoración actualizada"),
+    @ApiResponse(
+        responseCode = "400",
+        description = "Puntuación o comentario no válidos",
+        content = @Content),
+    @ApiResponse(responseCode = "403", description = "Permisos insuficientes", content = @Content),
+    @ApiResponse(responseCode = "404", description = "La valoración no existe", content = @Content),
+    @ApiResponse(
+        responseCode = "409",
+        description = "La valoración está eliminada",
+        content = @Content)
+  })
+  @PreAuthorize("isAuthenticated()")
+  @PutMapping("/{reviewId}")
+  public ResponseEntity<ReviewDTO> updateReview(
+      @PathVariable Integer reviewId,
+      @RequestBody @Valid UpdateReviewDTO updateDTO,
+      @AuthenticationPrincipal UserEntity user) {
+    boolean administrator =
+        user.getAuthorities().stream()
+            .anyMatch(authority -> "ROLE_ADMIN".equals(authority.getAuthority()));
+    Review review =
+        reviewUseCase.updateReview(
+            reviewId,
+            updateDTO.getRating(),
+            updateDTO.getComment(),
+            user.getUserId(),
+            administrator);
+    return ResponseEntity.ok(reviewInConverter.toDto(review));
   }
 }

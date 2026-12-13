@@ -9,6 +9,7 @@ import lombok.Data;
 @Data
 public class InsertConversationDTO {
 
+  /** Identificador del artículo asociado. */
   @Schema(
       description = "Identificador del artículo académico sobre el que se consulta",
       example = "10",
@@ -16,6 +17,7 @@ public class InsertConversationDTO {
   @NotNull(message = "El campo es obligatorio")
   Integer itemId;
 
+  /** Identificador de la persona que compra o se interesa por el artículo. */
   @Schema(
       description = "Identificador del estudiante interesado (comprador)",
       example = "8",

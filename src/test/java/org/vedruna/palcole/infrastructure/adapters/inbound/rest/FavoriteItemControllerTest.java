@@ -34,9 +34,11 @@ import org.vedruna.palcole.domain.ports.inbound.favouriteitems.DeleteFavoriteIte
 import org.vedruna.palcole.domain.ports.inbound.favouriteitems.NewFavoriteItemUseCase;
 import org.vedruna.palcole.domain.ports.inbound.favouriteitems.SelectAllFavoriteItemsUseCase;
 import org.vedruna.palcole.domain.ports.inbound.favouriteitems.SelectFavoriteItemByIdUseCase;
+import org.vedruna.palcole.domain.ports.inbound.favouriteitems.UpdateFavoriteItemUseCase;
 import org.vedruna.palcole.infrastructure.adapters.inbound.converter.FavoriteItemInConverter;
 import org.vedruna.palcole.infrastructure.adapters.inbound.dto.favouriteitem.FavoriteItemDTO;
 import org.vedruna.palcole.infrastructure.adapters.inbound.dto.favouriteitem.InsertFavoriteItemDTO;
+import org.vedruna.palcole.infrastructure.adapters.inbound.dto.favouriteitem.UpdateFavoriteItemDTO;
 
 /** Tests unitarios de {@link FavoriteItemController}, controlador REST para artículos favoritos. */
 @ExtendWith(MockitoExtension.class)
@@ -51,6 +53,9 @@ class FavoriteItemControllerTest {
   @Mock private SelectFavoriteItemByIdUseCase selectFavoriteItemByIdUseCase;
 
   @Mock private FavoriteItemInConverter favoriteItemInConverter;
+
+  /** Dependencia simulada para probar la edición. */
+  @Mock private UpdateFavoriteItemUseCase updateFavoriteItemUseCase;
 
   @InjectMocks private FavoriteItemController favoriteItemController;
 
@@ -354,5 +359,22 @@ class FavoriteItemControllerTest {
 
     assertEquals(
         "No se encuentra el favorito de artículo con userId: 99 e itemId: 98", ex.getMessage());
+  }
+
+  /** Comprueba que la edición devuelve HTTP 200 y el favorito con su nuevo artículo. */
+  @Test
+  void updateReturnsTheUpdatedRecord() {
+    UpdateFavoriteItemDTO update = new UpdateFavoriteItemDTO();
+    update.setNewItemId(4);
+    FavoriteItem updated = new FavoriteItem();
+    FavoriteItemDTO expected = new FavoriteItemDTO();
+    when(updateFavoriteItemUseCase.updateFavoriteItem(2, 3, 4)).thenReturn(updated);
+    when(favoriteItemInConverter.toDto(updated)).thenReturn(expected);
+
+    ResponseEntity<FavoriteItemDTO> response =
+        favoriteItemController.updateFavoriteItem(2, 3, update);
+
+    assertEquals(HttpStatus.OK, response.getStatusCode());
+    assertEquals(expected, response.getBody());
   }
 }

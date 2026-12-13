@@ -8,12 +8,14 @@ import lombok.Data;
 @Data
 public class CategoryDTO {
 
+  /** Identificador de la categoría del recurso. */
   @Schema(
       description = "Identificador único de la categoría",
       example = "1",
       accessMode = Schema.AccessMode.READ_ONLY)
   Integer categoryId;
 
+  /** Nombre visible de la categoría. */
   @Schema(description = "Nombre descriptivo de la categoría", example = "Libros de texto")
   String name;
 }

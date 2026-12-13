@@ -17,6 +17,7 @@ import org.vedruna.palcole.domain.ports.outbound.MarketplaceTransactionStorage;
  */
 public class MarketplaceTransactionUseCaseImpl implements MarketplaceTransactionUseCase {
 
+  /** Puerto de persistencia del ciclo de vida de las reservas. */
   private final MarketplaceTransactionStorage marketplaceTransactionStorage;
 
   /**
@@ -65,6 +66,15 @@ public class MarketplaceTransactionUseCaseImpl implements MarketplaceTransaction
   @Transactional
   public MarketplaceTransaction insertMarketplaceTransaction(Integer itemId, Integer buyerId) {
     return marketplaceTransactionStorage.insertMarketplaceTransaction(itemId, buyerId);
+  }
+
+  /** {@inheritDoc} */
+  @Override
+  @Transactional
+  public MarketplaceTransaction updateMarketplaceTransaction(
+      Integer transactionId, Integer itemId, Integer buyerId) {
+    return marketplaceTransactionStorage.updateMarketplaceTransaction(
+        transactionId, itemId, buyerId);
   }
 
   /**

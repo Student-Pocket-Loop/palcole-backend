@@ -296,9 +296,11 @@ class MessageStorageImplTest {
     conversationMock.setConversationId(1);
     UserEntity senderMock = new UserEntity();
     senderMock.setUserId(2);
+    conversationMock.setBuyer(senderMock);
 
     when(messageOutConverter.toEntity(newMessageInput)).thenReturn(messageEntityNuevoMock);
-    when(conversationRepository.findById(1)).thenReturn(Optional.of(conversationMock));
+    when(conversationRepository.findForUpdateByConversationId(1))
+        .thenReturn(Optional.of(conversationMock));
     when(userRepository.findById(2)).thenReturn(Optional.of(senderMock));
     when(messageRepository.save(messageEntityNuevoMock)).thenReturn(messageEntityGuardadoMock);
     when(messageOutConverter.toDomain(messageEntityGuardadoMock)).thenReturn(messageCreadoMock);
@@ -331,9 +333,11 @@ class MessageStorageImplTest {
     conversationMock.setConversationId(1);
     UserEntity senderMock = new UserEntity();
     senderMock.setUserId(2);
+    conversationMock.setBuyer(senderMock);
 
     when(messageOutConverter.toEntity(newMessageInput)).thenReturn(messageEntityNuevoMock);
-    when(conversationRepository.findById(1)).thenReturn(Optional.of(conversationMock));
+    when(conversationRepository.findForUpdateByConversationId(1))
+        .thenReturn(Optional.of(conversationMock));
     when(userRepository.findById(2)).thenReturn(Optional.of(senderMock));
     when(messageRepository.save(messageEntityNuevoMock))
         .thenThrow(new DataIntegrityViolationException("Conflicto con los datos existentes"));

@@ -29,6 +29,7 @@ import org.vedruna.palcole.domain.model.enums.MarketplaceTransactionStatus;
 import org.vedruna.palcole.domain.modelutils.PageModel;
 import org.vedruna.palcole.domain.modelutils.PageableModel;
 import org.vedruna.palcole.infrastructure.adapters.outbound.converter.ReviewOutConverter;
+import org.vedruna.palcole.infrastructure.adapters.outbound.storage.entity.AcademicItemEntity;
 import org.vedruna.palcole.infrastructure.adapters.outbound.storage.entity.MarketplaceTransactionEntity;
 import org.vedruna.palcole.infrastructure.adapters.outbound.storage.entity.ReviewEntity;
 import org.vedruna.palcole.infrastructure.adapters.outbound.storage.repository.MarketplaceTransactionRepository;
@@ -73,6 +74,9 @@ class ReviewStorageImplTest {
   private MarketplaceTransactionEntity createTransaction(MarketplaceTransactionStatus status) {
     MarketplaceTransactionEntity transaction = new MarketplaceTransactionEntity();
     transaction.setTransactionId(TRANSACTION_ID);
+    AcademicItemEntity item = new AcademicItemEntity();
+    item.setItemId(12);
+    transaction.setItem(item);
     transaction.setBuyer(createUser(BUYER_ID));
     transaction.setSeller(createUser(SELLER_ID));
     transaction.setStatus(status);
@@ -165,6 +169,7 @@ class ReviewStorageImplTest {
     ArgumentCaptor<ReviewEntity> captor = ArgumentCaptor.forClass(ReviewEntity.class);
     verify(reviewRepository).save(captor.capture());
     assertEquals(transaction, captor.getValue().getTransaction());
+    assertEquals(transaction.getItem(), captor.getValue().getItem());
     assertEquals(BUYER_ID, captor.getValue().getReviewer().getUserId());
     assertEquals(SELLER_ID, captor.getValue().getReviewee().getUserId());
     assertEquals(5, captor.getValue().getRating());
@@ -281,7 +286,7 @@ class ReviewStorageImplTest {
   void deleteReviewSetsDeletionTimestampWithoutRemovingRecord() {
     ReviewEntity entity = new ReviewEntity();
     entity.setReviewId(REVIEW_ID);
-    when(reviewRepository.findById(REVIEW_ID)).thenReturn(Optional.of(entity));
+    when(reviewRepository.findForUpdateByReviewId(REVIEW_ID)).thenReturn(Optional.of(entity));
     when(reviewRepository.save(entity)).thenReturn(entity);
 
     reviewStorage.deleteReview(REVIEW_ID);
@@ -301,7 +306,7 @@ class ReviewStorageImplTest {
     entity.setReviewId(REVIEW_ID);
     LocalDateTime deletedAt = LocalDateTime.of(2026, 12, 1, 10, 0);
     entity.setDeletedAt(deletedAt);
-    when(reviewRepository.findById(REVIEW_ID)).thenReturn(Optional.of(entity));
+    when(reviewRepository.findForUpdateByReviewId(REVIEW_ID)).thenReturn(Optional.of(entity));
 
     reviewStorage.deleteReview(REVIEW_ID);
 
@@ -315,9 +320,62 @@ class ReviewStorageImplTest {
    */
   @Test
   void deleteReviewThrowsWhenMissing() {
-    when(reviewRepository.findById(REVIEW_ID)).thenReturn(Optional.empty());
+    when(reviewRepository.findForUpdateByReviewId(REVIEW_ID)).thenReturn(Optional.empty());
 
     assertThrows(ReviewNotFoundException.class, () -> reviewStorage.deleteReview(REVIEW_ID));
     verify(reviewRepository, never()).save(any(ReviewEntity.class));
+  }
+
+  /**
+   * Comprueba que el autor puede editar la puntuación y el comentario conservando las relaciones
+   * originales.
+   */
+  @Test
+  void authorUpdatesOnlyRatingAndComment() {
+    ReviewEntity entity = new ReviewEntity();
+    entity.setReviewer(createUser(BUYER_ID));
+    entity.setReviewee(createUser(SELLER_ID));
+    MarketplaceTransactionEntity transaction =
+        createTransaction(MarketplaceTransactionStatus.COMPLETADO);
+    entity.setTransaction(transaction);
+    entity.setItem(transaction.getItem());
+    Review expected = createReview(BUYER_ID, SELLER_ID);
+    when(reviewRepository.findForUpdateByReviewId(REVIEW_ID)).thenReturn(Optional.of(entity));
+    when(reviewRepository.save(entity)).thenReturn(entity);
+    when(reviewOutConverter.toDomain(entity)).thenReturn(expected);
+
+    assertEquals(expected, reviewStorage.updateReview(REVIEW_ID, 4, "Editado", BUYER_ID, false));
+    assertEquals(4, entity.getRating());
+    assertEquals("Editado", entity.getComment());
+    assertEquals(BUYER_ID, entity.getReviewer().getUserId());
+    assertEquals(SELLER_ID, entity.getReviewee().getUserId());
+    assertEquals(transaction, entity.getTransaction());
+    assertEquals(transaction.getItem(), entity.getItem());
+  }
+
+  /** Comprueba que un usuario ajeno no puede editar la valoración. */
+  @Test
+  void anotherUserCannotEditTheReview() {
+    ReviewEntity entity = new ReviewEntity();
+    entity.setReviewer(createUser(BUYER_ID));
+    when(reviewRepository.findForUpdateByReviewId(REVIEW_ID)).thenReturn(Optional.of(entity));
+
+    assertThrows(
+        AccessDeniedException.class,
+        () -> reviewStorage.updateReview(REVIEW_ID, 4, "Editado", SELLER_ID, false));
+    verify(reviewRepository, never()).save(any());
+  }
+
+  /** Comprueba que un administrador tampoco puede editar una valoración eliminada lógicamente. */
+  @Test
+  void administratorCannotEditADeletedReview() {
+    ReviewEntity entity = new ReviewEntity();
+    entity.setDeletedAt(LocalDateTime.now());
+    when(reviewRepository.findForUpdateByReviewId(REVIEW_ID)).thenReturn(Optional.of(entity));
+
+    assertThrows(
+        ReviewConflictException.class,
+        () -> reviewStorage.updateReview(REVIEW_ID, 4, "Editado", SELLER_ID, true));
+    verify(reviewRepository, never()).save(any());
   }
 }

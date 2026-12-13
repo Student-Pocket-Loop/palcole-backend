@@ -16,6 +16,17 @@ import org.vedruna.palcole.domain.modelutils.PageableModel;
 public interface MarketplaceTransactionUseCase {
 
   /**
+   * Sustituye el artículo y comprador de una reserva activa.
+   *
+   * @param transactionId identificador de la reserva
+   * @param itemId identificador del artículo que quedará reservado
+   * @param buyerId identificador del comprador
+   * @return la reserva actualizada
+   */
+  MarketplaceTransaction updateMarketplaceTransaction(
+      Integer transactionId, Integer itemId, Integer buyerId);
+
+  /**
    * Obtiene una página con todas las transacciones del marketplace.
    *
    * @param pageableModel número de página, tamaño y criterio de ordenación solicitados

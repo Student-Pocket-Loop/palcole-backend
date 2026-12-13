@@ -21,21 +21,25 @@ import lombok.ToString;
 @Table(name = "categories")
 public class CategoryEntity {
 
+  /** Identificador de la categoría del recurso. */
   @Id
   @GeneratedValue(strategy = GenerationType.IDENTITY)
   @Column(name = "category_id")
   Integer categoryId;
 
+  /** Nombre visible de la categoría. */
   @Column(name = "name", nullable = false, length = 100, unique = true)
   String name;
 
   // 1:N sin cascade: la FK es RESTRICT, no se puede borrar una categoría con promociones
+  /** Promociones agrupadas en esta categoría. */
   @OneToMany(mappedBy = "category")
   @ToString.Exclude
   @EqualsAndHashCode.Exclude
   List<PromotionEntity> promotions;
 
   // 1:N sin cascade: la FK es RESTRICT, no se puede borrar una categoría con artículos
+  /** Artículos clasificados en esta categoría. */
   @OneToMany(mappedBy = "category")
   @ToString.Exclude
   @EqualsAndHashCode.Exclude

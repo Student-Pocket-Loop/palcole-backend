@@ -31,6 +31,17 @@ import org.vedruna.palcole.domain.ports.outbound.MarketplaceTransactionStorage;
 @ExtendWith(MockitoExtension.class)
 class MarketplaceTransactionUseCaseImplTest {
 
+  /** Comprueba que la capa de aplicación delega la edición en el puerto de persistencia. */
+  @Test
+  void updateMarketplaceTransactionDelegatesToStorage() {
+    MarketplaceTransaction updated = createTransaction();
+    when(marketplaceTransactionStorage.updateMarketplaceTransaction(TRANSACTION_ID, ITEM_ID, BUYER_ID))
+        .thenReturn(updated);
+
+    assertEquals(updated,
+        marketplaceTransactionUseCase.updateMarketplaceTransaction(TRANSACTION_ID, ITEM_ID, BUYER_ID));
+  }
+
   private static final Integer TRANSACTION_ID = 10;
   private static final Integer ITEM_ID = 20;
   private static final Integer BUYER_ID = 30;

@@ -3,11 +3,13 @@ package org.vedruna.palcole.infrastructure;
 import java.util.ArrayList;
 import java.util.List;
 import lombok.AllArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.cache.annotation.CacheEvict;
 import org.springframework.cache.annotation.Caching;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Transactional;
 import org.vedruna.palcole.domain.exception.academicItemImages.AcademicItemImageNotFoundException;
+import org.vedruna.palcole.domain.exception.academicItemImages.InvalidAcademicItemImageException;
 import org.vedruna.palcole.domain.exception.academicItems.AcademicItemNotFoundException;
 import org.vedruna.palcole.domain.model.AcademicItemImage;
 import org.vedruna.palcole.domain.model.AcademicItemImageUpload;
@@ -26,11 +28,13 @@ import org.vedruna.palcole.infrastructure.adapters.outbound.storage.repository.A
  *
  * <p>Reglas de negocio: cada artículo admite como máximo cinco imágenes; cada archivo debe pesar
  * como máximo 10 MB y ser JPEG, PNG o WebP con una firma binaria coherente con su tipo declarado.
- * Las operaciones que modifican imágenes invalidan las cachés del artículo. Ante fallos parciales
- * se intenta limpiar de Cloudinary lo ya subido para no dejar recursos huérfanos.
+ * Las operaciones que modifican imágenes invalidan la caché del artículo y los listados paginados,
+ * incluido el de artículos disponibles. Ante fallos parciales se intenta limpiar de Cloudinary lo
+ * ya subido para evitar recursos huérfanos.
  */
 @Component
 @AllArgsConstructor
+@Slf4j
 public class AcademicItemImageStorageImpl implements AcademicItemImageStorage {
 
   /** Número máximo de imágenes permitidas por artículo. */
@@ -68,14 +72,15 @@ public class AcademicItemImageStorageImpl implements AcademicItemImageStorage {
    * @param imageUploads imágenes a subir; si es {@code null} o está vacía no hace nada
    * @return lista de imágenes persistidas convertidas a dominio, en el orden de subida
    * @throws AcademicItemNotFoundException si el artículo no existe
-   * @throws IllegalArgumentException si se supera el límite de imágenes o alguna no es válida
+   * @throws InvalidAcademicItemImageException si se supera el límite de imágenes o alguna no es válida
    */
   @Override
   @Transactional
   @Caching(
       evict = {
         @CacheEvict(value = "academicItems", key = "#itemId"),
-        @CacheEvict(value = "academicItemsPage", allEntries = true)
+        @CacheEvict(value = "academicItemsPage", allEntries = true),
+        @CacheEvict(value = "academicItemsAvailablePage", allEntries = true)
       })
   public List<AcademicItemImage> insertImages(
       Integer itemId, List<AcademicItemImageUpload> imageUploads) {
@@ -88,8 +93,9 @@ public class AcademicItemImageStorageImpl implements AcademicItemImageStorage {
     }
 
     long existingCount = academicItemImageRepository.countByAcademicItemItemId(itemId);
+    log.debug("Solicitud de subida de {} imágenes para el artículo {}", imageUploads.size(), itemId);
     if (existingCount + imageUploads.size() > MAX_IMAGES_PER_ITEM) {
-      throw new IllegalArgumentException("Un artículo puede tener como máximo 5 imágenes");
+      throw new InvalidAcademicItemImageException("Un artículo puede tener como máximo 5 imágenes");
     }
     imageUploads.forEach(this::validateUpload);
 
@@ -169,17 +175,19 @@ public class AcademicItemImageStorageImpl implements AcademicItemImageStorage {
    * @param imageUpload nuevo archivo de imagen
    * @return la imagen actualizada convertida a dominio
    * @throws AcademicItemImageNotFoundException si la imagen no existe o no pertenece al artículo
-   * @throws IllegalArgumentException si el archivo no es válido
+   * @throws InvalidAcademicItemImageException si el archivo no es válido
    */
   @Override
   @Transactional
   @Caching(
       evict = {
         @CacheEvict(value = "academicItems", key = "#itemId"),
-        @CacheEvict(value = "academicItemsPage", allEntries = true)
+        @CacheEvict(value = "academicItemsPage", allEntries = true),
+        @CacheEvict(value = "academicItemsAvailablePage", allEntries = true)
       })
   public AcademicItemImage updateImage(
       Integer itemId, Integer imageId, AcademicItemImageUpload imageUpload) {
+    log.debug("Solicitud de sustitución de imagen {} del artículo {}", imageId, itemId);
     validateUpload(imageUpload);
     AcademicItemImageEntity imageEntity = findImage(itemId, imageId);
     String previousPublicId = imageEntity.getCloudinaryPublicId();
@@ -216,11 +224,13 @@ public class AcademicItemImageStorageImpl implements AcademicItemImageStorage {
   @Caching(
       evict = {
         @CacheEvict(value = "academicItems", key = "#itemId"),
-        @CacheEvict(value = "academicItemsPage", allEntries = true)
+        @CacheEvict(value = "academicItemsPage", allEntries = true),
+        @CacheEvict(value = "academicItemsAvailablePage", allEntries = true)
       })
   public void deleteImage(Integer itemId, Integer imageId) {
     AcademicItemImageEntity imageEntity = findImage(itemId, imageId);
     deleteCloudinaryImage(imageEntity.getCloudinaryPublicId());
+    log.debug("Imagen {} del artículo {} eliminada del almacenamiento", imageId, itemId);
     academicItemImageRepository.delete(imageEntity);
   }
 
@@ -267,23 +277,24 @@ public class AcademicItemImageStorageImpl implements AcademicItemImageStorage {
    * binaria coherente.
    *
    * @param imageUpload archivo a validar
-   * @throws IllegalArgumentException si el archivo está vacío, supera 10 MB o no es una imagen
+   * @throws InvalidAcademicItemImageException si el archivo está vacío, supera 10 MB o no es una imagen
    *     JPEG, PNG o WebP válida
    */
   private void validateUpload(AcademicItemImageUpload imageUpload) {
     if (imageUpload == null) {
-      throw new IllegalArgumentException("El archivo de imagen está vacío");
+      throw new InvalidAcademicItemImageException("El archivo de imagen está vacío");
     }
     byte[] content = imageUpload.getContent();
     if (content.length == 0) {
-      throw new IllegalArgumentException("El archivo de imagen está vacío");
+      throw new InvalidAcademicItemImageException("El archivo de imagen está vacío");
     }
     if (content.length > MAX_IMAGE_SIZE_BYTES) {
-      throw new IllegalArgumentException("Cada imagen debe ocupar como máximo 10 MB");
+      throw new InvalidAcademicItemImageException("Cada imagen debe ocupar como máximo 10 MB");
     }
     if (!SUPPORTED_CONTENT_TYPES.contains(imageUpload.getContentType())
         || !hasMatchingSignature(content, imageUpload.getContentType())) {
-      throw new IllegalArgumentException("Solo se permiten imágenes JPEG, PNG o WebP válidas");
+      throw new InvalidAcademicItemImageException(
+          "Solo se permiten imágenes JPEG, PNG o WebP válidas");
     }
   }
 

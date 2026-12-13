@@ -48,9 +48,8 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
    * Lógica principal del filtro que se ejecuta en cada solicitud.
    *
    * <p>Extrae el token de la cabecera {@code Authorization}, obtiene el username de su subject,
-   * carga el usuario y, si el token es válido, registra la autenticación con sus roles en el
-   * contexto de seguridad. Los errores de token o de usuario se registran en el log y la petición
-   * continúa sin autenticación.
+   * carga el usuario y registra la autenticación si el token es válido y la cuenta está
+   * desbloqueada. Las peticiones con token inválido o cuenta bloqueada continúan sin autenticación.
    *
    * @param request La solicitud HTTP entrante.
    * @param response La respuesta HTTP saliente.
@@ -86,7 +85,8 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
           UserDetails userDetails = userDetailsService.loadUserByUsername(username);
 
           // 5. Validación Final del Access Token.
-          if (jwtService.isAccessTokenValid(token, userDetails)) {
+          if (userDetails.isAccountNonLocked()
+              && jwtService.isAccessTokenValid(token, userDetails)) {
 
             // 6. Creación del Objeto de Autenticación
             // Se crea un token de autenticación que representa al usuario actual.

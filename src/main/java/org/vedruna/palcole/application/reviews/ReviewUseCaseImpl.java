@@ -15,6 +15,7 @@ import org.vedruna.palcole.domain.ports.outbound.ReviewStorage;
  */
 public class ReviewUseCaseImpl implements ReviewUseCase {
 
+  /** Puerto de persistencia de valoraciones de transacciones completas. */
   private final ReviewStorage reviewStorage;
 
   /**
@@ -76,6 +77,14 @@ public class ReviewUseCaseImpl implements ReviewUseCase {
   @Transactional(readOnly = true)
   public List<Review> findReviewsForUser(Integer revieweeId) {
     return reviewStorage.findReviewsForUser(revieweeId);
+  }
+
+  /** {@inheritDoc} */
+  @Override
+  @Transactional
+  public Review updateReview(
+      Integer reviewId, Integer rating, String comment, Integer userId, boolean administrator) {
+    return reviewStorage.updateReview(reviewId, rating, comment, userId, administrator);
   }
 
   /**

@@ -25,6 +25,7 @@ import org.vedruna.palcole.service.JwtService;
 @AllArgsConstructor
 public class JwtServiceImpl implements JwtService {
 
+  /** Configuración de firma y duración de los tokens de autenticación. */
   private final AuthProperties authProperties;
 
   /**

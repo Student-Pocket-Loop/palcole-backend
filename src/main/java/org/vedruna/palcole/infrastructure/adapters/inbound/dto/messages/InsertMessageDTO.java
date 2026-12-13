@@ -10,6 +10,7 @@ import lombok.Data;
 @Data
 public class InsertMessageDTO {
 
+  /** Identificador de la conversación. */
   @Schema(
       description = "Identificador de la conversación destino",
       example = "12",
@@ -17,6 +18,7 @@ public class InsertMessageDTO {
   @NotNull(message = "El campo es obligatorio")
   Integer conversationId;
 
+  /** Identificador de la persona que envía el mensaje. */
   @Schema(
       description = "Identificador del usuario remitente",
       example = "8",
@@ -24,6 +26,7 @@ public class InsertMessageDTO {
   @NotNull(message = "El campo es obligatorio")
   Integer senderId;
 
+  /** Texto que se envía en el mensaje. */
   @Schema(
       description = "Contenido del mensaje",
       example = "Hola, ¿sigue disponible el libro?",

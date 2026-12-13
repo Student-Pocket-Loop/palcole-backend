@@ -4,11 +4,12 @@ import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
 import lombok.AllArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
-import org.springframework.security.access.AccessDeniedException;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Transactional;
+import org.vedruna.palcole.domain.exception.OperationNotAllowedException;
 import org.vedruna.palcole.domain.exception.marketplace.MarketplaceTransactionNotFoundException;
 import org.vedruna.palcole.domain.exception.reviews.ReviewConflictException;
 import org.vedruna.palcole.domain.exception.reviews.ReviewNotFoundException;
@@ -35,6 +36,7 @@ import org.vedruna.palcole.persistance.model.UserEntity;
  */
 @Component
 @AllArgsConstructor
+@Slf4j
 @Transactional
 public class ReviewStorageImpl implements ReviewStorage {
 
@@ -83,13 +85,15 @@ public class ReviewStorageImpl implements ReviewStorage {
    * usuario no puede valorar dos veces el mismo pedido. El autor valora siempre a la contraparte y
    * la fecha de creación se fija en el momento actual.
    *
+   * <p>El artículo se copia de la transacción asociada al crear la valoración.
+   *
    * @param transactionId identificador de la transacción valorada
    * @param rating puntuación otorgada
    * @param comment comentario de la valoración
    * @param reviewerId identificador del usuario que valora
    * @return la valoración persistida convertida a dominio
    * @throws MarketplaceTransactionNotFoundException si la transacción no existe
-   * @throws AccessDeniedException si el usuario no es comprador ni vendedor de la transacción
+   * @throws OperationNotAllowedException si el usuario no es comprador ni vendedor de la transacción
    * @throws ReviewConflictException si la transacción no está completada o ya fue valorada por el
    *     usuario
    */
@@ -112,7 +116,8 @@ public class ReviewStorageImpl implements ReviewStorage {
       reviewer = transaction.getSeller();
       reviewee = transaction.getBuyer();
     } else {
-      throw new AccessDeniedException("Solo el comprador o el vendedor pueden valorar el pedido.");
+      throw new OperationNotAllowedException(
+          "Solo el comprador o el vendedor pueden valorar el pedido.");
     }
 
     if (transaction.getStatus() != MarketplaceTransactionStatus.COMPLETADO) {
@@ -125,12 +130,15 @@ public class ReviewStorageImpl implements ReviewStorage {
 
     ReviewEntity reviewEntity = new ReviewEntity();
     reviewEntity.setTransaction(transaction);
+    reviewEntity.setItem(transaction.getItem());
     reviewEntity.setReviewer(reviewer);
     reviewEntity.setReviewee(reviewee);
     reviewEntity.setRating(rating);
     reviewEntity.setComment(comment);
     reviewEntity.setCreatedAt(LocalDateTime.now());
-    return reviewOutConverter.toDomain(reviewRepository.save(reviewEntity));
+    ReviewEntity created = reviewRepository.save(reviewEntity);
+    log.debug("Valoración {} creada para la transacción {}", created.getReviewId(), transactionId);
+    return reviewOutConverter.toDomain(created);
   }
 
   /**
@@ -153,6 +161,38 @@ public class ReviewStorageImpl implements ReviewStorage {
   }
 
   /**
+   * Edita una valoración activa tras comprobar los permisos.
+   *
+   * @param reviewId identificador de la valoración que se edita
+   * @param rating nueva puntuación
+   * @param comment nuevo comentario
+   * @param userId identificador de quien solicita la edición
+   * @param administrator indica si quien solicita la edición tiene el rol ADMIN
+   * @return la valoración actualizada
+   * @throws OperationNotAllowedException si quien solicita la edición carece de permisos
+   * @throws ReviewConflictException si la valoración está eliminada
+   * @throws ReviewNotFoundException si la valoración no existe
+   */
+  @Override
+  public Review updateReview(
+      Integer reviewId, Integer rating, String comment, Integer userId, boolean administrator) {
+    ReviewEntity review = findReviewForUpdate(reviewId);
+    if (!administrator && !review.getReviewer().getUserId().equals(userId)) {
+      throw new OperationNotAllowedException(
+          "Solo el autor o un administrador pueden editar la valoración.");
+    }
+    if (review.getDeletedAt() != null) {
+      throw new ReviewConflictException("La valoración está eliminada.");
+    }
+
+    review.setRating(rating);
+    review.setComment(comment);
+    ReviewEntity updated = reviewRepository.save(review);
+    log.debug("Valoración {} editada", reviewId);
+    return reviewOutConverter.toDomain(updated);
+  }
+
+  /**
    * Realiza una baja lógica de la valoración asignando la fecha de borrado. Si ya estaba eliminada
    * la operación no hace nada.
    *
@@ -161,13 +201,24 @@ public class ReviewStorageImpl implements ReviewStorage {
    */
   @Override
   public void deleteReview(Integer reviewId) {
-    ReviewEntity review =
-        reviewRepository
-            .findById(reviewId)
-            .orElseThrow(() -> new ReviewNotFoundException(reviewId));
+    ReviewEntity review = findReviewForUpdate(reviewId);
     if (review.getDeletedAt() == null) {
       review.setDeletedAt(LocalDateTime.now());
       reviewRepository.save(review);
+      log.debug("Valoración {} retirada", reviewId);
     }
+  }
+
+  /**
+   * Busca y bloquea la valoración para serializar su edición y borrado lógico.
+   *
+   * @param reviewId identificador de la valoración
+   * @return la entidad bloqueada para escritura
+   * @throws ReviewNotFoundException si la valoración no existe
+   */
+  private ReviewEntity findReviewForUpdate(Integer reviewId) {
+    return reviewRepository
+        .findForUpdateByReviewId(reviewId)
+        .orElseThrow(() -> new ReviewNotFoundException(reviewId));
   }
 }

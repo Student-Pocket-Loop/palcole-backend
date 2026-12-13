@@ -28,36 +28,50 @@ import org.vedruna.palcole.persistance.model.UserEntity;
 @EqualsAndHashCode(onlyExplicitlyIncluded = true)
 public class ReviewEntity {
 
+  /** Identificador de la valoración. */
   @Id
   @EqualsAndHashCode.Include
   @GeneratedValue(strategy = GenerationType.IDENTITY)
   @Column(name = "review_id")
   Integer reviewId;
 
+  /** Transacción completada que permite crear la valoración. */
   @ManyToOne(fetch = FetchType.LAZY, optional = false)
   @JoinColumn(name = "transaction_id", referencedColumnName = "transaction_id", nullable = false)
   @ToString.Exclude
   MarketplaceTransactionEntity transaction;
 
+  /** Artículo de la transacción, fijado al crear la valoración. */
+  @ManyToOne(fetch = FetchType.LAZY, optional = false)
+  @JoinColumn(name = "item_id", nullable = false, updatable = false)
+  @ToString.Exclude
+  AcademicItemEntity item;
+
+  /** Cuenta que escribe la valoración. */
   @ManyToOne(fetch = FetchType.LAZY, optional = false)
   @JoinColumn(name = "reviewer_id", referencedColumnName = "user_id", nullable = false)
   @ToString.Exclude
   UserEntity reviewer;
 
+  /** Cuenta que recibe la valoración. */
   @ManyToOne(fetch = FetchType.LAZY, optional = false)
   @JoinColumn(name = "reviewee_id", referencedColumnName = "user_id", nullable = false)
   @ToString.Exclude
   UserEntity reviewee;
 
+  /** Puntuación que asigna el autor a la otra parte de la transacción. */
   @Column(name = "rating", nullable = false)
   Integer rating;
 
+  /** Comentario escrito por el autor de la valoración. */
   @Column(name = "review_comment", nullable = false, columnDefinition = "TEXT")
   String comment;
 
+  /** Fecha y hora de creación del registro. */
   @Column(name = "created_at", nullable = false)
   LocalDateTime createdAt;
 
+  /** Fecha y hora de borrado lógico, si la valoración se ha eliminado. */
   @Column(name = "deleted_at")
   LocalDateTime deletedAt;
 }

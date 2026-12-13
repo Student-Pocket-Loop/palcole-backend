@@ -26,6 +26,8 @@ import org.vedruna.palcole.domain.ports.inbound.reviews.ReviewUseCase;
 import org.vedruna.palcole.infrastructure.adapters.inbound.converter.ReviewInConverter;
 import org.vedruna.palcole.infrastructure.adapters.inbound.dto.reviews.CreateReviewDTO;
 import org.vedruna.palcole.infrastructure.adapters.inbound.dto.reviews.ReviewDTO;
+import org.vedruna.palcole.infrastructure.adapters.inbound.dto.reviews.UpdateReviewDTO;
+import org.vedruna.palcole.persistance.model.RoleEntity;
 import org.vedruna.palcole.persistance.model.UserEntity;
 
 /** Tests unitarios de {@link ReviewController}, controlador REST para reseñas. */
@@ -226,5 +228,27 @@ class ReviewControllerTest {
         assertThrows(IllegalStateException.class, () -> reviewController.deleteReview(REVIEW_ID));
 
     assertEquals("Valoración no encontrada", exception.getMessage());
+  }
+
+  /** Comprueba que la edición administrativa devuelve HTTP 200 y la valoración actualizada. */
+  @Test
+  void administratorCanUpdateTheReviewFromThePanel() {
+    UserEntity administrator = new UserEntity();
+    administrator.setUserId(1);
+    RoleEntity role = new RoleEntity();
+    role.setName("ADMIN");
+    administrator.setUserRol(role);
+    UpdateReviewDTO update = new UpdateReviewDTO();
+    update.setRating(4);
+    update.setComment("Editado");
+    Review updated = new Review();
+    ReviewDTO expected = new ReviewDTO();
+    when(reviewUseCase.updateReview(2, 4, "Editado", 1, true)).thenReturn(updated);
+    when(reviewInConverter.toDto(updated)).thenReturn(expected);
+
+    ResponseEntity<ReviewDTO> response = reviewController.updateReview(2, update, administrator);
+
+    assertEquals(HttpStatus.OK, response.getStatusCode());
+    assertEquals(expected, response.getBody());
   }
 }

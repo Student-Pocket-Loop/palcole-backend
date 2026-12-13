@@ -10,6 +10,8 @@ import org.springframework.cache.annotation.Caching;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Component;
+import org.springframework.transaction.annotation.Transactional;
+import org.vedruna.palcole.domain.exception.OperationNotAllowedException;
 import org.vedruna.palcole.domain.exception.conversations.ConversationNotFoundException;
 import org.vedruna.palcole.domain.exception.messages.MessageNotFoundException;
 import org.vedruna.palcole.domain.exception.users.UserNotFoundException;
@@ -143,12 +145,16 @@ public class MessageStorageImpl implements MessageStorage {
    * <p>Si la fecha de envío no viene informada se fija en el momento actual. Invalida la caché del
    * listado paginado.
    *
+   * <p>Bloquea la conversación y vuelve a comprobar al remitente antes de guardar el mensaje.
+   *
    * @param newMessage datos de dominio del mensaje a crear
    * @return el mensaje persistido convertido a dominio
    * @throws ConversationNotFoundException si la conversación indicada no existe
    * @throws UserNotFoundException si el remitente no existe
+   * @throws OperationNotAllowedException si quien figura como remitente no participa en el chat
    */
   @Override
+  @Transactional
   @CacheEvict(value = "messagesPage", allEntries = true)
   public Message insertMessage(Message newMessage) {
     MessageEntity messageEntity = messageOutConverter.toEntity(newMessage);
@@ -156,12 +162,18 @@ public class MessageStorageImpl implements MessageStorage {
     Integer conversationId = newMessage.getConversationId();
     ConversationEntity conversationEntity =
         conversationRepository
-            .findById(conversationId)
+            .findForUpdateByConversationId(conversationId)
             .orElseThrow(() -> new ConversationNotFoundException(conversationId));
 
     Integer senderId = newMessage.getSenderId();
     UserEntity senderEntity =
         userRepository.findById(senderId).orElseThrow(() -> new UserNotFoundException(senderId));
+
+    // La conversación puede haber cambiado desde la comprobación del controlador.
+    if (!senderId.equals(conversationEntity.getBuyer().getUserId())
+        && !senderId.equals(conversationEntity.getItem().getStudent().getUserId())) {
+      throw new OperationNotAllowedException("El remitente debe participar en la conversación.");
+    }
 
     messageEntity.setConversation(conversationEntity);
     messageEntity.setSender(senderEntity);

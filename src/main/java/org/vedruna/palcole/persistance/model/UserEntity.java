@@ -36,45 +36,57 @@ import org.vedruna.palcole.infrastructure.adapters.outbound.storage.entity.Promo
 @Table(name = "users")
 public class UserEntity implements UserDetails {
 
+  /** Identificador de la cuenta vinculada al recurso. */
   @Id
   @GeneratedValue(strategy = GenerationType.IDENTITY)
   @Column(name = "user_id")
   Integer userId;
 
+  /** Nombre que identifica a la cuenta al iniciar sesión. */
   @Column(name = "username", unique = true, nullable = false)
   String username;
 
+  /** Dirección de correo asociada a la cuenta. */
   @Column(name = "email", unique = true, nullable = false)
   String email;
 
+  /** Hash de las credenciales almacenadas para la cuenta. */
   @Column(name = "password", nullable = false)
   String password;
 
+  /** Centro educativo al que pertenece la cuenta. */
   @Column(name = "educational_center", nullable = true)
   String educationalCenter;
 
+  /** Fecha y hora de creación de la cuenta. */
   @Column(name = "create_date", nullable = false)
   LocalDateTime createDate;
 
+  /** Fecha y hora a partir de la cual la cuenta deja de estar vigente. */
   @Column(name = "account_expiration_date")
   LocalDateTime accountExpirationDate;
 
+  /** Indica si la cuenta está bloqueada para iniciar sesión. */
   @Column(name = "is_locked")
   Boolean isLocked;
 
+  /** Fecha y hora a partir de la cual caducan las credenciales. */
   @Column(name = "credentials_expiration_date")
   LocalDateTime credentialsExpirationDate;
 
+  /** Indica si la cuenta está habilitada para acceder al sistema. */
   @Column(name = "is_enabled")
   Boolean isEnabled;
 
   // IMPORTANTE EAGER para que se cargue el rol en la consulta
+  /** Rol que determina los permisos de la cuenta. */
   @ManyToOne(fetch = FetchType.EAGER)
   @JoinColumn(name = "roles_role_id", referencedColumnName = "role_id")
   RoleEntity userRol;
 
   // 1:N. La FK academic_items.student_id es ON DELETE CASCADE: al borrar un usuario, la base de
   // datos borra sus artículos (por eso @OnDelete y no un cascade de JPA).
+  /** Artículos publicados por la cuenta. */
   @OneToMany(mappedBy = "student")
   @OnDelete(action = OnDeleteAction.CASCADE)
   @ToString.Exclude
@@ -82,6 +94,7 @@ public class UserEntity implements UserDetails {
   List<AcademicItemEntity> academicItems;
 
   // 1:N. La FK conversations.buyer_id es ON DELETE CASCADE.
+  /** Conversaciones asociadas a la cuenta como compradora. */
   @OneToMany(mappedBy = "buyer")
   @OnDelete(action = OnDeleteAction.CASCADE)
   @ToString.Exclude
@@ -89,6 +102,7 @@ public class UserEntity implements UserDetails {
   List<ConversationEntity> conversations;
 
   // 1:N sin cascade. La FK messages.sender_id no tiene ON DELETE (RESTRICT).
+  /** Mensajes enviados por la cuenta. */
   @OneToMany(mappedBy = "sender")
   @ToString.Exclude
   @EqualsAndHashCode.Exclude
@@ -96,6 +110,7 @@ public class UserEntity implements UserDetails {
 
   // N:M con los artículos. favorite_items es una tabla puente pura (solo user_id e item_id), por
   // eso se mapea con @ManyToMany y no necesita entity propia. UserEntity es el lado dueño.
+  /** Artículos que la cuenta ha guardado como favoritos. */
   @ManyToMany
   @JoinTable(
       name = "favorite_items",
@@ -106,6 +121,7 @@ public class UserEntity implements UserDetails {
   Set<AcademicItemEntity> favoriteItems;
 
   // N:M con las promociones (tabla puente favorite_promotions).
+  /** Promociones que la cuenta ha guardado como favoritas. */
   @ManyToMany
   @JoinTable(
       name = "favorite_promotions",

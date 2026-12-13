@@ -128,6 +128,23 @@ class JwtAuthenticationFilterTest {
     assertEquals(username, SecurityContextHolder.getContext().getAuthentication().getName());
   }
 
+  /** Comprueba que una cuenta bloqueada no puede autenticarse con un token anterior. */
+  @Test
+  void testDoFilterInternal_lockedAccountIsNotAuthenticated() throws ServletException, IOException {
+    String token = "previous-token";
+    String username = "john";
+    UserDetails account =
+        User.withUsername(username).password("password").accountLocked(true).roles("USER").build();
+    when(request.getHeader(HttpHeaders.AUTHORIZATION)).thenReturn("Bearer " + token);
+    when(jwtService.getUsernameFromAccessToken(token)).thenReturn(username);
+    when(userDetailsService.loadUserByUsername(username)).thenReturn(account);
+
+    jwtFilter.doFilterInternal(request, response, filterChain);
+
+    verify(filterChain).doFilter(request, response);
+    assertNull(SecurityContextHolder.getContext().getAuthentication());
+  }
+
   /**
    * Verifica que no se recarga el usuario si ya existe autenticación en el contexto de seguridad.
    *

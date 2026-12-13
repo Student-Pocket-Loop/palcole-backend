@@ -27,6 +27,7 @@ import org.springframework.data.domain.PageImpl;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
 import org.vedruna.palcole.domain.exception.academicItems.AcademicItemNotFoundException;
+import org.vedruna.palcole.domain.exception.conversations.ConversationConflictException;
 import org.vedruna.palcole.domain.exception.conversations.ConversationNotFoundException;
 import org.vedruna.palcole.domain.exception.users.UserNotFoundException;
 import org.vedruna.palcole.domain.model.Conversation;
@@ -489,7 +490,8 @@ class ConversationStorageImplTest {
     buyerMock.setUserId(2);
     ConversationEntity conversationEntityMock = crearConversationEntity(1, 10);
 
-    when(academicItemRepository.findById(itemIdInput)).thenReturn(Optional.of(itemMock));
+    when(academicItemRepository.findAcademicItemForUpdateByItemId(itemIdInput))
+        .thenReturn(Optional.of(itemMock));
     when(userRepository.findById(buyerIdInput)).thenReturn(Optional.of(buyerMock));
     when(conversationRepository.findByItemAndBuyer(itemMock, buyerMock))
         .thenReturn(Optional.of(conversationEntityMock));
@@ -520,7 +522,8 @@ class ConversationStorageImplTest {
     UserEntity buyerMock = new UserEntity();
     buyerMock.setUserId(2);
 
-    when(academicItemRepository.findById(10)).thenReturn(Optional.of(itemMock));
+    when(academicItemRepository.findAcademicItemForUpdateByItemId(10))
+        .thenReturn(Optional.of(itemMock));
     when(userRepository.findById(2)).thenReturn(Optional.of(buyerMock));
     when(conversationRepository.findByItemAndBuyer(itemMock, buyerMock))
         .thenReturn(Optional.empty());
@@ -539,7 +542,7 @@ class ConversationStorageImplTest {
   void findConversationByItemAndBuyerItemNotFoundTest() {
 
     // MOCKS
-    when(academicItemRepository.findById(10)).thenReturn(Optional.empty());
+    when(academicItemRepository.findAcademicItemForUpdateByItemId(10)).thenReturn(Optional.empty());
 
     // EJECUCIÓN Y VALIDACIONES
     AcademicItemNotFoundException ex =
@@ -561,7 +564,8 @@ class ConversationStorageImplTest {
     AcademicItemEntity itemMock = new AcademicItemEntity();
     itemMock.setItemId(10);
 
-    when(academicItemRepository.findById(10)).thenReturn(Optional.of(itemMock));
+    when(academicItemRepository.findAcademicItemForUpdateByItemId(10))
+        .thenReturn(Optional.of(itemMock));
     when(userRepository.findById(2)).thenReturn(Optional.empty());
 
     // EJECUCIÓN Y VALIDACIONES
@@ -728,5 +732,66 @@ class ConversationStorageImplTest {
 
     assertNotNull(ex.getMessage());
     verify(conversationRepository, never()).findByBuyer(any());
+  }
+
+  /**
+   * Comprueba que se conserva el identificador de la conversación al cambiar el artículo y
+   * comprador.
+   */
+  @Test
+  void updateConversationKeepsTheIdAndChangesTheItemAndBuyer() {
+    ConversationEntity entity = crearConversationEntity(1, 10);
+    AcademicItemEntity target = new AcademicItemEntity();
+    target.setItemId(11);
+    UserEntity buyer = new UserEntity();
+    buyer.setUserId(2);
+    Conversation expected = crearConversation(1, 11);
+    when(academicItemRepository.findAcademicItemForUpdateByItemId(11))
+        .thenReturn(Optional.of(target));
+    when(conversationRepository.findForUpdateByConversationId(1)).thenReturn(Optional.of(entity));
+    when(userRepository.findById(2)).thenReturn(Optional.of(buyer));
+    when(conversationRepository.save(entity)).thenReturn(entity);
+    when(conversationOutConverter.toDomain(entity)).thenReturn(expected);
+
+    assertEquals(expected, conversationStorageImpl.updateConversation(1, 11, 2));
+    assertEquals(target, entity.getItem());
+    assertEquals(buyer, entity.getBuyer());
+    assertEquals(1, entity.getConversationId());
+  }
+
+  /** Comprueba que la edición se rechaza si el chat ya tiene mensajes. */
+  @Test
+  void updateConversationRejectsAnExistingMessage() {
+    when(academicItemRepository.findAcademicItemForUpdateByItemId(11))
+        .thenReturn(Optional.of(new AcademicItemEntity()));
+    when(conversationRepository.findForUpdateByConversationId(1))
+        .thenReturn(Optional.of(crearConversationEntity(1, 10)));
+    when(messageRepository.existsByConversation_ConversationId(1)).thenReturn(true);
+
+    assertThrows(
+        ConversationConflictException.class,
+        () -> conversationStorageImpl.updateConversation(1, 11, 2));
+    verify(conversationRepository, never()).save(any());
+  }
+
+  /**
+   * Comprueba que la edición se rechaza si ya hay otro chat para la pareja de artículo y comprador.
+   */
+  @Test
+  void updateConversationRejectsAnExistingConversationForTheNewPair() {
+    AcademicItemEntity target = new AcademicItemEntity();
+    UserEntity buyer = new UserEntity();
+    when(academicItemRepository.findAcademicItemForUpdateByItemId(11))
+        .thenReturn(Optional.of(target));
+    when(conversationRepository.findForUpdateByConversationId(1))
+        .thenReturn(Optional.of(crearConversationEntity(1, 10)));
+    when(userRepository.findById(2)).thenReturn(Optional.of(buyer));
+    when(conversationRepository.existsByItemAndBuyerAndConversationIdNot(target, buyer, 1))
+        .thenReturn(true);
+
+    assertThrows(
+        ConversationConflictException.class,
+        () -> conversationStorageImpl.updateConversation(1, 11, 2));
+    verify(conversationRepository, never()).save(any());
   }
 }

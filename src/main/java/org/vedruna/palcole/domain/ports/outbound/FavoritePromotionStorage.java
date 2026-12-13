@@ -33,6 +33,17 @@ public interface FavoritePromotionStorage {
   FavoritePromotion insertFavoritePromotion(FavoritePromotion newFavoritePromotion);
 
   /**
+   * Actualiza una promoción favorita.
+   *
+   * @param userId identificador del propietario del favorito
+   * @param promotionId identificador de la promoción actualmente guardada
+   * @param newPromotionId identificador de la promoción que la sustituye
+   * @return el favorito con la nueva promoción
+   */
+  FavoritePromotion updateFavoritePromotion(
+      Integer userId, Integer promotionId, Integer newPromotionId);
+
+  /**
    * Elimina una promoción favorita de un usuario.
    *
    * @param userId identificador del usuario.

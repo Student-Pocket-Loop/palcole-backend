@@ -33,6 +33,16 @@ public interface FavoriteItemStorage {
   FavoriteItem insertFavoriteItem(FavoriteItem newFavoriteItem);
 
   /**
+   * Actualiza un artículo favorito.
+   *
+   * @param userId identificador del propietario del favorito
+   * @param itemId identificador del artículo actualmente guardado
+   * @param newItemId identificador del artículo que lo sustituye
+   * @return el favorito con el nuevo artículo
+   */
+  FavoriteItem updateFavoriteItem(Integer userId, Integer itemId, Integer newItemId);
+
+  /**
    * Elimina un artículo favorito de un usuario.
    *
    * @param userId identificador del usuario.

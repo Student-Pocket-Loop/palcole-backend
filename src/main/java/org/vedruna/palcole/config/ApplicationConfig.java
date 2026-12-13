@@ -1,6 +1,5 @@
 package org.vedruna.palcole.config;
 
-import java.util.NoSuchElementException;
 import lombok.AllArgsConstructor;
 import org.springframework.boot.context.properties.ConfigurationPropertiesScan;
 import org.springframework.context.annotation.Bean;
@@ -43,14 +42,17 @@ import org.vedruna.palcole.application.conversations.NewConversationUseCaseImpl;
 import org.vedruna.palcole.application.conversations.SelectAllConversationsUseCaseImpl;
 import org.vedruna.palcole.application.conversations.SelectConversationByIdUseCaseImpl;
 import org.vedruna.palcole.application.conversations.SelectMyConversationsUseCaseImpl;
+import org.vedruna.palcole.application.conversations.UpdateConversationUseCaseImpl;
 import org.vedruna.palcole.application.favoritePromotions.DeleteFavoritePromotionUseCaseImpl;
 import org.vedruna.palcole.application.favoritePromotions.NewFavoritePromotionUseCaseImpl;
 import org.vedruna.palcole.application.favoritePromotions.SelectAllFavoritePromotionsUseCaseImpl;
 import org.vedruna.palcole.application.favoritePromotions.SelectFavoritePromotionByIdUseCaseImpl;
+import org.vedruna.palcole.application.favoritePromotions.UpdateFavoritePromotionUseCaseImpl;
 import org.vedruna.palcole.application.favouriteitems.DeleteFavoriteItemUseCaseImpl;
 import org.vedruna.palcole.application.favouriteitems.NewFavoriteItemUseCaseImpl;
 import org.vedruna.palcole.application.favouriteitems.SelectAllFavoriteItemsUseCaseImpl;
 import org.vedruna.palcole.application.favouriteitems.SelectFavoriteItemByIdUseCaseImpl;
+import org.vedruna.palcole.application.favouriteitems.UpdateFavoriteItemUseCaseImpl;
 import org.vedruna.palcole.application.marketplace.MarketplaceTransactionUseCaseImpl;
 import org.vedruna.palcole.application.messages.DeleteMessageUseCaseImpl;
 import org.vedruna.palcole.application.messages.NewMessageUseCaseImpl;
@@ -69,6 +71,7 @@ import org.vedruna.palcole.application.role.NewRoleUseCaseImpl;
 import org.vedruna.palcole.application.role.SelectAllRolesUseCaseImpl;
 import org.vedruna.palcole.application.role.SelectRoleByIdUseCaseImpl;
 import org.vedruna.palcole.application.role.UpdateRoleUseCaseImpl;
+import org.vedruna.palcole.domain.exception.users.AuthenticationUserNotFoundException;
 import org.vedruna.palcole.domain.ports.inbound.academicItemImages.DeleteAcademicItemImageUseCase;
 import org.vedruna.palcole.domain.ports.inbound.academicItemImages.DeleteAcademicItemWithImagesUseCase;
 import org.vedruna.palcole.domain.ports.inbound.academicItemImages.NewAcademicItemImageUseCase;
@@ -92,14 +95,17 @@ import org.vedruna.palcole.domain.ports.inbound.conversations.NewConversationUse
 import org.vedruna.palcole.domain.ports.inbound.conversations.SelectAllConversationsUseCase;
 import org.vedruna.palcole.domain.ports.inbound.conversations.SelectConversationByIdUseCase;
 import org.vedruna.palcole.domain.ports.inbound.conversations.SelectMyConversationsUseCase;
+import org.vedruna.palcole.domain.ports.inbound.conversations.UpdateConversationUseCase;
 import org.vedruna.palcole.domain.ports.inbound.favoritePromotions.DeleteFavoritePromotionUseCase;
 import org.vedruna.palcole.domain.ports.inbound.favoritePromotions.NewFavoritePromotionUseCase;
 import org.vedruna.palcole.domain.ports.inbound.favoritePromotions.SelectAllFavoritePromotionsUseCase;
 import org.vedruna.palcole.domain.ports.inbound.favoritePromotions.SelectFavoritePromotionByIdUseCase;
+import org.vedruna.palcole.domain.ports.inbound.favoritePromotions.UpdateFavoritePromotionUseCase;
 import org.vedruna.palcole.domain.ports.inbound.favouriteitems.DeleteFavoriteItemUseCase;
 import org.vedruna.palcole.domain.ports.inbound.favouriteitems.NewFavoriteItemUseCase;
 import org.vedruna.palcole.domain.ports.inbound.favouriteitems.SelectAllFavoriteItemsUseCase;
 import org.vedruna.palcole.domain.ports.inbound.favouriteitems.SelectFavoriteItemByIdUseCase;
+import org.vedruna.palcole.domain.ports.inbound.favouriteitems.UpdateFavoriteItemUseCase;
 import org.vedruna.palcole.domain.ports.inbound.marketplace.MarketplaceTransactionUseCase;
 import org.vedruna.palcole.domain.ports.inbound.messages.DeleteMessageUseCase;
 import org.vedruna.palcole.domain.ports.inbound.messages.NewMessageUseCase;
@@ -204,7 +210,7 @@ public class ApplicationConfig {
    * <p>Aquí se implementa buscando al usuario por nombre de usuario en el UserRepository.
    *
    * @return Una implementación de UserDetailsService.
-   * @throws NoSuchElementException Si el usuario no es encontrado.
+   * @throws AuthenticationUserNotFoundException Si el usuario no es encontrado.
    */
   // TODO: Excepcion personalizada
   @Bean
@@ -212,7 +218,7 @@ public class ApplicationConfig {
     return username ->
         userRepo
             .findByUsername(username)
-            .orElseThrow(() -> new NoSuchElementException("User not found"));
+            .orElseThrow(() -> new AuthenticationUserNotFoundException("User not found"));
   }
 
   /**
@@ -739,6 +745,18 @@ public class ApplicationConfig {
   }
 
   /**
+   * Registra el caso de uso de edición de promociones favoritas.
+   *
+   * @param favoritePromotionStorage puerto de persistencia del caso de uso
+   * @return implementación de {@link UpdateFavoritePromotionUseCase}
+   */
+  @Bean
+  UpdateFavoritePromotionUseCase getUpdateFavoritePromotionUseCase(
+      FavoritePromotionStorage favoritePromotionStorage) {
+    return new UpdateFavoritePromotionUseCaseImpl(favoritePromotionStorage);
+  }
+
+  /**
    * Define el bean del caso de uso {@link DeleteFavoritePromotionUseCase}, encargado de quitar una
    * promoción de favoritos.
    *
@@ -800,6 +818,17 @@ public class ApplicationConfig {
   SelectMyConversationsUseCase getSelectMyConversationsUseCase(
       ConversationStorage conversationStorage) {
     return new SelectMyConversationsUseCaseImpl(conversationStorage);
+  }
+
+  /**
+   * Registra el caso de uso de edición de conversaciones.
+   *
+   * @param conversationStorage puerto de persistencia del caso de uso
+   * @return implementación de {@link UpdateConversationUseCase}
+   */
+  @Bean
+  UpdateConversationUseCase getUpdateConversationUseCase(ConversationStorage conversationStorage) {
+    return new UpdateConversationUseCaseImpl(conversationStorage);
   }
 
   /**
@@ -921,6 +950,17 @@ public class ApplicationConfig {
   SelectFavoriteItemByIdUseCase getSelectFavoriteItemByIdUseCase(
       FavoriteItemStorage favoriteItemStorage) {
     return new SelectFavoriteItemByIdUseCaseImpl(favoriteItemStorage);
+  }
+
+  /**
+   * Registra el caso de uso de edición de artículos favoritos.
+   *
+   * @param favoriteItemStorage puerto de persistencia del caso de uso
+   * @return implementación de {@link UpdateFavoriteItemUseCase}
+   */
+  @Bean
+  UpdateFavoriteItemUseCase getUpdateFavoriteItemUseCase(FavoriteItemStorage favoriteItemStorage) {
+    return new UpdateFavoriteItemUseCaseImpl(favoriteItemStorage);
   }
 
   /**
