@@ -13,8 +13,10 @@ import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Transactional;
 import org.vedruna.palcole.domain.exception.academicItems.AcademicItemNotFoundException;
 import org.vedruna.palcole.domain.exception.categories.CategoryNotFoundException;
+import org.vedruna.palcole.domain.exception.marketplace.MarketplaceTransactionConflictException;
 import org.vedruna.palcole.domain.model.AcademicItem;
 import org.vedruna.palcole.domain.model.enums.ListingType;
+import org.vedruna.palcole.domain.model.enums.MarketplaceTransactionStatus;
 import org.vedruna.palcole.domain.model.enums.SaleStatus;
 import org.vedruna.palcole.domain.modelutils.AcademicItemSearchCriteria;
 import org.vedruna.palcole.domain.modelutils.PageModel;
@@ -25,6 +27,7 @@ import org.vedruna.palcole.infrastructure.adapters.outbound.storage.entity.Acade
 import org.vedruna.palcole.infrastructure.adapters.outbound.storage.entity.CategoryEntity;
 import org.vedruna.palcole.infrastructure.adapters.outbound.storage.repository.AcademicItemRepository;
 import org.vedruna.palcole.infrastructure.adapters.outbound.storage.repository.CategoryRepository;
+import org.vedruna.palcole.infrastructure.adapters.outbound.storage.repository.MarketplaceTransactionRepository;
 import org.vedruna.palcole.persistance.exception.UserNotFoundException;
 import org.vedruna.palcole.persistance.model.UserEntity;
 import org.vedruna.palcole.persistance.repository.UserRepository;
@@ -54,6 +57,9 @@ public class AcademicItemStorageImpl implements AcademicItemStorage {
 
   /** Repositorio JPA de categorías. */
   private final CategoryRepository categoryRepository;
+
+  /** Repositorio de las transacciones asociadas al artículo. */
+  private final MarketplaceTransactionRepository marketplaceTransactionRepository;
 
   /**
    * Recupera los artículos académicos de forma paginada, aplicando filtros opcionales.
@@ -230,7 +236,8 @@ public class AcademicItemStorageImpl implements AcademicItemStorage {
   }
 
   /**
-   * Actualiza un artículo académico existente e invalida las cachés del artículo y de los listados.
+   * Actualiza un artículo académico disponible e invalida las cachés del artículo y de los
+   * listados.
    *
    * <p>Solo se reemplazan la categoría, el precio y el tipo de publicación cuando llegan
    * informados; el resto de campos editables se sobrescriben con los valores recibidos.
@@ -240,6 +247,7 @@ public class AcademicItemStorageImpl implements AcademicItemStorage {
    * @return el artículo actualizado convertido a dominio
    * @throws AcademicItemNotFoundException si el artículo no existe
    * @throws CategoryNotFoundException si la categoría indicada no existe
+   * @throws MarketplaceTransactionConflictException si el artículo no está disponible
    */
   @Override
   @Caching(
@@ -248,11 +256,16 @@ public class AcademicItemStorageImpl implements AcademicItemStorage {
         @CacheEvict(value = "academicItemsPage", allEntries = true),
         @CacheEvict(value = "academicItemsAvailablePage", allEntries = true)
       })
+  @Transactional
   public AcademicItem updateAcademicItem(Integer itemId, AcademicItem newAcademicItem) {
     AcademicItemEntity academicItemEntity =
         academicItemRepository
-            .findById(itemId)
+            .findAcademicItemForUpdateByItemId(itemId)
             .orElseThrow(() -> new AcademicItemNotFoundException(itemId));
+    if (academicItemEntity.getSaleStatus() != SaleStatus.DISPONIBLE) {
+      throw new MarketplaceTransactionConflictException(
+          "Solo se pueden editar artículos disponibles.");
+    }
 
     if (newAcademicItem.getCategoryId() != null) {
       academicItemEntity.setCategory(findCategory(newAcademicItem.getCategoryId()));
@@ -307,10 +320,11 @@ public class AcademicItemStorageImpl implements AcademicItemStorage {
   }
 
   /**
-   * Elimina un artículo académico existente e invalida las cachés del artículo y de los listados.
+   * Elimina un artículo disponible y sus reservas canceladas en una sola transacción.
    *
    * @param itemId identificador del artículo a eliminar
    * @throws AcademicItemNotFoundException si no existe ningún artículo con ese identificador
+   * @throws MarketplaceTransactionConflictException si el artículo no está disponible
    */
   @Override
   @Caching(
@@ -319,10 +333,19 @@ public class AcademicItemStorageImpl implements AcademicItemStorage {
         @CacheEvict(value = "academicItemsPage", allEntries = true),
         @CacheEvict(value = "academicItemsAvailablePage", allEntries = true)
       })
+  @Transactional
   public void deleteAcademicItem(Integer itemId) {
-    if (!academicItemRepository.existsById(itemId)) {
-      throw new AcademicItemNotFoundException(itemId);
+    AcademicItemEntity item =
+        academicItemRepository
+            .findAcademicItemForUpdateByItemId(itemId)
+            .orElseThrow(() -> new AcademicItemNotFoundException(itemId));
+    if (item.getSaleStatus() != SaleStatus.DISPONIBLE) {
+      throw new MarketplaceTransactionConflictException(
+          "Solo se pueden eliminar artículos disponibles.");
     }
+
+    marketplaceTransactionRepository.deleteAllByItem_ItemIdAndStatus(
+        itemId, MarketplaceTransactionStatus.CANCELADO);
     academicItemRepository.deleteById(itemId);
   }
 
