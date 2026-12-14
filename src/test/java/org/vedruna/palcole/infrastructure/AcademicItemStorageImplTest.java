@@ -6,7 +6,6 @@ import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.eq;
-import static org.mockito.Mockito.doNothing;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
@@ -35,9 +34,11 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.domain.Specification;
 import org.vedruna.palcole.domain.exception.academicItems.AcademicItemNotFoundException;
 import org.vedruna.palcole.domain.exception.categories.CategoryNotFoundException;
+import org.vedruna.palcole.domain.exception.marketplace.MarketplaceTransactionConflictException;
 import org.vedruna.palcole.domain.model.AcademicItem;
 import org.vedruna.palcole.domain.model.enums.ItemCondition;
 import org.vedruna.palcole.domain.model.enums.ListingType;
+import org.vedruna.palcole.domain.model.enums.MarketplaceTransactionStatus;
 import org.vedruna.palcole.domain.model.enums.SaleStatus;
 import org.vedruna.palcole.domain.modelutils.AcademicItemSearchCriteria;
 import org.vedruna.palcole.domain.modelutils.PageModel;
@@ -47,6 +48,7 @@ import org.vedruna.palcole.infrastructure.adapters.outbound.storage.entity.Acade
 import org.vedruna.palcole.infrastructure.adapters.outbound.storage.entity.CategoryEntity;
 import org.vedruna.palcole.infrastructure.adapters.outbound.storage.repository.AcademicItemRepository;
 import org.vedruna.palcole.infrastructure.adapters.outbound.storage.repository.CategoryRepository;
+import org.vedruna.palcole.infrastructure.adapters.outbound.storage.repository.MarketplaceTransactionRepository;
 import org.vedruna.palcole.persistance.exception.UserNotFoundException;
 import org.vedruna.palcole.persistance.model.UserEntity;
 import org.vedruna.palcole.persistance.repository.UserRepository;
@@ -65,6 +67,8 @@ class AcademicItemStorageImplTest {
   @Mock private UserRepository userRepository;
 
   @Mock private CategoryRepository categoryRepository;
+
+  @Mock private MarketplaceTransactionRepository marketplaceTransactionRepository;
 
   @InjectMocks private AcademicItemStorageImpl academicItemStorageImpl;
 
@@ -507,7 +511,7 @@ class AcademicItemStorageImplTest {
     AcademicItem academicItemActualizadoMock = crearAcademicItem(1, "Calculadora actualizada");
 
     CategoryEntity categoryEntityMock = new CategoryEntity();
-    when(academicItemRepository.findById(itemIdInput))
+    when(academicItemRepository.findAcademicItemForUpdateByItemId(itemIdInput))
         .thenReturn(Optional.of(academicItemEntityExistenteMock));
     when(categoryRepository.findById(1)).thenReturn(Optional.of(categoryEntityMock));
     when(academicItemRepository.save(academicItemEntityExistenteMock))
@@ -551,7 +555,7 @@ class AcademicItemStorageImplTest {
         crearAcademicItemEntity(1, "Calculadora actualizada");
     AcademicItem academicItemActualizadoMock = crearAcademicItem(1, "Calculadora actualizada");
 
-    when(academicItemRepository.findById(itemIdInput))
+    when(academicItemRepository.findAcademicItemForUpdateByItemId(itemIdInput))
         .thenReturn(Optional.of(academicItemEntityExistenteMock));
     when(academicItemRepository.save(academicItemEntityExistenteMock))
         .thenReturn(academicItemEntityGuardadoMock);
@@ -582,7 +586,8 @@ class AcademicItemStorageImplTest {
     AcademicItem newAcademicItemInput = crearAcademicItem(null, "Calculadora actualizada");
 
     // MOCKS
-    when(academicItemRepository.findById(itemIdInput)).thenReturn(Optional.empty());
+    when(academicItemRepository.findAcademicItemForUpdateByItemId(itemIdInput))
+        .thenReturn(Optional.empty());
 
     // EJECUCIÓN Y VALIDACIONES
     AcademicItemNotFoundException ex =
@@ -609,7 +614,7 @@ class AcademicItemStorageImplTest {
     // MOCKS
     AcademicItemEntity academicItemEntityExistenteMock = crearAcademicItemEntity(1, "Calculadora");
 
-    when(academicItemRepository.findById(itemIdInput))
+    when(academicItemRepository.findAcademicItemForUpdateByItemId(itemIdInput))
         .thenReturn(Optional.of(academicItemEntityExistenteMock));
     when(categoryRepository.findById(1)).thenReturn(Optional.empty());
 
@@ -621,6 +626,23 @@ class AcademicItemStorageImplTest {
 
     assertNotNull(ex.getMessage());
     verify(academicItemRepository, never()).save(any(AcademicItemEntity.class));
+  }
+
+  /** Comprueba que un artículo reservado o entregado no se puede editar. */
+  @Test
+  void updateUnavailableAcademicItemTest() {
+    Integer itemId = 1;
+    for (SaleStatus saleStatus : List.of(SaleStatus.RESERVADO, SaleStatus.ENTREGADO)) {
+      AcademicItemEntity item = crearAcademicItemEntity(itemId, "Libro");
+      item.setSaleStatus(saleStatus);
+      when(academicItemRepository.findAcademicItemForUpdateByItemId(itemId))
+          .thenReturn(Optional.of(item));
+
+      assertThrows(
+          MarketplaceTransactionConflictException.class,
+          () -> academicItemStorageImpl.updateAcademicItem(itemId, new AcademicItem()));
+    }
+    verify(academicItemRepository, never()).save(any());
   }
 
   /** Comprueba que {@code insertAcademicItem} persiste y devuelve el nuevo artículo. */
@@ -751,7 +773,7 @@ class AcademicItemStorageImplTest {
     verify(academicItemRepository, never()).save(any(AcademicItemEntity.class));
   }
 
-  /** Comprueba que {@code deleteAcademicItem} elimina el artículo cuando existe. */
+  /** Comprueba que el borrado de un artículo disponible elimina sus reservas canceladas. */
   @Test
   @DisplayName("Test storage deleteAcademicItem Ok")
   void deleteAcademicItemOkTest() {
@@ -760,15 +782,34 @@ class AcademicItemStorageImplTest {
     Integer itemIdInput = 1;
 
     // MOCKS
-    when(academicItemRepository.existsById(itemIdInput)).thenReturn(true);
-    doNothing().when(academicItemRepository).deleteById(itemIdInput);
+    when(academicItemRepository.findAcademicItemForUpdateByItemId(itemIdInput))
+        .thenReturn(Optional.of(crearAcademicItemEntity(itemIdInput, "Libro")));
 
     // EJECUCIÓN
     academicItemStorageImpl.deleteAcademicItem(itemIdInput);
 
     // VALIDACIONES
-    verify(academicItemRepository).existsById(itemIdInput);
+    verify(marketplaceTransactionRepository)
+        .deleteAllByItem_ItemIdAndStatus(itemIdInput, MarketplaceTransactionStatus.CANCELADO);
     verify(academicItemRepository).deleteById(itemIdInput);
+  }
+
+  /** Comprueba que el borrado se rechaza para artículos reservados o entregados. */
+  @Test
+  void deleteUnavailableAcademicItemTest() {
+    Integer itemId = 1;
+    for (SaleStatus saleStatus : List.of(SaleStatus.RESERVADO, SaleStatus.ENTREGADO)) {
+      AcademicItemEntity item = crearAcademicItemEntity(itemId, "Libro");
+      item.setSaleStatus(saleStatus);
+      when(academicItemRepository.findAcademicItemForUpdateByItemId(itemId))
+          .thenReturn(Optional.of(item));
+
+      assertThrows(
+          MarketplaceTransactionConflictException.class,
+          () -> academicItemStorageImpl.deleteAcademicItem(itemId));
+    }
+    verify(academicItemRepository, never()).deleteById(any());
+    verify(marketplaceTransactionRepository, never()).deleteAllByItem_ItemIdAndStatus(any(), any());
   }
 
   /** Comprueba que {@code deleteAcademicItem} lanza excepción cuando el artículo no existe. */
@@ -780,7 +821,8 @@ class AcademicItemStorageImplTest {
     Integer itemIdInput = 99;
 
     // MOCKS
-    when(academicItemRepository.existsById(itemIdInput)).thenReturn(false);
+    when(academicItemRepository.findAcademicItemForUpdateByItemId(itemIdInput))
+        .thenReturn(Optional.empty());
 
     // EJECUCIÓN Y VALIDACIONES
     AcademicItemNotFoundException ex =

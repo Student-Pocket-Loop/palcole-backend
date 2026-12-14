@@ -409,8 +409,7 @@ public class AcademicItemController {
    */
   @Operation(
       summary = "Actualizar un artículo académico",
-      description =
-          "Modifica los datos de un artículo académico existente. Requiere rol USER o ADMIN.")
+      description = "Modifica los datos de un artículo académico disponible.")
   @ApiResponses(
       value = {
         @ApiResponse(
@@ -422,8 +421,8 @@ public class AcademicItemController {
                     schema = @Schema(implementation = AcademicItemDTO.class),
                     examples = {
                       @ExampleObject(
-                          name = "Libro actualizado (Reservado)",
-                          summary = "Respuesta tras actualizar precio y estado a RESERVADO",
+                          name = "Libro actualizado",
+                          summary = "Respuesta tras actualizar el precio de un artículo disponible",
                           value =
                               """
                               {
@@ -435,7 +434,7 @@ public class AcademicItemController {
                                 "price": 10.00,
                                 "itemCondition": "COMO_NUEVO",
                                 "listingType": "VENTA",
-                                "saleStatus": "RESERVADO",
+                                "saleStatus": "DISPONIBLE",
                                 "images": [
                                   {
                                     "imageId": 1,
@@ -456,6 +455,10 @@ public class AcademicItemController {
         @ApiResponse(
             responseCode = "404",
             description = "No existe ningún artículo con el ID proporcionado",
+            content = @Content),
+        @ApiResponse(
+            responseCode = "409",
+            description = "El artículo está reservado o entregado",
             content = @Content)
       })
   @SecurityRequirement(name = "bearerAuth")
@@ -475,8 +478,8 @@ public class AcademicItemController {
                       schema = @Schema(implementation = UpdateAcademicItemDTO.class),
                       examples = {
                         @ExampleObject(
-                            name = "Rebajar y Reservar Libro",
-                            summary = "Actualización de precio y estado de venta",
+                            name = "Rebajar el precio de un libro",
+                            summary = "Actualización del precio de un artículo disponible",
                             value =
                                 """
                                 {
@@ -484,8 +487,7 @@ public class AcademicItemController {
                                     "title": "Libro de Programación",
                                     "description": "Apenas usado",
                                     "price": 10.00,
-                                    "itemCondition": "COMO_NUEVO",
-                                    "saleStatus": "RESERVADO"
+                                    "itemCondition": "COMO_NUEVO"
                                 }
                                 """)
                       }))
@@ -499,15 +501,14 @@ public class AcademicItemController {
   }
 
   /**
-   * Elimina permanentemente un artículo académico y sus imágenes asociadas.
+   * Elimina un artículo disponible, sus imágenes y las reservas canceladas asociadas.
    *
    * @param itemId identificador del artículo académico a eliminar
    * @return respuesta 204 sin contenido
    */
   @Operation(
       summary = "Eliminar un artículo académico",
-      description =
-          "Elimina permanentemente un artículo académico por su ID. Requiere rol USER o ADMIN.")
+      description = "Elimina por ID un artículo disponible y las reservas canceladas asociadas.")
   @ApiResponses(
       value = {
         @ApiResponse(
@@ -519,6 +520,10 @@ public class AcademicItemController {
         @ApiResponse(
             responseCode = "404",
             description = "No existe ningún artículo con el ID proporcionado",
+            content = @Content),
+        @ApiResponse(
+            responseCode = "409",
+            description = "El artículo está reservado o entregado",
             content = @Content)
       })
   @SecurityRequirement(name = "bearerAuth")

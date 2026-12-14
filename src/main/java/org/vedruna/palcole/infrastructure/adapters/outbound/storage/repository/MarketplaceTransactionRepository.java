@@ -16,6 +16,14 @@ public interface MarketplaceTransactionRepository
     extends JpaRepository<MarketplaceTransactionEntity, Integer> {
 
   /**
+   * Elimina las transacciones de un artículo que tienen el estado indicado.
+   *
+   * @param itemId identificador del artículo
+   * @param status estado de las transacciones que se eliminan
+   */
+  void deleteAllByItem_ItemIdAndStatus(Integer itemId, MarketplaceTransactionStatus status);
+
+  /**
    * Obtiene una transacción bloqueando su fila para escritura pesimista.
    *
    * @param transactionId identificador de la transacción.
