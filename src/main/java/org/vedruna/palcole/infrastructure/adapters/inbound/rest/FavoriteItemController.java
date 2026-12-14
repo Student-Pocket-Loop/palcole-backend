@@ -23,6 +23,7 @@ import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
@@ -31,9 +32,11 @@ import org.vedruna.palcole.domain.ports.inbound.favouriteitems.DeleteFavoriteIte
 import org.vedruna.palcole.domain.ports.inbound.favouriteitems.NewFavoriteItemUseCase;
 import org.vedruna.palcole.domain.ports.inbound.favouriteitems.SelectAllFavoriteItemsUseCase;
 import org.vedruna.palcole.domain.ports.inbound.favouriteitems.SelectFavoriteItemByIdUseCase;
+import org.vedruna.palcole.domain.ports.inbound.favouriteitems.UpdateFavoriteItemUseCase;
 import org.vedruna.palcole.infrastructure.adapters.inbound.converter.FavoriteItemInConverter;
 import org.vedruna.palcole.infrastructure.adapters.inbound.dto.favouriteitem.FavoriteItemDTO;
 import org.vedruna.palcole.infrastructure.adapters.inbound.dto.favouriteitem.InsertFavoriteItemDTO;
+import org.vedruna.palcole.infrastructure.adapters.inbound.dto.favouriteitem.UpdateFavoriteItemDTO;
 
 /**
  * Controlador REST para la gestión de artículos académicos marcados como favoritos.
@@ -53,10 +56,22 @@ import org.vedruna.palcole.infrastructure.adapters.inbound.dto.favouriteitem.Ins
 @RequestMapping("/api/v1/favorite-items")
 public class FavoriteItemController {
 
+  /** Caso de uso que crea artículos favoritos. */
   private final NewFavoriteItemUseCase newFavoriteItemUseCase;
+
+  /** Caso de uso que elimina artículos favoritos. */
   private final DeleteFavoriteItemUseCase deleteFavoriteItemUseCase;
+
+  /** Caso de uso que lista artículos favoritos. */
   private final SelectAllFavoriteItemsUseCase selectAllFavoriteItemsUseCase;
+
+  /** Caso de uso que consulta artículos favoritos por identificador. */
   private final SelectFavoriteItemByIdUseCase selectFavoriteItemByIdUseCase;
+
+  /** Caso de uso que valida y guarda la edición. */
+  private final UpdateFavoriteItemUseCase updateFavoriteItemUseCase;
+
+  /** Conversor entre los modelos de dominio y los DTO de artículos favoritos. */
   private final FavoriteItemInConverter favoriteItemInConverter;
 
   /**
@@ -282,5 +297,41 @@ public class FavoriteItemController {
           Integer itemId) {
     deleteFavoriteItemUseCase.deleteFavoriteItem(userId, itemId);
     return ResponseEntity.noContent().build();
+  }
+
+  /**
+   * Actualiza un artículo favorito. Disponible para el propietario y para el rol ADMIN.
+   *
+   * @param userId identificador del propietario del favorito
+   * @param itemId identificador del artículo actualmente guardado
+   * @param updateDTO datos que se quieren guardar
+   * @return respuesta HTTP 200 con el favorito con el nuevo artículo
+   */
+  @Operation(
+      summary = "Actualizar un artículo favorito",
+      description = "Cambia el artículo de un favorito. Disponible para su propietario y ADMIN.")
+  @ApiResponses({
+    @ApiResponse(responseCode = "200", description = "Registro actualizado"),
+    @ApiResponse(responseCode = "400", description = "Datos inválidos", content = @Content),
+    @ApiResponse(responseCode = "403", description = "Permisos insuficientes", content = @Content),
+    @ApiResponse(
+        responseCode = "404",
+        description = "Registro o relación inexistente",
+        content = @Content),
+    @ApiResponse(
+        responseCode = "409",
+        description = "La actualización entra en conflicto con los datos actuales",
+        content = @Content)
+  })
+  @PreAuthorize("hasRole('ADMIN') or #userId == principal.userId")
+  @PutMapping("/{userId}/{itemId}")
+  public ResponseEntity<FavoriteItemDTO> updateFavoriteItem(
+      @PathVariable Integer userId,
+      @PathVariable Integer itemId,
+      @Valid @RequestBody UpdateFavoriteItemDTO updateDTO) {
+    return ResponseEntity.ok(
+        favoriteItemInConverter.toDto(
+            updateFavoriteItemUseCase.updateFavoriteItem(
+                userId, itemId, updateDTO.getNewItemId())));
   }
 }

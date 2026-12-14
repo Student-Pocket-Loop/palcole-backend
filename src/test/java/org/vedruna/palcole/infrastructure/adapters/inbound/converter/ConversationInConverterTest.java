@@ -5,6 +5,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertNull;
 
+import java.math.BigDecimal;
 import java.time.LocalDateTime;
 import java.util.List;
 import org.junit.jupiter.api.DisplayName;
@@ -16,9 +17,12 @@ import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Sort;
 import org.vedruna.palcole.domain.model.Conversation;
+import org.vedruna.palcole.domain.model.ConversationSummary;
+import org.vedruna.palcole.domain.model.Message;
 import org.vedruna.palcole.domain.modelutils.PageModel;
 import org.vedruna.palcole.domain.modelutils.PageableModel;
 import org.vedruna.palcole.infrastructure.adapters.inbound.dto.conversations.ConversationDTO;
+import org.vedruna.palcole.infrastructure.adapters.inbound.dto.conversations.ConversationSummaryDTO;
 import org.vedruna.palcole.infrastructure.adapters.inbound.dto.conversations.InsertConversationDTO;
 
 /** Tests unitarios de {@link ConversationInConverter}, conversor de entrada para conversaciones. */
@@ -69,6 +73,42 @@ class ConversationInConverterTest {
     InsertConversationDTO o = new InsertConversationDTO();
     o.setItemId(itemId);
     o.setBuyerId(2);
+    return o;
+  }
+
+  /**
+   * Crea un resumen de conversación de dominio para pruebas.
+   *
+   * @param conversationId identificador de la conversación
+   * @param itemId identificador del artículo asociado
+   * @param conMensaje indica si el resumen debe incluir un último mensaje
+   * @return resumen de conversación configurado
+   */
+  private ConversationSummary crearConversationSummary(
+      Integer conversationId, Integer itemId, boolean conMensaje) {
+    ConversationSummary o = new ConversationSummary();
+    o.setConversationId(conversationId);
+    o.setItemId(itemId);
+    o.setBuyerId(2);
+    o.setSellerId(3);
+    o.setStartedAt(LocalDateTime.of(2026, 9, 1, 10, 0));
+    o.setRole("COMPRA");
+    o.setOtherUserId(3);
+    o.setOtherUsername("lucia");
+    o.setItemTitle("Libro de programación");
+    o.setItemPrice(new BigDecimal("12.50"));
+    o.setItemImageUrl("https://imagen.test/libro.jpg");
+
+    if (conMensaje) {
+      Message lastMessage = new Message();
+      lastMessage.setMessageId(7);
+      lastMessage.setConversationId(conversationId);
+      lastMessage.setSenderId(3);
+      lastMessage.setContent("Hola");
+      lastMessage.setSentAt(LocalDateTime.of(2026, 9, 1, 11, 0));
+      o.setLastMessage(lastMessage);
+    }
+
     return o;
   }
 
@@ -273,5 +313,76 @@ class ConversationInConverterTest {
           assertEquals(pageEsperado, res);
           assertEquals(Sort.by("conversationId").descending(), res.getPageable().getSort());
         });
+  }
+
+  /**
+   * Comprueba que {@code toSummaryDto} convierte el resumen, anidando interlocutor, artículo y
+   * último mensaje.
+   */
+  @Test
+  @DisplayName("Test converter inbound toSummaryDto Ok")
+  void toSummaryDtoOkTest() {
+
+    // INPUT
+    ConversationSummary summaryInput = crearConversationSummary(1, 10, true);
+
+    // EJECUCIÓN
+    ConversationSummaryDTO res = converter.toSummaryDto(summaryInput);
+
+    // VALIDACIONES
+    assertAll(
+        () -> {
+          assertNotNull(res);
+          assertEquals(1, res.getConversationId());
+          assertEquals(10, res.getItemId());
+          assertEquals(2, res.getBuyerId());
+          assertEquals(3, res.getSellerId());
+          assertEquals("COMPRA", res.getRole());
+          assertEquals(3, res.getOtherUser().getUserId());
+          assertEquals("lucia", res.getOtherUser().getUsername());
+          assertEquals(10, res.getItem().getItemId());
+          assertEquals("Libro de programación", res.getItem().getTitle());
+          assertEquals(new BigDecimal("12.50"), res.getItem().getPrice());
+          assertEquals("https://imagen.test/libro.jpg", res.getItem().getImageUrl());
+          assertEquals(7, res.getLastMessage().getMessageId());
+          assertEquals(3, res.getLastMessage().getSenderId());
+          assertEquals("Hola", res.getLastMessage().getContent());
+        });
+  }
+
+  /** Comprueba que {@code toSummaryDto} deja el último mensaje a {@code null} si no hay ninguno. */
+  @Test
+  @DisplayName("Test converter inbound toSummaryDto sin mensaje")
+  void toSummaryDtoWithoutLastMessageTest() {
+
+    // INPUT
+    ConversationSummary summaryInput = crearConversationSummary(1, 10, false);
+
+    // EJECUCIÓN
+    ConversationSummaryDTO res = converter.toSummaryDto(summaryInput);
+
+    // VALIDACIONES
+    assertAll(
+        () -> {
+          assertNotNull(res);
+          assertEquals("lucia", res.getOtherUser().getUsername());
+          assertEquals("Libro de programación", res.getItem().getTitle());
+          assertNull(res.getLastMessage());
+        });
+  }
+
+  /** Comprueba que {@code toSummaryDto} devuelve {@code null} cuando el resumen es nulo. */
+  @Test
+  @DisplayName("Test converter inbound toSummaryDto Null")
+  void toSummaryDtoNullTest() {
+
+    // INPUT
+    ConversationSummary summaryInput = null;
+
+    // EJECUCIÓN
+    ConversationSummaryDTO res = converter.toSummaryDto(summaryInput);
+
+    // VALIDACIONES
+    assertNull(res);
   }
 }

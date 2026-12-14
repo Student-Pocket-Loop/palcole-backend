@@ -1,5 +1,6 @@
 package org.vedruna.palcole.domain.ports.outbound;
 
+import java.util.List;
 import org.vedruna.palcole.domain.model.Message;
 import org.vedruna.palcole.domain.modelutils.PageModel;
 import org.vedruna.palcole.domain.modelutils.PageableModel;
@@ -14,6 +15,15 @@ public interface MessageStorage {
    * @return página de mensajes.
    */
   PageModel<Message> selectAllMessages(PageableModel pageableModel);
+
+  /**
+   * Obtiene los mensajes de una conversación, opcionalmente solo los posteriores a un mensaje.
+   *
+   * @param conversationId identificador de la conversación.
+   * @param afterMessageId último mensaje que ya tiene el cliente, o {@code null} para pedir todo.
+   * @return mensajes en orden ascendente.
+   */
+  List<Message> selectMessagesByConversation(Integer conversationId, Integer afterMessageId);
 
   /**
    * Busca un mensaje por su identificador.

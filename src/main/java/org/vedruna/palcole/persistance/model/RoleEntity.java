@@ -16,14 +16,17 @@ import lombok.Data;
 @Table(name = "roles")
 public class RoleEntity {
 
+  /** Identificador persistente del rol, expuesto como roleId en el DTO. */
   @Id
   @GeneratedValue(strategy = GenerationType.IDENTITY)
   @Column(name = "role_id")
   Integer userId;
 
+  /** Nombre del rol de autorización. */
   @Column(name = "name")
   String name;
 
+  /** Cuentas que tienen asignado este rol. */
   @OneToMany(mappedBy = "userRol")
   List<UserEntity> users;
 }

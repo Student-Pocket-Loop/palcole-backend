@@ -9,6 +9,7 @@ import lombok.Data;
 @Data
 public class InsertFavoriteItemDTO {
 
+  /** Identificador de la cuenta vinculada al recurso. */
   @Schema(
       description = "Identificador del usuario que guarda el artículo",
       example = "1",
@@ -16,6 +17,7 @@ public class InsertFavoriteItemDTO {
   @NotNull(message = "El campo es obligatorio")
   Integer userId;
 
+  /** Identificador del artículo asociado. */
   @Schema(
       description = "Identificador del artículo académico que se desea guardar como favorito",
       example = "10",

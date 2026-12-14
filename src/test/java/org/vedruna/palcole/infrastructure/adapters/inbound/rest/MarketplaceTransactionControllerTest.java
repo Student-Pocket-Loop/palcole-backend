@@ -13,8 +13,10 @@ import java.util.List;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
+import org.mapstruct.factory.Mappers;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
+import org.mockito.Spy;
 import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageImpl;
@@ -29,6 +31,7 @@ import org.vedruna.palcole.domain.ports.inbound.marketplace.MarketplaceTransacti
 import org.vedruna.palcole.infrastructure.adapters.inbound.converter.MarketplaceTransactionInConverter;
 import org.vedruna.palcole.infrastructure.adapters.inbound.dto.marketplace.InsertMarketplaceTransactionDTO;
 import org.vedruna.palcole.infrastructure.adapters.inbound.dto.marketplace.MarketplaceTransactionDTO;
+import org.vedruna.palcole.infrastructure.adapters.inbound.dto.marketplace.UpdateMarketplaceTransactionDTO;
 import org.vedruna.palcole.persistance.model.UserEntity;
 
 /**
@@ -37,6 +40,25 @@ import org.vedruna.palcole.persistance.model.UserEntity;
  */
 @ExtendWith(MockitoExtension.class)
 class MarketplaceTransactionControllerTest {
+
+  /** Comprueba que la edición devuelve la reserva actualizada con HTTP 200. */
+  @Test
+  void updateMarketplaceTransactionReturnsTheUpdatedReservation() {
+    UpdateMarketplaceTransactionDTO request = new UpdateMarketplaceTransactionDTO();
+    request.setItemId(ITEM_ID);
+    request.setBuyerId(BUYER_ID);
+    MarketplaceTransaction updated =
+        createTransaction(MarketplaceTransactionStatus.RESERVADO, null, null);
+    when(marketplaceTransactionUseCase.updateMarketplaceTransaction(
+            TRANSACTION_ID, ITEM_ID, BUYER_ID))
+        .thenReturn(updated);
+
+    ResponseEntity<MarketplaceTransactionDTO> response =
+        marketplaceTransactionController.updateMarketplaceTransaction(TRANSACTION_ID, request);
+
+    assertEquals(HttpStatus.OK, response.getStatusCode());
+    assertEquals(createDto(MarketplaceTransactionStatus.RESERVADO, null, null), response.getBody());
+  }
 
   private static final Integer TRANSACTION_ID = 10;
   private static final Integer ITEM_ID = 20;
@@ -47,7 +69,10 @@ class MarketplaceTransactionControllerTest {
 
   @Mock private MarketplaceTransactionUseCase marketplaceTransactionUseCase;
 
-  @Mock private MarketplaceTransactionInConverter marketplaceTransactionInConverter;
+  /** Conversor MapStruct real para verificar el contrato JSON de las respuestas. */
+  @Spy
+  private MarketplaceTransactionInConverter marketplaceTransactionInConverter =
+      Mappers.getMapper(MarketplaceTransactionInConverter.class);
 
   @InjectMocks private MarketplaceTransactionController marketplaceTransactionController;
 
@@ -384,22 +409,22 @@ class MarketplaceTransactionControllerTest {
     MarketplaceTransactionDTO expected =
         createDto(
             MarketplaceTransactionStatus.COMPLETADO, LocalDateTime.of(2026, 12, 1, 11, 0), null);
-    when(marketplaceTransactionUseCase.completeTransaction(TRANSACTION_ID, SELLER_ID))
+    when(marketplaceTransactionUseCase.completeTransaction(TRANSACTION_ID, BUYER_ID))
         .thenReturn(transaction);
 
     ResponseEntity<MarketplaceTransactionDTO> response =
-        marketplaceTransactionController.completeTransaction(TRANSACTION_ID, createUser(SELLER_ID));
+        marketplaceTransactionController.completeTransaction(TRANSACTION_ID, createUser(BUYER_ID));
 
     assertEquals(HttpStatus.OK, response.getStatusCode());
     assertEquals(expected, response.getBody());
-    verify(marketplaceTransactionUseCase).completeTransaction(TRANSACTION_ID, SELLER_ID);
+    verify(marketplaceTransactionUseCase).completeTransaction(TRANSACTION_ID, BUYER_ID);
   }
 
   /** Comprueba que {@code completeTransaction} propaga la excepción cuando falla el cierre. */
   @Test
   @DisplayName("Test controlador completeTransaction Ko")
   void completeTransactionKoTest() {
-    when(marketplaceTransactionUseCase.completeTransaction(TRANSACTION_ID, SELLER_ID))
+    when(marketplaceTransactionUseCase.completeTransaction(TRANSACTION_ID, BUYER_ID))
         .thenThrow(new IllegalStateException("La reserva ya no está activa"));
 
     IllegalStateException exception =
@@ -407,7 +432,7 @@ class MarketplaceTransactionControllerTest {
             IllegalStateException.class,
             () ->
                 marketplaceTransactionController.completeTransaction(
-                    TRANSACTION_ID, createUser(SELLER_ID)));
+                    TRANSACTION_ID, createUser(BUYER_ID)));
 
     assertEquals("La reserva ya no está activa", exception.getMessage());
   }

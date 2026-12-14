@@ -25,6 +25,7 @@ import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
 import org.vedruna.palcole.domain.exception.favoritePromotions.FavoritePromotionAlreadyExistsException;
 import org.vedruna.palcole.domain.exception.favoritePromotions.FavoritePromotionNotFoundException;
+import org.vedruna.palcole.domain.exception.promotions.PromotionNotFoundException;
 import org.vedruna.palcole.domain.model.FavoritePromotion;
 import org.vedruna.palcole.domain.modelutils.PageModel;
 import org.vedruna.palcole.domain.modelutils.PageableModel;
@@ -32,6 +33,7 @@ import org.vedruna.palcole.infrastructure.adapters.outbound.converter.FavoritePr
 import org.vedruna.palcole.infrastructure.adapters.outbound.storage.FavoritePromotionId;
 import org.vedruna.palcole.infrastructure.adapters.outbound.storage.entity.FavoritePromotionEntity;
 import org.vedruna.palcole.infrastructure.adapters.outbound.storage.repository.FavoritePromotionRepository;
+import org.vedruna.palcole.infrastructure.adapters.outbound.storage.repository.PromotionRepository;
 
 /**
  * Tests unitarios de {@link FavoritePromotionStorageImpl}, adaptador de favoritos de promociones.
@@ -43,6 +45,9 @@ import org.vedruna.palcole.infrastructure.adapters.outbound.storage.repository.F
 class FavoritePromotionStorageImplTest {
 
   @Mock private FavoritePromotionRepository favoritePromotionRepository;
+
+  /** Dependencia simulada para probar la edición. */
+  @Mock private PromotionRepository promotionRepository;
 
   @Mock private FavoritePromotionOutConverter favoritePromotionOutConverter;
 
@@ -361,5 +366,38 @@ class FavoritePromotionStorageImplTest {
         "No se encuentra el favorito de promoción con userId: 99 e promotionId: 98",
         ex.getMessage());
     verify(favoritePromotionRepository, never()).deleteById(any());
+  }
+
+  /** Comprueba que la edición devuelve el favorito con la nueva clave de usuario y promoción. */
+  @Test
+  void updateFavoriteReturnsTheFavoriteWithItsNewTarget() {
+    FavoritePromotionEntity updated = crearFavoritePromotionEntity(2, 4);
+    FavoritePromotion expected = crearFavoritePromotion(2, 4);
+    when(promotionRepository.existsById(4)).thenReturn(true);
+    when(favoritePromotionRepository.replaceTarget(2, 3, 4)).thenReturn(1);
+    when(favoritePromotionRepository.findById(new FavoritePromotionId(2, 4)))
+        .thenReturn(Optional.of(updated));
+    when(favoritePromotionOutConverter.toDomain(updated)).thenReturn(expected);
+
+    assertEquals(expected, favoritePromotionStorageImpl.updateFavoritePromotion(2, 3, 4));
+  }
+
+  /** Comprueba que la edición se rechaza si la promoción de destino no existe. */
+  @Test
+  void updateFavoriteRejectsAMissingTarget() {
+    assertThrows(
+        PromotionNotFoundException.class,
+        () -> favoritePromotionStorageImpl.updateFavoritePromotion(2, 3, 4));
+    verify(favoritePromotionRepository, never()).replaceTarget(2, 3, 4);
+  }
+
+  /** Comprueba que la edición se rechaza si no existe el favorito original. */
+  @Test
+  void updateFavoriteRejectsAMissingFavorite() {
+    when(promotionRepository.existsById(4)).thenReturn(true);
+
+    assertThrows(
+        FavoritePromotionNotFoundException.class,
+        () -> favoritePromotionStorageImpl.updateFavoritePromotion(2, 3, 4));
   }
 }

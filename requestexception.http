@@ -341,7 +341,7 @@ Content-Type: application/json
 }
 
 ### REFRESH con un refresh token inválido
-### 400 - "IllegalArgumentException: Invalid Business Argument" - Refresh Token inválido: ...
+### 400 - "IllegalArgumentException: Invalid Business Argument" - Refresh Token inválido.
 POST {{baseUrl}}/auth/refresh
 Content-Type: application/json
 
@@ -365,13 +365,74 @@ Content-Type: application/json
 
 ### LOGIN con un usuario que no existe
 ### 401 - "BadCredentialsException: Invalid Credentials"
-### (antes devolvía 500 porque el UserDetailsService lanzaba NoSuchElementException)
 POST {{baseUrl}}/auth/login
 Content-Type: application/json
 
 {
     "username": "no_existe",
     "password": "Abcd1234"
+}
+
+### CREAR CUENTA AISLADA PARA DEMOSTRAR EL BLOQUEO
+# Cambia bloqueodemo y su correo si repites el flujo sobre la misma base de pruebas.
+# @name registerLockDemo
+POST {{baseUrl}}/auth/register
+Content-Type: application/json
+
+{
+    "username": "bloqueodemo",
+    "email": "bloqueodemo@localhost.com",
+    "password": "Abcd1234"
+}
+
+### FALLO 1 - 401 POR CREDENCIALES INCORRECTAS
+POST {{baseUrl}}/auth/login
+Content-Type: application/json
+
+{
+    "username": "{{registerLockDemo.response.body.$.username}}",
+    "password": "Incorrecta123"
+}
+
+### FALLO 2 - 401 POR CREDENCIALES INCORRECTAS
+POST {{baseUrl}}/auth/login
+Content-Type: application/json
+
+{
+    "username": "{{registerLockDemo.response.body.$.username}}",
+    "password": "Incorrecta123"
+}
+
+### FALLO 3 - 401 POR CUENTA BLOQUEADA
+POST {{baseUrl}}/auth/login
+Content-Type: application/json
+
+{
+    "username": "{{registerLockDemo.response.body.$.username}}",
+    "password": "Incorrecta123"
+}
+
+### CONTRASEÑA CORRECTA TRAS LOS TRES FALLOS - 401 POR CUENTA BLOQUEADA
+POST {{baseUrl}}/auth/login
+Content-Type: application/json
+
+{
+    "username": "{{registerLockDemo.response.body.$.username}}",
+    "password": "Abcd1234"
+}
+
+### COMPROBAR BLOQUEO GUARDADO - isLocked debe ser true
+GET {{baseUrl}}/users/{{registerLockDemo.response.body.$.userId}}
+Authorization: Bearer {{loginAdmin.response.body.$.access_token}}
+
+### RECHAZAR EDICIÓN DE UNA TRANSACCIÓN COMPLETADA - 409
+PUT {{baseUrl}}/marketplace-transactions/2
+Authorization: Bearer {{loginAdmin.response.body.$.access_token}}
+Content-Type: application/json
+
+{
+    "itemId": 4,
+    "buyerId": 2
 }
 
 # =====================================================================

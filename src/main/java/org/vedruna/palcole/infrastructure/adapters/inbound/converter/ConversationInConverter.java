@@ -1,5 +1,7 @@
 package org.vedruna.palcole.infrastructure.adapters.inbound.converter;
 
+import java.util.ArrayList;
+import java.util.List;
 import org.mapstruct.Mapper;
 import org.mapstruct.Mapping;
 import org.springframework.data.domain.Page;
@@ -7,9 +9,11 @@ import org.springframework.data.domain.PageImpl;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
 import org.vedruna.palcole.domain.model.Conversation;
+import org.vedruna.palcole.domain.model.ConversationSummary;
 import org.vedruna.palcole.domain.modelutils.PageModel;
 import org.vedruna.palcole.domain.modelutils.PageableModel;
 import org.vedruna.palcole.infrastructure.adapters.inbound.dto.conversations.ConversationDTO;
+import org.vedruna.palcole.infrastructure.adapters.inbound.dto.conversations.ConversationSummaryDTO;
 import org.vedruna.palcole.infrastructure.adapters.inbound.dto.conversations.InsertConversationDTO;
 import org.vedruna.palcole.infrastructure.adapters.util.PageableUtils;
 
@@ -29,6 +33,26 @@ public interface ConversationInConverter {
    * @return el DTO que se expone a través de la API
    */
   ConversationDTO toDto(Conversation conversation);
+
+  /**
+   * Convierte un resumen de dominio en el DTO de la bandeja de entrada.
+   *
+   * <p>MapStruct anida el interlocutor, el artículo y el último mensaje a partir de los campos
+   * planos del resumen.
+   *
+   * @param summary resumen de la conversación
+   * @return DTO listo para serializarse
+   */
+  @Mapping(source = "otherUserId", target = "otherUser.userId")
+  @Mapping(source = "otherUsername", target = "otherUser.username")
+  @Mapping(source = "itemId", target = "item.itemId")
+  @Mapping(source = "itemTitle", target = "item.title")
+  @Mapping(source = "itemPrice", target = "item.price")
+  @Mapping(source = "itemListingType", target = "item.listingType")
+  @Mapping(source = "itemSaleStatus", target = "item.saleStatus")
+  @Mapping(source = "itemImageUrl", target = "item.imageUrl")
+  @Mapping(source = "lastMessage", target = "lastMessage")
+  ConversationSummaryDTO toSummaryDto(ConversationSummary summary);
 
   /**
    * Convierte los datos de apertura de una conversación, ignorando el identificador y la fecha de
@@ -67,9 +91,12 @@ public interface ConversationInConverter {
             pageModel.getNumber(),
             pageModel.getSize(),
             pageableModel != null ? pageableModel.getSort() : null);
-    return new PageImpl<>(
-        pageModel.getContent().stream().map(this::toDto).toList(),
-        pr,
-        pageModel.getTotalElements());
+    List<ConversationDTO> dtos = new ArrayList<>();
+
+    for (Conversation conversation : pageModel.getContent()) {
+      dtos.add(toDto(conversation));
+    }
+
+    return new PageImpl<>(dtos, pr, pageModel.getTotalElements());
   }
 }

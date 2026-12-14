@@ -8,7 +8,6 @@ import io.swagger.v3.oas.annotations.responses.ApiResponses;
 import io.swagger.v3.oas.annotations.security.SecurityRequirement;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
-import java.util.ArrayList;
 import java.util.List;
 import lombok.AllArgsConstructor;
 import org.springdoc.core.annotations.ParameterObject;
@@ -23,6 +22,7 @@ import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
@@ -32,6 +32,7 @@ import org.vedruna.palcole.domain.ports.inbound.marketplace.MarketplaceTransacti
 import org.vedruna.palcole.infrastructure.adapters.inbound.converter.MarketplaceTransactionInConverter;
 import org.vedruna.palcole.infrastructure.adapters.inbound.dto.marketplace.InsertMarketplaceTransactionDTO;
 import org.vedruna.palcole.infrastructure.adapters.inbound.dto.marketplace.MarketplaceTransactionDTO;
+import org.vedruna.palcole.infrastructure.adapters.inbound.dto.marketplace.UpdateMarketplaceTransactionDTO;
 import org.vedruna.palcole.persistance.model.UserEntity;
 
 /**
@@ -43,7 +44,7 @@ import org.vedruna.palcole.persistance.model.UserEntity;
  */
 @Tag(
     name = "Marketplace Transactions",
-    description = "Reservas, confirmación de entrega y cancelación de artículos")
+    description = "Reservas, confirmación de recepción y cancelación de artículos")
 @SecurityRequirement(name = "bearerAuth")
 @AllArgsConstructor
 @Validated
@@ -52,7 +53,10 @@ import org.vedruna.palcole.persistance.model.UserEntity;
 @RequestMapping("/api/v1/marketplace-transactions")
 public class MarketplaceTransactionController {
 
+  /** Puerto de entrada para consultar y modificar reservas del marketplace. */
   private final MarketplaceTransactionUseCase marketplaceTransactionUseCase;
+
+  /** Conversor entre los modelos de dominio y los DTO de reservas. */
   private final MarketplaceTransactionInConverter marketplaceTransactionInConverter;
 
   /**
@@ -106,7 +110,8 @@ public class MarketplaceTransactionController {
     MarketplaceTransaction transaction =
         marketplaceTransactionUseCase.insertMarketplaceTransaction(
             insertDTO.getItemId(), insertDTO.getBuyerId());
-    return ResponseEntity.status(HttpStatus.CREATED).body(toDto(transaction));
+    return ResponseEntity.status(HttpStatus.CREATED)
+        .body(marketplaceTransactionInConverter.toDto(transaction));
   }
 
   /**
@@ -143,7 +148,8 @@ public class MarketplaceTransactionController {
       @AuthenticationPrincipal UserEntity user) {
     MarketplaceTransaction transaction =
         marketplaceTransactionUseCase.reserveItem(itemId, user.getUserId());
-    return ResponseEntity.status(HttpStatus.CREATED).body(toDto(transaction));
+    return ResponseEntity.status(HttpStatus.CREATED)
+        .body(marketplaceTransactionInConverter.toDto(transaction));
   }
 
   /**
@@ -160,7 +166,7 @@ public class MarketplaceTransactionController {
       @AuthenticationPrincipal UserEntity user) {
     List<MarketplaceTransaction> transactions =
         marketplaceTransactionUseCase.findTransactionsForUser(user.getUserId());
-    return ResponseEntity.ok(toDtoList(transactions));
+    return ResponseEntity.ok(marketplaceTransactionInConverter.toDtoList(transactions));
   }
 
   /**
@@ -176,7 +182,8 @@ public class MarketplaceTransactionController {
   public ResponseEntity<List<MarketplaceTransactionDTO>> getMyPurchases(
       @AuthenticationPrincipal UserEntity user) {
     return ResponseEntity.ok(
-        toDtoList(marketplaceTransactionUseCase.findCompletedPurchasesForUser(user.getUserId())));
+        marketplaceTransactionInConverter.toDtoList(
+            marketplaceTransactionUseCase.findCompletedPurchasesForUser(user.getUserId())));
   }
 
   /**
@@ -192,7 +199,8 @@ public class MarketplaceTransactionController {
   public ResponseEntity<List<MarketplaceTransactionDTO>> getMySales(
       @AuthenticationPrincipal UserEntity user) {
     return ResponseEntity.ok(
-        toDtoList(marketplaceTransactionUseCase.findCompletedSalesForUser(user.getUserId())));
+        marketplaceTransactionInConverter.toDtoList(
+            marketplaceTransactionUseCase.findCompletedSalesForUser(user.getUserId())));
   }
 
   /**
@@ -222,7 +230,43 @@ public class MarketplaceTransactionController {
       @Parameter(description = "ID de la transacción", example = "1") @PathVariable
           Integer transactionId) {
     return ResponseEntity.ok(
-        toDto(marketplaceTransactionUseCase.findMarketplaceTransactionById(transactionId)));
+        marketplaceTransactionInConverter.toDto(
+            marketplaceTransactionUseCase.findMarketplaceTransactionById(transactionId)));
+  }
+
+  /**
+   * Edita el artículo y comprador de una reserva activa desde el panel de administración.
+   *
+   * @param transactionId identificador de la reserva
+   * @param updateDTO artículo y comprador que se asignarán a la reserva
+   * @return respuesta con la reserva actualizada
+   */
+  @Operation(
+      summary = "Editar una reserva activa",
+      description =
+          "ADMIN puede cambiar artículo y comprador. El servidor conserva la identidad, fecha y estado de la reserva y calcula el importe y vendedor si cambia el artículo.")
+  @ApiResponses({
+    @ApiResponse(responseCode = "200", description = "Reserva actualizada"),
+    @ApiResponse(responseCode = "400", description = "Datos inválidos", content = @Content),
+    @ApiResponse(responseCode = "403", description = "Operación no permitida", content = @Content),
+    @ApiResponse(
+        responseCode = "404",
+        description = "Reserva, artículo o comprador no encontrado",
+        content = @Content),
+    @ApiResponse(
+        responseCode = "409",
+        description = "Reserva inactiva o artículo no disponible",
+        content = @Content)
+  })
+  @PreAuthorize("hasRole('ADMIN')")
+  @PutMapping("/{transactionId}")
+  public ResponseEntity<MarketplaceTransactionDTO> updateMarketplaceTransaction(
+      @PathVariable Integer transactionId,
+      @RequestBody @Valid UpdateMarketplaceTransactionDTO updateDTO) {
+    MarketplaceTransaction updated =
+        marketplaceTransactionUseCase.updateMarketplaceTransaction(
+            transactionId, updateDTO.getItemId(), updateDTO.getBuyerId());
+    return ResponseEntity.ok(marketplaceTransactionInConverter.toDto(updated));
   }
 
   /**
@@ -257,21 +301,21 @@ public class MarketplaceTransactionController {
   }
 
   /**
-   * Confirma la entrega del artículo por parte del vendedor y completa la transacción.
+   * Confirma la recepción del artículo por parte del comprador y completa la transacción.
    *
    * @param transactionId identificador de la transacción
-   * @param user usuario autenticado (debe ser el vendedor)
+   * @param user usuario autenticado (debe ser el comprador)
    * @return respuesta 200 con la {@link MarketplaceTransactionDTO} completada
    */
   @Operation(
-      summary = "Confirmar la entrega",
+      summary = "Confirmar la recepción",
       description =
-          "Solo el vendedor de la reserva puede confirmar la entrega y completar la compra.")
+          "Solo el comprador de la reserva puede confirmar la recepción y completar la compra.")
   @ApiResponses({
     @ApiResponse(responseCode = "200", description = "Compra completada"),
     @ApiResponse(
         responseCode = "403",
-        description = "Solo el vendedor puede completar la compra",
+        description = "Solo el comprador puede completar la compra",
         content = @Content),
     @ApiResponse(
         responseCode = "404",
@@ -288,7 +332,8 @@ public class MarketplaceTransactionController {
           Integer transactionId,
       @AuthenticationPrincipal UserEntity user) {
     return ResponseEntity.ok(
-        toDto(marketplaceTransactionUseCase.completeTransaction(transactionId, user.getUserId())));
+        marketplaceTransactionInConverter.toDto(
+            marketplaceTransactionUseCase.completeTransaction(transactionId, user.getUserId())));
   }
 
   /**
@@ -322,29 +367,7 @@ public class MarketplaceTransactionController {
           Integer transactionId,
       @AuthenticationPrincipal UserEntity user) {
     return ResponseEntity.ok(
-        toDto(marketplaceTransactionUseCase.cancelTransaction(transactionId, user.getUserId())));
-  }
-
-  private static MarketplaceTransactionDTO toDto(MarketplaceTransaction transaction) {
-    MarketplaceTransactionDTO dto = new MarketplaceTransactionDTO();
-    dto.setTransactionId(transaction.getTransactionId());
-    dto.setItemId(transaction.getItemId());
-    dto.setBuyerId(transaction.getBuyerId());
-    dto.setSellerId(transaction.getSellerId());
-    dto.setAmount(transaction.getAmount());
-    dto.setStatus(transaction.getStatus());
-    dto.setCreatedAt(transaction.getCreatedAt());
-    dto.setCompletedAt(transaction.getCompletedAt());
-    dto.setCancelledAt(transaction.getCancelledAt());
-    return dto;
-  }
-
-  private static List<MarketplaceTransactionDTO> toDtoList(
-      List<MarketplaceTransaction> transactions) {
-    List<MarketplaceTransactionDTO> transactionDTOs = new ArrayList<>(transactions.size());
-    for (MarketplaceTransaction transaction : transactions) {
-      transactionDTOs.add(toDto(transaction));
-    }
-    return transactionDTOs;
+        marketplaceTransactionInConverter.toDto(
+            marketplaceTransactionUseCase.cancelTransaction(transactionId, user.getUserId())));
   }
 }

@@ -123,8 +123,8 @@ public interface AuthController {
    * Autentica al usuario y emite un par de tokens JWT (Access Token y Refresh Token).
    *
    * <p>Es un endpoint público. Si las credenciales son correctas se reinicia el contador de
-   * intentos fallidos de login; en caso contrario se incrementa y, al superar el máximo, la cuenta
-   * queda bloqueada temporalmente.
+   * intentos fallidos. Al llegar a tres contraseñas incorrectas se bloquea la cuenta. Para el
+   * último administrador disponible se aplica un límite temporal de intentos.
    *
    * @param request credenciales validades de acceso (username y password).
    * @return respuesta con el Access Token, el Refresh Token y su tiempo de expiración.
@@ -174,7 +174,11 @@ public interface AuthController {
             content = @Content),
         @ApiResponse(
             responseCode = "401",
-            description = "Credenciales incorrectas",
+            description = "Credenciales incorrectas o cuenta bloqueada",
+            content = @Content),
+        @ApiResponse(
+            responseCode = "429",
+            description = "Demasiados intentos. El inicio de sesión se ha limitado temporalmente.",
             content = @Content)
       })
   @SecurityRequirements()
@@ -290,8 +294,8 @@ public interface AuthController {
    *
    * @param request cuerpo con el Refresh Token a canjear.
    * @return respuesta con el nuevo Access Token y la información de expiración.
-   * @throws IllegalArgumentException si el Refresh Token es inválido, ha expirado o no pertenece al
-   *     usuario.
+   * @throws org.vedruna.palcole.domain.exception.users.InvalidRefreshTokenException si el Refresh
+   *     Token es inválido, ha expirado o no pertenece al usuario.
    */
   @Operation(
       summary = "Refrescar token de acceso",

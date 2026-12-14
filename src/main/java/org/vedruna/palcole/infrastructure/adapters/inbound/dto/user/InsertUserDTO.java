@@ -15,6 +15,7 @@ import lombok.Data;
 @Data
 public class InsertUserDTO {
 
+  /** Nombre que identifica a la cuenta al iniciar sesión. */
   @Schema(
       description = "Nombre de usuario único en la plataforma (máximo 100 caracteres)",
       example = "juan.perez",
@@ -23,6 +24,7 @@ public class InsertUserDTO {
   @Size(max = 100, message = "El nombre de usuario no puede superar los 100 caracteres")
   String username;
 
+  /** Dirección de correo asociada a la cuenta. */
   @Schema(
       description = "Correo electrónico válido del usuario (máximo 150 caracteres)",
       example = "juan.perez@vedruna.es",
@@ -33,6 +35,7 @@ public class InsertUserDTO {
   @Size(max = 150, message = "El email no puede superar los 150 caracteres")
   String email;
 
+  /** Contraseña que se utiliza para registrar o actualizar las credenciales. */
   @Schema(
       description = "Contraseña de acceso del usuario (máximo 255 caracteres)",
       example = "P@ssw0rdSegura2026",
@@ -42,6 +45,7 @@ public class InsertUserDTO {
   @Size(max = 255, message = "La contraseña no puede superar los 255 caracteres")
   String password;
 
+  /** Identificador del rol asignado a la cuenta. */
   @Schema(
       description =
           "Identificador del rol a asignar. Si no se informa se asigna el rol USER por defecto.",
@@ -49,6 +53,7 @@ public class InsertUserDTO {
   @Min(value = 1, message = "El identificador del rol debe ser mayor que cero")
   Integer rolesRoleId;
 
+  /** Centro educativo al que pertenece la cuenta. */
   @Schema(
       description = "Centro educativo al que pertenece el usuario (máximo 150 caracteres)",
       example = "Santa Joaquina de Vedruna")

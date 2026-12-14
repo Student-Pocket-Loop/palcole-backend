@@ -10,6 +10,7 @@ import lombok.Data;
 @Data
 public class InsertRoleDTO {
 
+  /** Nombre del rol de autorización. */
   @Schema(
       description = "Nombre único del rol (máximo 100 caracteres)",
       example = "ROLE_MODERATOR",

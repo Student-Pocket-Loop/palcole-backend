@@ -23,6 +23,7 @@ public interface ReviewOutConverter {
    * @return modelo de dominio {@link Review}.
    */
   @Mapping(source = "transaction.transactionId", target = "transactionId")
+  @Mapping(source = "transaction.item.itemId", target = "itemId")
   @Mapping(source = "reviewer.userId", target = "reviewerId")
   @Mapping(source = "reviewee.userId", target = "revieweeId")
   Review toDomain(ReviewEntity reviewEntity);

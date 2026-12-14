@@ -10,6 +10,7 @@ import lombok.Data;
 @Data
 public class ChangePasswordDTO {
 
+  /** Contraseña actual que se comprueba antes de cambiarla. */
   @Schema(
       description = "Contraseña actual",
       example = "Abcd1234",
@@ -18,6 +19,7 @@ public class ChangePasswordDTO {
   @NotBlank(message = "La contraseña actual no puede estar vacia")
   String currentPassword;
 
+  /** Nueva contraseña que sustituirá a la actual. */
   @Schema(
       description = "Nueva contraseña (8-255 caracteres)",
       example = "NuevaPass2026",

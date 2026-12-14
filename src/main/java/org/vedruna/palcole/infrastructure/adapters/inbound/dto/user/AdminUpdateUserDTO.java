@@ -16,6 +16,7 @@ import lombok.Data;
 @Data
 public class AdminUpdateUserDTO {
 
+  /** Nombre que identifica a la cuenta al iniciar sesión. */
   @Schema(
       description = "Nombre de usuario único en la plataforma (máximo 100 caracteres)",
       example = "juan.perez",
@@ -24,6 +25,7 @@ public class AdminUpdateUserDTO {
   @Size(max = 100, message = "El nombre de usuario no puede superar los 100 caracteres")
   String username;
 
+  /** Dirección de correo asociada a la cuenta. */
   @Schema(
       description = "Correo electrónico válido del usuario (máximo 150 caracteres)",
       example = "juan.perez@vedruna.es",
@@ -34,6 +36,7 @@ public class AdminUpdateUserDTO {
   @Size(max = 150, message = "El email no puede superar los 150 caracteres")
   String email;
 
+  /** Identificador del rol asignado a la cuenta. */
   @Schema(
       description = "Identificador del rol asignado al usuario",
       example = "2",
@@ -42,6 +45,7 @@ public class AdminUpdateUserDTO {
   @Min(value = 1, message = "El identificador del rol debe ser mayor que cero")
   Integer rolesRoleId;
 
+  /** Centro educativo al que pertenece la cuenta. */
   @Schema(
       description = "Centro educativo al que pertenece el usuario (máximo 150 caracteres)",
       example = "Santa Joaquina de Vedruna",
@@ -50,6 +54,7 @@ public class AdminUpdateUserDTO {
   @Size(max = 150, message = "El centro educativo no puede superar los 150 caracteres")
   String educationalCenter;
 
+  /** Indica si la cuenta está habilitada para acceder al sistema. */
   @Schema(
       description = "Indica si la cuenta de usuario está activa y habilitada",
       example = "true",
@@ -57,6 +62,7 @@ public class AdminUpdateUserDTO {
   @NotNull(message = "El estado de habilitación es obligatorio")
   Boolean isEnabled;
 
+  /** Indica si la cuenta está bloqueada para iniciar sesión. */
   @Schema(
       description = "Indica si la cuenta está bloqueada por seguridad",
       example = "false",
@@ -64,6 +70,7 @@ public class AdminUpdateUserDTO {
   @NotNull(message = "El estado de bloqueo es obligatorio")
   Boolean isLocked;
 
+  /** Contraseña que se utiliza para registrar o actualizar las credenciales. */
   @Schema(
       description =
           "Nueva contraseña. Si no se informa se conserva la contraseña actual (máximo 255 caracteres)",

@@ -56,11 +56,22 @@ import org.vedruna.palcole.infrastructure.adapters.inbound.dto.messages.UpdateMe
 @RequestMapping("/api/v1/messages")
 public class MessageController {
 
+  /** Caso de uso que crea mensajes. */
   private final NewMessageUseCase newMessageUseCase;
+
+  /** Caso de uso que elimina mensajes. */
   private final DeleteMessageUseCase deleteMessageUseCase;
+
+  /** Caso de uso que lista mensajes. */
   private final SelectAllMessagesUseCase selectAllMessagesUseCase;
+
+  /** Caso de uso que consulta mensajes por identificador. */
   private final SelectMessageByIdUseCase selectMessageByIdUseCase;
+
+  /** Caso de uso que actualiza mensajes. */
   private final UpdateMessageUseCase updateMessageUseCase;
+
+  /** Conversor entre los modelos de dominio y los DTO de mensajes. */
   private final MessageInConverter messageInConverter;
 
   /**

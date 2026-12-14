@@ -10,6 +10,7 @@ import lombok.Data;
 @Data
 public class InsertCategoryDTO {
 
+  /** Nombre visible de la categoría. */
   @Schema(
       description = "Nombre único de la categoría (máximo 100 caracteres)",
       example = "Libros de texto",

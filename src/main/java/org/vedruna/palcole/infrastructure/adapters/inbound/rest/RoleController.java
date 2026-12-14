@@ -56,11 +56,22 @@ import org.vedruna.palcole.infrastructure.adapters.inbound.dto.role.RoleDTO;
 @RequestMapping("/api/v1/roles")
 public class RoleController {
 
+  /** Caso de uso que crea roles. */
   private final NewRoleUseCase newRoleUseCase;
+
+  /** Caso de uso que elimina roles. */
   private final DeleteRoleUseCase deleteRoleUseCase;
+
+  /** Caso de uso que lista roles. */
   private final SelectAllRolesUseCase selectAllRolesUseCase;
+
+  /** Caso de uso que consulta roles por identificador. */
   private final SelectRoleByIdUseCase selectRoleByIdUseCase;
+
+  /** Caso de uso que actualiza roles. */
   private final UpdateRoleUseCase updateRoleUseCase;
+
+  /** Conversor entre los modelos de dominio y los DTO de roles. */
   private final RoleInConverter roleInConverter;
 
   /**

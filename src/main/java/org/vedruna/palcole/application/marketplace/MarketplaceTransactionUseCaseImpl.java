@@ -17,6 +17,7 @@ import org.vedruna.palcole.domain.ports.outbound.MarketplaceTransactionStorage;
  */
 public class MarketplaceTransactionUseCaseImpl implements MarketplaceTransactionUseCase {
 
+  /** Puerto de persistencia del ciclo de vida de las reservas. */
   private final MarketplaceTransactionStorage marketplaceTransactionStorage;
 
   /**
@@ -67,6 +68,15 @@ public class MarketplaceTransactionUseCaseImpl implements MarketplaceTransaction
     return marketplaceTransactionStorage.insertMarketplaceTransaction(itemId, buyerId);
   }
 
+  /** {@inheritDoc} */
+  @Override
+  @Transactional
+  public MarketplaceTransaction updateMarketplaceTransaction(
+      Integer transactionId, Integer itemId, Integer buyerId) {
+    return marketplaceTransactionStorage.updateMarketplaceTransaction(
+        transactionId, itemId, buyerId);
+  }
+
   /**
    * Elimina una transacción del marketplace por su identificador.
    *
@@ -92,16 +102,16 @@ public class MarketplaceTransactionUseCaseImpl implements MarketplaceTransaction
   }
 
   /**
-   * Marca una transacción como completada por parte del vendedor.
+   * Marca una transacción como completada cuando el comprador confirma la recepción.
    *
    * @param transactionId identificador de la transacción.
-   * @param sellerId identificador del usuario vendedor.
+   * @param buyerId identificador del usuario comprador.
    * @return la transacción actualizada como completada.
    */
   @Override
   @Transactional
-  public MarketplaceTransaction completeTransaction(Integer transactionId, Integer sellerId) {
-    return marketplaceTransactionStorage.completeTransaction(transactionId, sellerId);
+  public MarketplaceTransaction completeTransaction(Integer transactionId, Integer buyerId) {
+    return marketplaceTransactionStorage.completeTransaction(transactionId, buyerId);
   }
 
   /**

@@ -11,8 +11,12 @@ import lombok.NoArgsConstructor;
 @AllArgsConstructor
 public class FavoriteItemId implements Serializable {
 
+  /** Versión de serialización de la clave compuesta. */
   private static final long serialVersionUID = 1L;
 
+  /** Identificador de la cuenta vinculada al recurso. */
   private Integer userId;
+
+  /** Identificador del artículo asociado. */
   private Integer itemId;
 }

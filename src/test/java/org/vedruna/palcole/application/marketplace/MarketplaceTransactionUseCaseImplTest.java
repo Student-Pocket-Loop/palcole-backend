@@ -31,6 +31,20 @@ import org.vedruna.palcole.domain.ports.outbound.MarketplaceTransactionStorage;
 @ExtendWith(MockitoExtension.class)
 class MarketplaceTransactionUseCaseImplTest {
 
+  /** Comprueba que la capa de aplicación delega la edición en el puerto de persistencia. */
+  @Test
+  void updateMarketplaceTransactionDelegatesToStorage() {
+    MarketplaceTransaction updated = createTransaction();
+    when(marketplaceTransactionStorage.updateMarketplaceTransaction(
+            TRANSACTION_ID, ITEM_ID, BUYER_ID))
+        .thenReturn(updated);
+
+    assertEquals(
+        updated,
+        marketplaceTransactionUseCase.updateMarketplaceTransaction(
+            TRANSACTION_ID, ITEM_ID, BUYER_ID));
+  }
+
   private static final Integer TRANSACTION_ID = 10;
   private static final Integer ITEM_ID = 20;
   private static final Integer BUYER_ID = 30;
@@ -263,14 +277,14 @@ class MarketplaceTransactionUseCaseImplTest {
   @DisplayName("Test caso de uso completeTransaction Ok")
   void completeTransactionOkTest() {
     MarketplaceTransaction expected = createTransaction();
-    when(marketplaceTransactionStorage.completeTransaction(TRANSACTION_ID, SELLER_ID))
+    when(marketplaceTransactionStorage.completeTransaction(TRANSACTION_ID, BUYER_ID))
         .thenReturn(expected);
 
     MarketplaceTransaction result =
-        marketplaceTransactionUseCase.completeTransaction(TRANSACTION_ID, SELLER_ID);
+        marketplaceTransactionUseCase.completeTransaction(TRANSACTION_ID, BUYER_ID);
 
     assertEquals(expected, result);
-    verify(marketplaceTransactionStorage).completeTransaction(TRANSACTION_ID, SELLER_ID);
+    verify(marketplaceTransactionStorage).completeTransaction(TRANSACTION_ID, BUYER_ID);
   }
 
   /**
@@ -282,13 +296,13 @@ class MarketplaceTransactionUseCaseImplTest {
   @Test
   @DisplayName("Test caso de uso completeTransaction Ko")
   void completeTransactionKoTest() {
-    when(marketplaceTransactionStorage.completeTransaction(TRANSACTION_ID, SELLER_ID))
+    when(marketplaceTransactionStorage.completeTransaction(TRANSACTION_ID, BUYER_ID))
         .thenThrow(new IllegalStateException("La reserva ya no está activa"));
 
     IllegalStateException exception =
         assertThrows(
             IllegalStateException.class,
-            () -> marketplaceTransactionUseCase.completeTransaction(TRANSACTION_ID, SELLER_ID));
+            () -> marketplaceTransactionUseCase.completeTransaction(TRANSACTION_ID, BUYER_ID));
 
     assertEquals("La reserva ya no está activa", exception.getMessage());
   }

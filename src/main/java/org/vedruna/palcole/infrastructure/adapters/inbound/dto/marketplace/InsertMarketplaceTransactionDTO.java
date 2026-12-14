@@ -9,10 +9,12 @@ import lombok.Data;
 @Data
 public class InsertMarketplaceTransactionDTO {
 
+  /** Identificador del artículo asociado. */
   @NotNull(message = "El campo es obligatorio")
   @Schema(description = "Identificador del artículo disponible", example = "1")
   Integer itemId;
 
+  /** Identificador de la persona que compra o se interesa por el artículo. */
   @NotNull(message = "El campo es obligatorio")
   @Schema(description = "Identificador del comprador", example = "2")
   Integer buyerId;

@@ -18,8 +18,8 @@ CREATE TABLE IF NOT EXISTS users (
     password VARCHAR(255) NOT NULL,
     educational_center VARCHAR(150) DEFAULT 'Santa Joaquina de Vedruna',
     create_date DATETIME DEFAULT (CURRENT_DATE),
-account_expiration_date DATETIME,
-is_locked BOOLEAN DEFAULT FALSE,
+	account_expiration_date DATETIME,
+	is_locked BOOLEAN DEFAULT FALSE,
     credentials_expiration_date DATETIME,
     is_enabled BOOLEAN DEFAULT (TRUE),
     FOREIGN KEY (roles_role_id) REFERENCES roles (role_id) ON DELETE RESTRICT
@@ -96,6 +96,7 @@ CREATE TABLE IF NOT EXISTS marketplace_transactions (
 CREATE TABLE IF NOT EXISTS reviews (
     review_id INT AUTO_INCREMENT PRIMARY KEY,
     transaction_id INT NOT NULL,
+    item_id INT NOT NULL,
     reviewer_id INT NOT NULL,
     reviewee_id INT NOT NULL,
     rating INT NOT NULL,
@@ -103,6 +104,7 @@ CREATE TABLE IF NOT EXISTS reviews (
     created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
     deleted_at DATETIME NULL,
     UNIQUE (transaction_id, reviewer_id),
+    FOREIGN KEY (item_id) REFERENCES academic_items (item_id) ON DELETE RESTRICT,
     FOREIGN KEY (transaction_id) REFERENCES marketplace_transactions (transaction_id) ON DELETE RESTRICT,
     FOREIGN KEY (reviewer_id) REFERENCES users (user_id) ON DELETE RESTRICT,
     FOREIGN KEY (reviewee_id) REFERENCES users (user_id) ON DELETE RESTRICT
